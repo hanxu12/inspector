@@ -44,6 +44,10 @@ import {
   type AgentConnectionFactory,
 } from "./agent-connection.js";
 import { AgentConfigError } from "./acp-client.js";
+import {
+  localSecretMcpServers,
+  type AgentMcpServerTransform,
+} from "./local-secret-mcp-servers.js";
 import type { AgentSessionStore, StoredAgentSession } from "./store.js";
 
 export class AgentSessionError extends Error {
@@ -73,6 +77,8 @@ export interface AgentSessionManagerOptions {
   newSessionId?: () => string;
   /** Root directory for per-project default workspaces. */
   workspaceRoot?: string;
+  /** Changes the MCP servers just before they reach the agent; default adds local secrets. */
+  mcpServerTransform?: AgentMcpServerTransform;
 }
 
 export const DEFAULT_MAX_LIVE_SESSIONS = 4;
@@ -101,6 +107,7 @@ export class AgentSessionManager {
   private readonly connect: AgentConnectionFactory;
   private readonly maxLiveSessions: number;
   private readonly newSessionId: () => string;
+  private readonly mcpServerTransform: AgentMcpServerTransform;
   private readonly workspaceRoot: string;
   private readonly live = new Map<string, LiveSession>();
   private readonly listeners = new Map<string, Set<AgentEventListener>>();
@@ -109,6 +116,8 @@ export class AgentSessionManager {
     this.store = options.store;
     this.connect = options.connect;
     this.maxLiveSessions = options.maxLiveSessions ?? DEFAULT_MAX_LIVE_SESSIONS;
+    this.mcpServerTransform =
+      options.mcpServerTransform ?? localSecretMcpServers();
     this.newSessionId = options.newSessionId ?? randomUUID;
     this.workspaceRoot =
       options.workspaceRoot ?? join(homedir(), ".mcpjam", "workspaces");
@@ -268,7 +277,7 @@ export class AgentSessionManager {
     };
     this.live.set(id, entry);
     const started = entry.connection
-      .start({ mcpServers })
+      .start({ mcpServers: this.mcpServerTransform(mcpServers) })
       .then(() => this.applyInitialConfig(entry, config))
       .then(
         () => {

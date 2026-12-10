@@ -233,23 +233,7 @@ Evals、Swarms、Settings、侧栏展开和折叠、一个弹窗、一个下拉�
 
 这两项会改变 Default 的样子，需要团队点头。每一项都能单独去掉，不影响 Pixel 本身。
 
-## 8. 提交方式
-
-原计划拆四个 PR，2026-12-10 改成先全部在本地 `local/integration` 上完成，验收后大概率合成一个 PR：
-
-```bash
-git push -u origin feat/pixel-theme
-gh pr create --repo hanxu12/inspector --base main --head FangzhiLi:feat/pixel-theme
-```
-
-提 PR 前：
-
-- 跑 `npm run slop:check`、`npm run typecheck:client -w @mcpjam/inspector`、
-  相关测试（inspector 和 design-system 各跑一遍），再跑 `npm run slop:size`。
-- 截图放 Before / After，并确认 Default 浅色、深色和改动前一致，Pixel + 暗色模式和 Default 暗色一致。
-- 用 `.github/pull_request_template.md`，带 changeset，不改 `docs/`。
-
-## 9. 以后再说
+## 8. 以后再说
 
 - `theme.ts` 里 `generated:themePresets` 那段在本仓库找不到生成脚本，先手动改标记之间的内容；
   如果后端仓库有生成脚本，改成用脚本生成。

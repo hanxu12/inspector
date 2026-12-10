@@ -596,6 +596,8 @@ function FlatToolList({
                     return (
                       <button
                         key={key}
+                        data-slot="tool-row"
+                        data-state={isSelected ? "selected" : undefined}
                         onClick={() =>
                           onToggleSelected({
                             serverId: entry.serverId,

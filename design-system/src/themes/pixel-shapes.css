@@ -440,28 +440,33 @@
     color: var(--foreground);
   }
 
-  /* The wordmark, in the pixel face. The image it replaces names the button,
-     and so does this text. */
-  [data-slot="app-logo"] {
-    height: 32px;
-    padding-block: 0;
+  /* The wordmark, in the pixel face. In the sidebar the image it replaces
+     names the button, and so does this text. */
+  :is([data-slot="app-logo"], [data-slot="hero-logo"]) {
     font:
       400 21px/1 "Silkscreen",
       var(--font-mono);
   }
-  [data-slot="app-logo"]:hover {
-    opacity: 1;
-  }
-  [data-slot="app-logo"] img {
+  :is([data-slot="app-logo"], [data-slot="hero-logo"]) img {
     display: none;
   }
-  [data-slot="app-logo"]::before {
+  :is([data-slot="app-logo"], [data-slot="hero-logo"])::before {
     content: "MCP";
     color: var(--foreground);
   }
-  [data-slot="app-logo"]::after {
+  :is([data-slot="app-logo"], [data-slot="hero-logo"])::after {
     content: "Jam";
     color: var(--primary);
+  }
+  [data-slot="app-logo"] {
+    height: 32px;
+    padding-block: 0;
+  }
+  [data-slot="app-logo"]:hover {
+    opacity: 1;
+  }
+  [data-slot="hero-logo"] {
+    font-size: 48px;
   }
 
   /* ---- Sidebar ------------------------------------------------------------------ */
@@ -508,6 +513,11 @@
   [data-slot="sidebar-wrapper"]:has([data-slot="app-header"])
     [data-sidebar="header"]:has([data-slot="app-logo"]) {
     gap: 16px;
+  }
+  [data-slot="sidebar-wrapper"]:has([data-slot="app-header"])
+    [data-collapsible="icon"]
+    [data-sidebar="header"] {
+    gap: 24px;
   }
   [data-sidebar="header"] [data-sidebar="menu-button"] {
     background-color: var(--card);

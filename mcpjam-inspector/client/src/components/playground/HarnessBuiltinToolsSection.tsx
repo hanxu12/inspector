@@ -73,6 +73,8 @@ export function HarnessBuiltinToolsSection({
             <button
               key={tool.key}
               type="button"
+              data-slot="tool-row"
+              data-state={isSelected ? "selected" : undefined}
               onClick={() => onSelect(tool.key)}
               className={cn(
                 "w-full text-left px-3 py-2 rounded-md border border-transparent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-1",

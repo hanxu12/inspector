@@ -158,9 +158,29 @@
 }
 
 /* Text inherits its computed font and colour, not the variables, so each
-   boundary has to restate them. In the base layer, so any class still wins. */
+   boundary has to restate them. In the base layer, so any class still wins.
+   In Default a host area inherits the page's font rather than using its own
+   --font-sans, so it gets Default's stack here by value. */
 @layer base {
-  :root[data-theme-preset="pixel"]:not(.dark) .app-theme-scope,
+  :root[data-theme-preset="pixel"]:not(.dark)
+    .app-theme-scope:not([data-mcpjam-chrome]) {
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      "Noto Sans",
+      sans-serif,
+      "Apple Color Emoji",
+      "Segoe UI Emoji",
+      "Segoe UI Symbol",
+      "Noto Color Emoji";
+    color: var(--foreground);
+  }
   :root[data-theme-preset="pixel"]:not(.dark)
     [data-mcpjam-chrome]:not(.dark, .dark *) {
     font-family: var(--font-sans);

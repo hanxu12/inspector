@@ -116,7 +116,7 @@ Pixel 卡片下加一行说明：“Light mode only. Dark mode uses Default.”
 | `--shadow-*` | 全部为 `none` | Pixel 没有柔和阴影，只有硬投影（5.5） |
 
 手册没规定的 token（success、warning、info、chart、json、code、diagram 等）不写，沿用 Default。
-Default 也是暖白底，这些颜色在 Pixel 上照样清楚。
+success、warning、destructive 当填充色够用，当小字只有 2 到 4:1，所以文字另外用深一级的颜色（5.5）。
 `--chrome-*` 必须写：现有 preset 都没写，所以 Brutalist 的侧栏悬停至今还是 Jam 的颜色。
 `design-system/src/__tests__/pixel-theme.test.ts` 检查这些值，以及正文、次级字、主按钮的对比度都 ≥ 4.5:1。
 
@@ -141,6 +141,10 @@ Default 也是暖白底，这些颜色在 Pixel 上照样清楚。
 - **圆角统一 2px**。加载圈和单选框保持圆形：方的加载圈看不出在转，单选框靠圆形和复选框区分。
   状态小圆点改成方点。
 - **橙色小字**：`text-primary` 在暖白底上只有 3.12:1，映射到 `--primary-strong`；图标仍用亮橙。
+- **状态小字**：成功 `#1a6b3a`、警告 `#855000`、失败 `#b3261e`，条、点、图标仍用原来的亮色。
+  `text-muted-foreground/50` 这类更浅的次级字和占位符一律用 `--muted-foreground`。
+- **自带底色的按钮不动**：调用方自己写了 `bg-…` 或 `hover:bg-…` 的按钮（删除、Change photo 等）
+  保持自己的样子，规则只认 variant 原来的 class。
 - **焦点**：输入框描边 `#ff5229` 加 3px 的 16% 橙色光圈；按钮是 2px 橙色外框。
 - **选中**：`#fff1d6` 底；侧栏项、工具行、运行记录行和 Trace 行再加一条 2px `#ff5229` 左边。
 - **分段控件**：选中段白底加 2px 橙色下划线。Chat / Trace / Raw 靠左，每格 112px。
@@ -166,6 +170,8 @@ token 写成内联样式。代码里所有用到 `.app-theme-scope` 的地方都
 
 输入框最初划给 host，实现时改成 Pixel（*我的决定*）：手册的 Pixel 稿里输入框就是 Pixel 样式，
 而且它是 MCPJam 的输入框，不是 host 的。想改回去，删掉输入框外层的 `data-mcpjam-chrome` 就行。
+
+浅色页面里选了暗色的 host 时，那一块（含里面的面板头和输入框）整个用 Default 暗色，因为 Pixel 没有暗色版。
 
 做法：
 

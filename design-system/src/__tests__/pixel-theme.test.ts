@@ -106,6 +106,20 @@ describe("Pixel theme preset", () => {
     }
   });
 
+  it("gives host areas back the font they inherit in Default", () => {
+    const css = read("../themes/pixel.css").replace(/\s+/g, " ");
+    const [, font] =
+      css.match(
+        /\.app-theme-scope:not\(\[data-mcpjam-chrome\]\) \{ font-family: ([^;]+);/,
+      ) ?? [];
+    const indexCss = read("../index.css");
+    const defaults = {
+      ...parseBlock(read("../tokens.css"), ":root"),
+      ...parseBlock(indexCss, ":root"),
+    };
+    expect(font).toBe(defaults["--font-sans"]);
+  });
+
   it("uses the handbook values", () => {
     const pixel = parseBlock(read("../themes/pixel.css"), PIXEL);
     expect(pixel).toMatchObject({
@@ -148,6 +162,23 @@ describe("Pixel theme preset", () => {
         contrast(p[text], p[surface]),
         `${text} on ${surface}`,
       ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps status text at 4.5:1 on every surface it sits on", () => {
+    const tokens = parseBlock(read("../themes/pixel.css"), PIXEL);
+    const shapes = read("../themes/pixel-shapes.css");
+    for (const status of ["success", "warning", "destructive"]) {
+      const [, color] =
+        shapes.match(
+          new RegExp(`\\.text-${status}\\b[^{]*\\{\\s*color: (#[0-9a-f]{6});`),
+        ) ?? [];
+      for (const surface of ["--background", "--card", "--muted", "--accent"]) {
+        expect(
+          contrast(color, tokens[surface]),
+          `${status} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 

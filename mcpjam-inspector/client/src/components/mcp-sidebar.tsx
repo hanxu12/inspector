@@ -708,6 +708,7 @@ export function MCPSidebar({
               <button
                 type="button"
                 onClick={() => handleNavClick(hubNavHash)}
+                data-slot="app-logo"
                 className="flex w-full cursor-pointer items-center justify-center px-4 py-3 transition-opacity hover:opacity-80"
               >
                 <img

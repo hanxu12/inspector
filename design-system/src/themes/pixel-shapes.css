@@ -83,6 +83,41 @@
     color: var(--primary);
   }
 
+  .hover\:text-primary:hover,
+  .group:hover .group-hover\:text-primary {
+    color: var(--primary-strong);
+  }
+  /* The status colours are fills. As small text on a light page they need a
+     darker step; bars, dots and badges keep the bright one. */
+  .text-success {
+    color: #1a6b3a;
+  }
+  .text-warning,
+  .text-pending {
+    color: #855000;
+  }
+  .text-destructive,
+  .hover\:text-destructive:hover {
+    color: #b3261e;
+  }
+  .text-amber-600 {
+    color: #855000;
+  }
+  .bg-primary\/10.text-primary {
+    color: #b02a16;
+  }
+  svg:is(.text-success, .text-warning, .text-pending, .text-destructive) {
+    color: revert-layer;
+  }
+  /* A lighter step of the muted text falls under 4.5:1. */
+  [class^="text-muted-foreground/"],
+  [class*=" text-muted-foreground/"] {
+    color: var(--muted-foreground);
+  }
+  ::placeholder {
+    color: var(--muted-foreground);
+  }
+
   input,
   textarea,
   [contenteditable="true"] {
@@ -99,39 +134,39 @@
     outline-offset: 2px;
   }
 
-  [data-button-variant="default"] {
+  /* A caller can give a button its own fill or hover. The class then drops the
+     variant's, so each rule asks for the variant's class before repainting. */
+  [data-button-variant="default"].bg-primary {
     box-shadow: 2px 2px 0 var(--foreground);
   }
-  [data-button-variant="default"]:hover {
+  [data-button-variant="default"].bg-primary:hover {
     background-color: #f24a22;
   }
-  [data-button-variant="default"]:active {
+  [data-button-variant="default"].bg-primary:active {
     transform: translate(2px, 2px);
     box-shadow: none;
   }
+  /* The suite page scrolls, and its edge would cut the Run button's shadow. */
+  [data-slot="suite-page-header"] {
+    padding-right: 2px;
+  }
   /* A disabled primary action is an empty outline, not a faded orange. */
-  [data-button-variant="default"]:disabled {
+  [data-button-variant="default"].bg-primary:disabled {
     background-color: transparent;
     color: #8a8678;
     box-shadow: inset 0 0 0 1px var(--input);
     opacity: 1;
   }
 
-  [data-button-variant="outline"] {
+  [data-button-variant="outline"]:not([class*=" border-"]) {
     border-color: var(--input);
   }
-  [data-button-variant]:is(
-      [data-button-variant="outline"],
-      [data-button-variant="secondary"],
-      [data-button-variant="chrome"],
-      [data-button-variant="ghost"]
-    ):hover {
+  /* The other variants already hover in --chrome-hover. */
+  [data-button-variant="outline"].hover\:bg-accent:hover {
     background-color: var(--chrome-hover);
   }
-  [data-button-variant]:is(
-      [data-button-variant="outline"],
-      [data-button-variant="secondary"]
-    ):active {
+  [data-button-variant="outline"].hover\:bg-accent:active,
+  [data-button-variant="secondary"].hover\:bg-chrome-control-hover:active {
     background-color: var(--accent);
   }
 
@@ -207,7 +242,9 @@
 
   [data-slot="toggle"][data-state="on"],
   [data-slot="toggle-group-item"][data-state="on"],
-  [data-slot="tool-tab"][aria-selected="true"] {
+  [data-slot="tool-tab"][aria-selected="true"],
+  [data-slot="provider-tab"][data-state="on"],
+  [data-slot="source-choice"][data-state="on"] {
     background-color: var(--accent);
     color: var(--foreground);
   }
@@ -399,6 +436,17 @@
     box-shadow: inset 2px 0 var(--primary);
   }
 
+  [aria-label="Iteration stages"] > button[aria-pressed="true"] {
+    background-color: var(--accent);
+    box-shadow: inset 2px 0 var(--primary);
+  }
+  /* Its status mark is a round character; draw the square instead. */
+  [aria-label="Iteration stages"] > button > [aria-hidden="true"]:first-child {
+    width: 8px;
+    height: 8px;
+    background-color: currentColor;
+    font-size: 0;
+  }
   [data-slot="run-row"][data-state="selected"],
   [data-slot="run-row"][data-state="selected"] > button {
     background-color: var(--accent);
@@ -584,6 +632,7 @@
     background-color: var(--primary);
     color: var(--primary-foreground);
     box-shadow: 2px 2px 0 var(--foreground);
+    opacity: 1;
   }
   [data-slot="chat-composer"] [data-button-variant="default"]:active {
     box-shadow: none;

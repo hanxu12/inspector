@@ -80,6 +80,8 @@ export function NewSwarmDescribeStep({
             <Button
               type="button"
               variant="outline"
+              data-slot="source-choice"
+              data-state={emphasizeDescription ? "on" : "off"}
               className={cn(
                 SOURCE_BUTTON_CLASS,
                 emphasizeDescription &&

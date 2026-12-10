@@ -1323,6 +1323,8 @@ export function ModelSelector({
                         <button
                           key={tab}
                           type="button"
+                          data-slot="provider-tab"
+                          data-state={providerTab === tab ? "on" : "off"}
                           onClick={() => setProviderTab(tab)}
                           className={cn(
                             "flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors",

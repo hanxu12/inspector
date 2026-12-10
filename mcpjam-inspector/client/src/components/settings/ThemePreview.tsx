@@ -71,13 +71,17 @@ export function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
   );
 }
 
+// The class that carries each skin's light tokens. A skin with no entry
+// previews as Default light.
+const SKIN_PREVIEW_SCOPES: Partial<Record<ThemePreset, string>> = {
+  pixel: "theme-preview-pixel",
+};
+
 export function SkinPreview({ preset }: { preset: ThemePreset }) {
   return (
     <PreviewFrame>
       <ProductSkeleton
-        scope={
-          preset === "pixel" ? "theme-preview-pixel" : "theme-preview-light"
-        }
+        scope={SKIN_PREVIEW_SCOPES[preset] ?? "theme-preview-light"}
       />
     </PreviewFrame>
   );

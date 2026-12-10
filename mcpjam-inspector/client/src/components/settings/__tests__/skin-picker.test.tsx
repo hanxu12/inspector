@@ -54,4 +54,12 @@ describe("SkinPicker", () => {
       expect(radio).not.toBeChecked();
     }
   });
+
+  it("previews each skin in its own colours", () => {
+    render(<SkinPicker />);
+    const card = (name: string) =>
+      screen.getByRole("radio", { name }).closest("label");
+    expect(card("Pixel")?.querySelector(".theme-preview-pixel")).toBeTruthy();
+    expect(card("Default")?.querySelector(".theme-preview-light")).toBeTruthy();
+  });
 });

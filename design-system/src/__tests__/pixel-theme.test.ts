@@ -7,7 +7,9 @@ const read = (path: string) =>
 
 const PIXEL_PATH = new URL("../themes/pixel.css", import.meta.url);
 const PIXEL = ':root[data-theme-preset="pixel"]:not(.dark)';
-const HOST_RESET = `${PIXEL} .app-theme-scope`;
+// A dark host area (`.app-theme-scope.dark`) must keep Default dark, which
+// `.dark` already declares, so the reset only targets light host areas.
+const HOST_RESET = `${PIXEL} .app-theme-scope:not(.dark)`;
 
 /**
  * The custom properties declared in the first rule whose selector list has
@@ -70,7 +72,7 @@ describe("Pixel theme preset", () => {
       "--border": "#e6e2d5",
       "--input": "#dcd7c7",
       "--foreground": "#1a1a17",
-      "--muted-foreground": "#6e6c63",
+      "--muted-foreground": "#69675e",
       "--primary": "#ff5229",
       "--primary-foreground": "#1a1a17",
       "--ring": "#ff5229",
@@ -91,6 +93,10 @@ describe("Pixel theme preset", () => {
       ["--primary-foreground", "--primary"],
       ["--primary-strong-foreground", "--primary-strong"],
       ["--primary-strong", "--background"],
+      ["--muted-foreground", "--chrome-hover"],
+      ["--sidebar-foreground", "--sidebar"],
+      ["--sidebar-foreground", "--sidebar-accent"],
+      ["--sidebar-foreground", "--chrome-hover"],
     ];
     for (const [text, surface] of pairs) {
       expect(

@@ -23,7 +23,9 @@
   --secondary: #f4f2ea;
   --secondary-foreground: #1a1a17;
   --muted: #f4f2ea;
-  --muted-foreground: #6e6c63;
+  /* One step darker than the handbook's #6e6c63 (4.26:1 on the #ebe7da hover
+     fill) so small text stays at 4.5:1 on every surface, hover included. */
+  --muted-foreground: #69675e;
   --accent: #fff1d6;
   --accent-foreground: #1a1a17;
   --border: #e6e2d5;
@@ -62,8 +64,10 @@
 /* Areas that imitate a host (`.app-theme-scope`) keep the host's look.
    Their own token block resets most tokens, but not these, which would
    otherwise inherit Pixel's values from :root. The values are Default's
-   light :root values; pixel-theme.test.ts keeps the two in step. */
-:root[data-theme-preset="pixel"]:not(.dark) .app-theme-scope {
+   light :root values; pixel-theme.test.ts keeps the two in step. A dark host
+   area is left alone: `.dark` on the same element already declares all of
+   these, so it shows Default dark. */
+:root[data-theme-preset="pixel"]:not(.dark) .app-theme-scope:not(.dark) {
   --primary-strong: oklch(0.55 0.1382 38.744);
   --primary-strong-foreground: oklch(1 0 0);
   --divider: oklch(0.8829 0.0171 88.0071);

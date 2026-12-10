@@ -108,11 +108,11 @@ Pixel 卡片下加一行说明：“Light mode only. Dark mode uses Default.”
 | `--border` / `--divider` / `--sidebar-border` | `#e6e2d5` | 所有分隔线 |
 | `--input` / `--chrome-control-border` | `#dcd7c7` | 输入框、选择器描边 |
 | `--foreground` 及各 `*-foreground` | `#1a1a17` | 标题、正文、值 |
-| `--muted-foreground` | `#6e6c63` | 说明、表头、占位符 |
+| `--muted-foreground` | `#69675e` | 说明、表头、占位符。比手册的 `#6e6c63` 深一级：后者在悬停底 `#ebe7da` 上只有 4.26:1 |
 | `--primary` / `--primary-foreground` | `#ff5229` / `#1a1a17` | 主按钮、发送 |
 | `--primary-strong` / `--primary-strong-foreground` | `#c4301a` / `#ffffff` | 链接和白底上的橙色字。手册的 `#e5391b` 当字色只有 4.26:1，`#c4301a` 是 5.35:1 |
 | `--ring` | `#ff5229` | 焦点 |
-| `--radius` | `2px` | 全局圆角 |
+| `--radius` | `2px` | 全局圆角基准。Tailwind 由它派生 `rounded-sm` / `rounded-md` = 0、`rounded-lg` = 2px、`rounded-xl` = 6px（`index.css` 的 `@theme inline`），所以 PR 1 之后圆角是“收紧”而不是“全部 2px”；统一成 2px 的形状规则在 PR 2（5.5） |
 | `--shadow-*` | 全部为 `none` | Pixel 没有柔和阴影，只有硬投影（5.5） |
 
 手册没规定的 token（success、warning、info、chart、json、code、diagram 等）不写，沿用 Default。
@@ -129,6 +129,10 @@ Default 也是暖白底，这些颜色在 Pixel 上照样清楚。
   `#ff5229` 底、`#1a1a17` 字、`box-shadow: 2px 2px 0 #1a1a17`；悬停加深一级；
   按下 `translate(2px,2px)` 并去掉投影。
 - **次级、ghost、outline 按钮**：悬停底 `#ebe7da`，没有投影。
+- **圆角统一 2px**：`--radius: 2px` 经 Tailwind 派生后 `rounded-sm/md` 是 0、`rounded-xl` 是 6px，
+  要在 `pixel.css` 里把 `rounded-sm/md/lg/xl` 统一成 2px（排除 `.app-theme-scope` 内部）。
+- **橙色小字**：`text-primary` 在 client 里约 250 处，`#ff5229` 在暖白底上只有 3.12:1。
+  Default 也有同样的问题，PR 1 没有让它更差；PR 2 在 Pixel 下把它映射到 `--primary-strong`。
 - **焦点**：`:focus-visible` 时描边 `#ff5229`，加 3px 的 16% 橙色光圈。
 - **选中**：侧栏 `[data-active=true]`、选中的 chip、Trace 选中行：`#fff1d6` 底；
   侧栏项和 Trace 行再加一条 2px `#ff5229` 左边。
@@ -220,7 +224,7 @@ gh pr create --repo hanxu12/inspector --base main --head FangzhiLi:feat/pixel-th
 
 | PR | 分支 | 内容 | 合并后能看到 | 目标日期 |
 |---|---|---|---|---|
-| 1 | `feat/pixel-theme-1-preset` | 本文档；`themes/pixel.css` 的 token 块和 host 区域重置块（5.4、5.6）；`THEME_PRESET_OPTIONS` 加 Pixel；切换后立即生效；Settings 的 Skin 选择器（5.2、5.3）；对应测试 | 选 Pixel 后全站换成 Pixel 配色和 2px 圆角 | 12/10 |
+| 1 | `feat/pixel-theme-1-preset` | 本文档；`themes/pixel.css` 的 token 块和 host 区域重置块（5.4、5.6）；`THEME_PRESET_OPTIONS` 加 Pixel；切换后立即生效；Settings 的 Skin 选择器（5.2、5.3）；对应测试 | 选 Pixel 后全站换成 Pixel 配色，圆角收紧（统一 2px 在 PR 2） | 12/10 |
 | 2 | `feat/pixel-theme-2-shapes` | `themes/pixel.css` 的形状规则（5.5）；Silkscreen 字体（`@fontsource/silkscreen`）；host 区域的边界和 `data-mcpjam-chrome` 标记（5.6）；Button 的 `data-variant` 等标记（5.7）和对应测试；Trace 配色覆盖 | 像素字、硬投影、悬停 / 按下 / 焦点 / 选中、顶栏色阶、Trace 三色；聊天内容保持 host 的样子 | 12/11 |
 | 3 | `feat/pixel-theme-3-pages` | 逐页排查（第 6 节），按页面分 commit；PR 描述里放截图矩阵 | 所有页面在 Pixel 下没有拼接感 | 12/13 |
 | 4 | `feat/pixel-theme-4-motion` | 第 7 节，可以砍 | 滑动悬停底、骨架加载 | 12/16 |

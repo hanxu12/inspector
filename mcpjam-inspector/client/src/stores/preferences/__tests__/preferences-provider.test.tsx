@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import {
   PreferencesStoreProvider,
   usePreferencesStore,
@@ -63,5 +63,27 @@ describe("usePreferencesStoreWithDefaults", () => {
 
     render(<TolerantThemeReader />);
     expect(screen.getByTestId("theme").textContent).toBe("light");
+  });
+});
+
+function PixelSwitch() {
+  const setThemePreset = usePreferencesStore((s) => s.setThemePreset);
+  return <button onClick={() => setThemePreset("pixel")}>Use Pixel</button>;
+}
+
+describe("PreferencesStoreProvider theme preset", () => {
+  it("applies a theme preset change to the document without a reload", () => {
+    document.documentElement.setAttribute("data-theme-preset", "default");
+    render(
+      <PreferencesStoreProvider themeMode="light" themePreset="default">
+        <PixelSwitch />
+      </PreferencesStoreProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Use Pixel" }));
+
+    expect(document.documentElement.getAttribute("data-theme-preset")).toBe(
+      "pixel",
+    );
   });
 });

@@ -18,6 +18,16 @@
    Colours come from the Pixel tokens where one exists. The literals below are
    the handbook's decoration colours, which no role token covers. */
 
+/* A highlight crosses each bar in ten steps rather than gliding. */
+@keyframes pixel-skeleton-sweep {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
 @scope (
     :root[data-theme-preset="pixel"]:not(.dark),
     :root[data-theme-preset="pixel"]:not(.dark)
@@ -225,6 +235,22 @@
   [data-slot="avatar-image"],
   [data-slot="avatar-fallback"] {
     border-radius: 0;
+  }
+
+  [data-slot="skeleton"] {
+    border-radius: 0;
+    background: var(--chrome-hover)
+      linear-gradient(90deg, transparent, rgb(255 255 255 / 0.8), transparent)
+      no-repeat -100% 0 / 40% 100%;
+    animation: pixel-skeleton-sweep 1.4s steps(10) infinite;
+  }
+  [data-slot="session-skeleton-row"]:nth-of-type(even) [data-slot="skeleton"] {
+    background-color: #f1ede1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="skeleton"] {
+      animation: none;
+    }
   }
 
   /* ---- Surfaces ------------------------------------------------------------ */
@@ -455,8 +481,12 @@
     border-radius: 2px;
   }
   [data-sidebar="menu-button"]:hover {
-    background-color: var(--chrome-hover);
     color: var(--foreground);
+  }
+  /* Nav rows share one sliding fill; the others light up on their own. */
+  [data-sidebar="menu-button"]:not([data-route]):hover,
+  [data-slot="sidebar-hover-fill"] {
+    background-color: var(--chrome-hover);
   }
   /* nav-main paints the active row with `bg-background!`, so the row hands it
      a different --background rather than fighting the important flag. */

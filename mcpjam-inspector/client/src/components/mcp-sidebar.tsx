@@ -40,6 +40,7 @@ import { useEventsAccess } from "@/hooks/use-events-access";
 import { track } from "@/lib/analytics";
 
 import { NavMain } from "@/components/sidebar/nav-main";
+import { SidebarHoverPad } from "@/components/sidebar/sidebar-hover-pad";
 import { ConformanceSpotlight } from "@/components/sidebar/conformance-spotlight";
 import {
   Sidebar,
@@ -834,45 +835,47 @@ export function MCPSidebar({
           {authResolving ? (
             <SidebarNavSkeleton />
           ) : (
-            visibleNavigationSections.map((section, sectionIndex) => {
-              return (
-                <React.Fragment key={section.id}>
-                  <NavMain
-                    label={section.label}
-                    items={section.items.map((item) => ({
-                      ...item,
-                      isActive: isNavItemActive(item),
-                    }))}
-                    onItemClick={handleNavClick}
-                    wrapItem={(url, row) =>
-                      url === "/conformance" ? (
-                        <ConformanceSpotlight
-                          enabled={announcementsEnabled}
-                          servers={conformanceServers}
-                          onConformancePage={activeTab === "conformance"}
-                          onNavigate={appNavigate}
-                        >
-                          {row}
-                        </ConformanceSpotlight>
-                      ) : (
-                        row
-                      )
-                    }
-                    learnMore={
-                      learnMoreEnabled
-                        ? {
-                            onExpand: learnMore.openExpandedModal,
-                          }
-                        : null
-                    }
-                  />
-                  {/* Add subtle divider between sections (except after the last section) */}
-                  {sectionIndex < visibleNavigationSections.length - 1 && (
-                    <div className="mx-4 my-1 border-t border-border/50" />
-                  )}
-                </React.Fragment>
-              );
-            })
+            <SidebarHoverPad>
+              {visibleNavigationSections.map((section, sectionIndex) => {
+                return (
+                  <React.Fragment key={section.id}>
+                    <NavMain
+                      label={section.label}
+                      items={section.items.map((item) => ({
+                        ...item,
+                        isActive: isNavItemActive(item),
+                      }))}
+                      onItemClick={handleNavClick}
+                      wrapItem={(url, row) =>
+                        url === "/conformance" ? (
+                          <ConformanceSpotlight
+                            enabled={announcementsEnabled}
+                            servers={conformanceServers}
+                            onConformancePage={activeTab === "conformance"}
+                            onNavigate={appNavigate}
+                          >
+                            {row}
+                          </ConformanceSpotlight>
+                        ) : (
+                          row
+                        )
+                      }
+                      learnMore={
+                        learnMoreEnabled
+                          ? {
+                              onExpand: learnMore.openExpandedModal,
+                            }
+                          : null
+                      }
+                    />
+                    {/* Add subtle divider between sections (except after the last section) */}
+                    {sectionIndex < visibleNavigationSections.length - 1 && (
+                      <div className="mx-4 my-1 border-t border-border/50" />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </SidebarHoverPad>
           )}
         </SidebarContent>
         <SidebarFooter>

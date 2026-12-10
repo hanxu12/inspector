@@ -21,6 +21,7 @@ import {
 } from "@mcpjam/design-system/tooltip";
 import { cn } from "@/lib/utils";
 import { ChatHistoryRow } from "./ChatHistoryRow";
+import { SessionListReveal } from "./SessionListReveal";
 import { ChatHistoryGroupRow } from "./ChatHistoryGroupRow";
 import { foldMultiModelSessions } from "./multi-model-session-rows";
 import { useMultiModelGroupActions } from "./use-multi-model-group-actions";
@@ -338,6 +339,7 @@ export function ChatHistoryRail({
   });
 
   const archiveBusy = archivingScope !== null;
+  const firstLoad = loading && personal.length === 0 && project.length === 0;
   const canConvertToTestCase = Boolean(isAuthenticated);
 
   const handleArchiveSection = async (
@@ -384,12 +386,6 @@ export function ChatHistoryRail({
           )}
         >
           <div className="min-w-0 px-1 py-1">
-            {loading && personal.length === 0 && project.length === 0 && (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-              </div>
-            )}
-
             {!loading &&
               error &&
               personal.length === 0 &&
@@ -409,7 +405,7 @@ export function ChatHistoryRail({
                 </div>
               )}
 
-            {enabled && !loading && !error && (
+            {(firstLoad || (enabled && !loading && !error)) && (
               <>
                 <div className={isAuthenticated ? "mb-1" : undefined}>
                   <ThreadSection
@@ -432,52 +428,54 @@ export function ChatHistoryRail({
                     onNewChat={onNewChat}
                     newChatDisabled={isStreaming}
                   >
-                    {personalEntries.map((entry) =>
-                      entry.kind === "group" ? (
-                        <ChatHistoryGroupRow
-                          key={entry.groupId}
-                          entry={entry}
-                          activeSessionId={activeSessionId}
-                          isAuthenticated={isAuthenticated}
-                          isStreaming={isStreaming}
-                          sharedThreadsEnabled={canUseProjectSharing}
-                          hostStyle={hostStyle}
-                          onSelectGroup={(lead) =>
-                            onSelectThread(lead, personalWithSiblings)
-                          }
-                          onSelectColumn={(column) => onSelectThread(column)}
-                          onPrefetch={onPrefetchThread}
-                          onActionComplete={onSessionAction}
-                          canConvertToTestCase={canConvertToTestCase}
-                          onConvertToTestCase={setSessionToConvert}
-                          actions={actions}
-                          groupActions={groupActions}
-                          hostName={hostName}
-                        />
-                      ) : (
-                        <ChatHistoryRow
-                          key={entry.session._id}
-                          session={entry.session}
-                          isActive={entry.session._id === activeSessionId}
-                          isAuthenticated={isAuthenticated}
-                          isStreaming={isStreaming}
-                          sharedThreadsEnabled={canUseProjectSharing}
-                          hostStyle={hostStyle}
-                          onSelect={(selected) =>
-                            onSelectThread(selected, personal)
-                          }
-                          onPrefetch={onPrefetchThread}
-                          onActionComplete={onSessionAction}
-                          canConvertToTestCase={canConvertToTestCase}
-                          onConvertToTestCase={setSessionToConvert}
-                          actions={actions}
-                        />
-                      ),
-                    )}
+                    <SessionListReveal loading={firstLoad}>
+                      {personalEntries.map((entry) =>
+                        entry.kind === "group" ? (
+                          <ChatHistoryGroupRow
+                            key={entry.groupId}
+                            entry={entry}
+                            activeSessionId={activeSessionId}
+                            isAuthenticated={isAuthenticated}
+                            isStreaming={isStreaming}
+                            sharedThreadsEnabled={canUseProjectSharing}
+                            hostStyle={hostStyle}
+                            onSelectGroup={(lead) =>
+                              onSelectThread(lead, personalWithSiblings)
+                            }
+                            onSelectColumn={(column) => onSelectThread(column)}
+                            onPrefetch={onPrefetchThread}
+                            onActionComplete={onSessionAction}
+                            canConvertToTestCase={canConvertToTestCase}
+                            onConvertToTestCase={setSessionToConvert}
+                            actions={actions}
+                            groupActions={groupActions}
+                            hostName={hostName}
+                          />
+                        ) : (
+                          <ChatHistoryRow
+                            key={entry.session._id}
+                            session={entry.session}
+                            isActive={entry.session._id === activeSessionId}
+                            isAuthenticated={isAuthenticated}
+                            isStreaming={isStreaming}
+                            sharedThreadsEnabled={canUseProjectSharing}
+                            hostStyle={hostStyle}
+                            onSelect={(selected) =>
+                              onSelectThread(selected, personal)
+                            }
+                            onPrefetch={onPrefetchThread}
+                            onActionComplete={onSessionAction}
+                            canConvertToTestCase={canConvertToTestCase}
+                            onConvertToTestCase={setSessionToConvert}
+                            actions={actions}
+                          />
+                        ),
+                      )}
+                    </SessionListReveal>
                   </ThreadSection>
                 </div>
 
-                {canUseProjectSharing ? (
+                {canUseProjectSharing && !firstLoad ? (
                   <ThreadSection
                     headingId="chat-history-shared-threads-heading"
                     title="Shared Sessions"

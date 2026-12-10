@@ -98,8 +98,12 @@ export function NavMain({
         getButtonClassName(item),
         // Tighten the icon→label gap on badged rows so a long label + badge
         // (e.g. "XAA Debugger" + "New") fits on one line at the 12rem width.
-        item.badge && "gap-1.5"
+        item.badge && "gap-1.5",
+        // SidebarHoverPad draws the hover fill for these rows.
+        !item.disabled &&
+          "hover:bg-transparent data-[state=open]:hover:bg-transparent"
       )}
+      data-route={item.disabled ? undefined : item.url}
     >
       {item.icon && <item.icon className="h-4 w-4" />}
       {item.badge ? (
@@ -114,7 +118,18 @@ export function NavMain({
           </Badge>
         </div>
       ) : (
-        <span className="truncate">{item.title}</span>
+        <>
+          <span className="truncate">{item.title}</span>
+          {labelVisible && !item.disabled && (
+            <span
+              aria-hidden="true"
+              data-slot="nav-route"
+              className="ml-auto shrink-0 translate-x-1 font-mono text-[11px] text-muted-foreground opacity-0 transition duration-150 ease-out group-hover/menu-item:translate-x-0 group-hover/menu-item:opacity-100 group-hover/menu-item:delay-50 motion-reduce:transition-none"
+            >
+              {item.url}
+            </span>
+          )}
+        </>
       )}
     </SidebarMenuButton>
   );

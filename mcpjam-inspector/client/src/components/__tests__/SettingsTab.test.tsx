@@ -27,6 +27,8 @@ vi.mock("@/stores/preferences/preferences-provider", () => ({
     selector({
       themePreference: "light",
       setThemePreference: mockSetThemeMode,
+      themePreset: "default",
+      setThemePreset: vi.fn(),
       autoCollapseSidebarEnabled: false,
       setAutoCollapseSidebarEnabled: mockSetAutoCollapse,
     }),

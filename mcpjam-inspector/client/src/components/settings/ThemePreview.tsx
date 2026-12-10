@@ -1,6 +1,10 @@
-function ProductSkeleton({ dark = false }: { dark?: boolean }) {
+import type { ThemePreset } from "@/types/preferences/theme";
+
+// Each class sets the tokens it previews on its own element, so a card shows
+// its theme whatever theme the page is in.
+function ProductSkeleton({ scope }: { scope: string }) {
   return (
-    <div className={dark ? "dark h-full" : "theme-preview-light h-full"}>
+    <div className={`${scope} h-full`}>
       <div className="flex h-full overflow-hidden bg-background text-foreground">
         <div className="w-1/4 space-y-2 border-r border-border bg-muted/40 p-2">
           <div className="mb-4 h-2 w-4/5 rounded-sm bg-foreground/30" />
@@ -41,18 +45,40 @@ function ProductSkeleton({ dark = false }: { dark?: boolean }) {
     </div>
   );
 }
-export function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
+function PreviewFrame({ children }: { children: React.ReactNode }) {
   return (
     <div
       aria-hidden="true"
       className="relative h-36 overflow-hidden rounded-md border border-border"
     >
-      <ProductSkeleton dark={mode === "dark"} />
+      {children}
+    </div>
+  );
+}
+
+export function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
+  return (
+    <PreviewFrame>
+      <ProductSkeleton
+        scope={mode === "dark" ? "dark" : "theme-preview-light"}
+      />
       {mode === "system" && (
         <div className="absolute inset-0 [clip-path:inset(0_0_0_50%)]">
-          <ProductSkeleton dark />
+          <ProductSkeleton scope="dark" />
         </div>
       )}
-    </div>
+    </PreviewFrame>
+  );
+}
+
+export function SkinPreview({ preset }: { preset: ThemePreset }) {
+  return (
+    <PreviewFrame>
+      <ProductSkeleton
+        scope={
+          preset === "pixel" ? "theme-preview-pixel" : "theme-preview-light"
+        }
+      />
+    </PreviewFrame>
   );
 }

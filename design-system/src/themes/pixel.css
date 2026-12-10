@@ -3,9 +3,12 @@
 
    Light only. `:not(.dark)` matters: a `:root[data-theme-preset]` selector
    outranks `.dark`, so without it dark mode would render Pixel's light
-   values. In dark mode the app keeps the Default dark theme. */
+   values. In dark mode the app keeps the Default dark theme.
+   `.theme-preview-pixel` paints the Skin card in Settings, the same way
+   `.theme-preview-light` paints the Light card. */
 
-:root[data-theme-preset="pixel"]:not(.dark) {
+:root[data-theme-preset="pixel"]:not(.dark),
+.theme-preview-pixel {
   --background: #fbfbf8;
   --foreground: #1a1a17;
   --card: #ffffff;
@@ -81,11 +84,15 @@
   --radius: 0.5rem;
   --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
   --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-sm:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
   --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
+  --shadow-lg:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
+  --shadow-xl:
+    0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
   --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
   --shadow-chrome-panel: 0 3px 10px hsl(0 0% 0% / 0.22);
   --shadow-chrome-tab: 0 -2px 6px hsl(0 0% 0% / 0.07);

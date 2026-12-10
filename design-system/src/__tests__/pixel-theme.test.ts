@@ -30,7 +30,9 @@ function parseBlock(css: string, selector: string): Record<string, string> {
 }
 
 function luminance(hex: string): number {
-  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const channels = [1, 3, 5].map(
+    (i) => parseInt(hex.slice(i, i + 2), 16) / 255,
+  );
   const [r, g, b] = channels.map((c) =>
     c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
   );
@@ -48,6 +50,13 @@ describe("Pixel theme preset", () => {
     const css = read("../themes/pixel.css");
     expect(css).toContain(PIXEL);
     expect(css).not.toContain('.app-theme-scope[data-theme-preset="pixel"]');
+  });
+
+  it("lets the Settings preview render in Pixel", () => {
+    const css = read("../themes/pixel.css");
+    expect(parseBlock(css, ".theme-preview-pixel")).toEqual(
+      parseBlock(css, PIXEL),
+    );
   });
 
   it("uses the handbook values", () => {

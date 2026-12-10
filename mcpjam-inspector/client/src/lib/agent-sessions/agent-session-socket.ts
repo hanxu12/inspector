@@ -19,6 +19,7 @@ import {
   AgentServerFrameSchema,
   CLIENT_MESSAGE_CHANNEL,
   type AgentClientMessage,
+  type AgentInitialConfig,
   type AgentMcpServer,
   type AgentCliId,
   type AgentServerFrame,
@@ -257,6 +258,7 @@ export class AgentSessionSocket {
     cli: AgentCliId;
     cwd: string;
     mcpServers?: AgentMcpServer[];
+    config?: readonly AgentInitialConfig[];
   }): Promise<AgentSessionSummary> {
     const requestId = crypto.randomUUID();
     return new Promise((resolve, reject) => {
@@ -267,6 +269,7 @@ export class AgentSessionSocket {
           cli: args.cli,
           cwd: args.cwd,
           ...(args.mcpServers ? { mcpServers: args.mcpServers } : {}),
+          ...(args.config?.length ? { config: [...args.config] } : {}),
         });
         this.pendingCreates.set(requestId, { frameSeq, resolve, reject });
       } catch (error) {
@@ -275,10 +278,33 @@ export class AgentSessionSocket {
     });
   }
 
+  /** True once `follow(sessionId)` has been registered on this socket. */
+  isFollowing(sessionId: string): boolean {
+    return this.followed.has(sessionId);
+  }
+
   /** Attach to an existing session; replays everything after `afterSeq`. */
-  follow(sessionId: string, afterSeq = 0): void {
+  follow(
+    sessionId: string,
+    afterSeq = 0,
+    options?: {
+      connect?: boolean;
+      mcpServers?: readonly AgentMcpServer[];
+      config?: readonly AgentInitialConfig[];
+    },
+  ): void {
     this.followed.set(sessionId, afterSeq);
-    if (this.isOpen) this.send(sessionId, { type: "resume", afterSeq });
+    if (this.isOpen) {
+      this.send(sessionId, {
+        type: "resume",
+        afterSeq,
+        ...(options?.connect ? { connect: true } : {}),
+        ...(options?.mcpServers?.length
+          ? { mcpServers: [...options.mcpServers] }
+          : {}),
+        ...(options?.config?.length ? { config: [...options.config] } : {}),
+      });
+    }
   }
 
   prompt(sessionId: string, text: string): void {

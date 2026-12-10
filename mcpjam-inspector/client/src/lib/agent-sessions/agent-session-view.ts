@@ -7,7 +7,9 @@
  * Events are applied in `seq` order and an event at or below `lastSeq` is
  * ignored, which makes a replay that overlaps live events harmless.
  */
+import type { AgentImage } from "@/shared/agent-session-image";
 import type {
+  AgentActivityKind,
   AgentApprovalOutcome,
   AgentCommand,
   AgentConfigOption,
@@ -22,13 +24,22 @@ type ToolCallEvent = Extract<AgentTraceEvent, { type: "tool_call" }>;
 type PlanEvent = Extract<AgentTraceEvent, { type: "plan" }>;
 type UsageEvent = Extract<AgentTraceEvent, { type: "usage" }>;
 
-export type AgentUsage = Pick<UsageEvent, "used" | "size" | "cost">;
+export type AgentUsage = Pick<
+  UsageEvent,
+  "used" | "size" | "cost" | "model" | "rateLimit"
+>;
 
 export type AgentPlanEntry = PlanEvent["entries"][number];
 
 export type AgentTranscriptItem =
   | { kind: "user"; key: string; text: string }
-  | { kind: "agent"; key: string; text: string; messageId?: string }
+  | {
+      kind: "agent";
+      key: string;
+      text: string;
+      messageId?: string;
+      images?: AgentImage[];
+    }
   | { kind: "thought"; key: string; text: string }
   | {
       kind: "tool";
@@ -44,6 +55,7 @@ export type AgentTranscriptItem =
       /** The agent's own tool name, e.g. Claude Code's `Bash`. */
       toolName?: string;
       diffs?: AgentToolDiff[];
+      images?: AgentImage[];
     }
   | {
       kind: "approval";
@@ -58,12 +70,51 @@ export type AgentTranscriptItem =
   | { kind: "error"; key: string; message: string }
   | { kind: "ended"; key: string; state: AgentSessionState; reason?: string };
 
+export interface AgentTurnUsageSummary {
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
+  thoughtTokens?: number;
+  cachedReadTokens?: number;
+  cachedWriteTokens?: number;
+}
+
+/** Tokens summed over every turn that reported usage. */
+export interface AgentUsageTotals extends AgentTurnUsageSummary {
+  turns: number;
+}
+
+const TOKEN_FIELDS = [
+  "inputTokens",
+  "outputTokens",
+  "totalTokens",
+  "thoughtTokens",
+  "cachedReadTokens",
+  "cachedWriteTokens",
+] as const;
+
+function addTurnUsage(
+  totals: AgentUsageTotals,
+  turn: AgentTurnUsageSummary,
+): AgentUsageTotals {
+  const next: AgentUsageTotals = { ...totals, turns: totals.turns + 1 };
+  for (const field of TOKEN_FIELDS) {
+    const value = turn[field];
+    if (value !== undefined) next[field] = (totals[field] ?? 0) + value;
+  }
+  return next;
+}
+
 export interface AgentSessionView {
   sessionId: string;
   lastSeq: number;
   state: AgentSessionState | null;
   items: AgentTranscriptItem[];
+  events: AgentTraceEvent[];
   plan: AgentPlanEntry[] | null;
+  activity: AgentActivityKind | null;
+  lastTurnUsage: AgentTurnUsageSummary | null;
+  usageTotals: AgentUsageTotals;
   /** A prompt was sent and its turn has not ended yet. */
   turnActive: boolean;
   /** Settings the agent lets the user change (model, mode, ...). */
@@ -81,7 +132,11 @@ export function emptyAgentSessionView(sessionId: string): AgentSessionView {
     lastSeq: 0,
     state: null,
     items: [],
+    events: [],
     plan: null,
+    activity: null,
+    lastTurnUsage: null,
+    usageTotals: { turns: 0 },
     turnActive: false,
     config: [],
     commands: [],
@@ -135,9 +190,14 @@ function foldItems(
         last?.kind === "agent" &&
         (event.messageId === undefined || last.messageId === event.messageId)
       ) {
+        const images =
+          last.images || event.images
+            ? [...(last.images ?? []), ...(event.images ?? [])]
+            : undefined;
         return replaceAt(items, items.length - 1, {
           ...last,
           text: last.text + event.text,
+          ...(images?.length ? { images } : {}),
         });
       }
       return [
@@ -147,6 +207,7 @@ function foldItems(
           key,
           text: event.text,
           ...(event.messageId ? { messageId: event.messageId } : {}),
+          ...(event.images?.length ? { images: event.images } : {}),
         },
       ];
     }
@@ -173,6 +234,7 @@ function foldItems(
         locations: event.locations,
         rawInput: event.rawInput,
         ...(event.toolName ? { toolName: event.toolName } : {}),
+        ...(event.images?.length ? { images: event.images } : {}),
       };
       if (index === -1) return [...items, base];
       const existing = items[index];
@@ -211,6 +273,9 @@ function foldItems(
           : {}),
         ...(event.toolName !== undefined ? { toolName: event.toolName } : {}),
         ...(event.diffs !== undefined ? { diffs: event.diffs } : {}),
+        ...(event.images?.length
+          ? { images: [...(tool.images ?? []), ...event.images] }
+          : {}),
       };
       return index === -1
         ? [...items, updated]
@@ -246,6 +311,18 @@ function foldItems(
     case "error":
       return [...items, { kind: "error", key, message: event.message }];
     case "state_changed":
+      if (event.state === "running") {
+        // Once the session recovers to running, clear trailing stop/crash
+        // banners from the previous disconnect so the chat doesn't look broken.
+        let end = items.length;
+        while (
+          end > 0 &&
+          (items[end - 1]?.kind === "ended" || items[end - 1]?.kind === "error")
+        ) {
+          end -= 1;
+        }
+        return end === items.length ? items : items.slice(0, end);
+      }
       if (event.state === "stopped" || event.state === "crashed") {
         return [
           ...items,
@@ -256,6 +333,7 @@ function foldItems(
     case "plan":
     case "session_config":
     case "available_commands":
+    case "activity":
     case "usage":
     case "turn_usage":
     case "session_info":
@@ -269,7 +347,19 @@ export function applyAgentTraceEvent(
 ): AgentSessionView {
   if (event.seq <= view.lastSeq) return view;
   const items = foldItems(view.items, event);
-  let { state, plan, turnActive, config, commands, usage, title } = view;
+  const events = [...view.events, event];
+  let {
+    state,
+    plan,
+    turnActive,
+    config,
+    commands,
+    activity,
+    usage,
+    lastTurnUsage,
+    usageTotals,
+    title,
+  } = view;
   switch (event.type) {
     case "user_message":
       turnActive = true;
@@ -278,6 +368,7 @@ export function applyAgentTraceEvent(
     case "turn_end":
     case "error":
       turnActive = false;
+      activity = null;
       break;
     case "plan":
       plan = event.entries;
@@ -288,13 +379,47 @@ export function applyAgentTraceEvent(
     case "available_commands":
       commands = event.commands;
       break;
+    case "activity":
+      if (!event.agentId) {
+        activity = event.kind;
+      }
+      break;
     case "usage":
       usage = {
         used: event.used,
         size: event.size,
         // Cost arrives only at the end of a turn; keep the last one known.
         cost: event.cost ?? usage?.cost,
+        ...(event.model || usage?.model
+          ? { model: event.model ?? usage?.model }
+          : {}),
+        ...(event.rateLimit || usage?.rateLimit
+          ? { rateLimit: event.rateLimit ?? usage?.rateLimit }
+          : {}),
       };
+      break;
+    case "turn_usage":
+      lastTurnUsage = {
+        ...(event.inputTokens !== undefined
+          ? { inputTokens: event.inputTokens }
+          : {}),
+        ...(event.outputTokens !== undefined
+          ? { outputTokens: event.outputTokens }
+          : {}),
+        ...(event.totalTokens !== undefined
+          ? { totalTokens: event.totalTokens }
+          : {}),
+        ...(event.thoughtTokens !== undefined
+          ? { thoughtTokens: event.thoughtTokens }
+          : {}),
+        ...(event.cachedReadTokens !== undefined
+          ? { cachedReadTokens: event.cachedReadTokens }
+          : {}),
+        ...(event.cachedWriteTokens !== undefined
+          ? { cachedWriteTokens: event.cachedWriteTokens }
+          : {}),
+      };
+      usageTotals = addTurnUsage(usageTotals, lastTurnUsage);
       break;
     case "session_info":
       title = event.title;
@@ -303,6 +428,7 @@ export function applyAgentTraceEvent(
       state = event.state;
       if (event.state === "stopped" || event.state === "crashed") {
         turnActive = false;
+        activity = null;
       }
       break;
     default:
@@ -312,12 +438,16 @@ export function applyAgentTraceEvent(
     ...view,
     lastSeq: event.seq,
     items,
+    events,
     state,
     plan,
     turnActive,
     config,
     commands,
+    activity,
     usage,
+    lastTurnUsage,
+    usageTotals,
     title,
   };
 }

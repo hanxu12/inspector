@@ -22,6 +22,7 @@ class FakeConnection implements AgentConnection {
   closed = 0;
   cancels = 0;
   prompts: string[] = [];
+  nativeSessionId: string | null | undefined = undefined;
   private finishTurn: ((reason: AgentStopReason) => void) | null = null;
   private readonly pending = new Map<string, Set<string>>();
 
@@ -29,7 +30,13 @@ class FakeConnection implements AgentConnection {
 
   async start(): Promise<void> {
     if (this.startError) throw this.startError;
-    this.request.onSessionOpened?.(this.request.resumeSessionId ?? `native-${this.request.sessionId}`);
+    if (this.nativeSessionId !== null) {
+      this.request.onSessionOpened?.(
+        this.nativeSessionId ??
+          this.request.resumeSessionId ??
+          `native-${this.request.sessionId}`,
+      );
+    }
   }
 
   prompt(text: string): Promise<AgentStopReason> {
@@ -404,6 +411,61 @@ describe("AgentSessionManager", () => {
     expect(second.getSession(id)?.state).toBe("crashed");
   });
 
+  it("creates the per-project default workspace on demand and restores a saved session", async () => {
+    const manager = new AgentSessionManager({
+      store,
+      workspaceRoot: join(dir, "workspaces"),
+      connect: (request) => {
+        const connection = new FakeConnection(request);
+        connections.push(connection);
+        return connection;
+      },
+      newSessionId: () => "copilot-s1",
+    });
+    const defaultCwd = manager.defaultWorkingDirectory("proj_copilot");
+    const created = manager.createSession({
+      projectId: "proj_copilot",
+      cli: "copilot",
+      cwd: defaultCwd,
+    });
+    await created.started;
+    expect(manager.getSession("copilot-s1")?.state).toBe("running");
+
+    await manager.setConfigOption("copilot-s1", "mode", "plan");
+    expect(connections[0].configChanges).toEqual([["mode", "plan"]]);
+
+    await manager.stop("copilot-s1");
+    expect(manager.getSession("copilot-s1")?.state).toBe("stopped");
+
+    const resumed = manager.resumeSession("copilot-s1", "proj_copilot");
+    await resumed.started;
+    expect(connections[1].request.resumeSessionId).toBe("native-copilot-s1");
+    expect(manager.getSession("copilot-s1")?.state).toBe("running");
+  });
+
+  it("throws resume_unavailable when a stopped session has no saved nativeSessionId", async () => {
+    const manager = new AgentSessionManager({
+      store,
+      connect: (request) => {
+        const connection = new FakeConnection(request);
+        connection.nativeSessionId = null;
+        connections.push(connection);
+        return connection;
+      },
+      newSessionId: () => "copilot-no-native",
+    });
+    const created = manager.createSession({
+      projectId: "proj_1",
+      cli: "copilot",
+      cwd: dir,
+    });
+    await created.started;
+    await manager.stop("copilot-no-native");
+    expect(() => manager.resumeSession("copilot-no-native", "proj_1")).toThrow(
+      AgentSessionError,
+    );
+  });
+
   it("forwards a setting change to the running agent", async () => {
     const manager = makeManager();
     const { id, connection } = await startSession(manager);
@@ -473,5 +535,24 @@ describe("AgentSessionManager", () => {
       }),
     );
     expect(connection.closed).toBe(1);
+  });
+
+  it("enables fallbackToNewOnNotFound only when resuming a session with no conversation turns", async () => {
+    const manager = makeManager();
+
+    // Empty session: no messages sent before stop -> fallbackToNewOnNotFound = true.
+    const empty = await startSession(manager);
+    await manager.stop(empty.id);
+    await manager.resumeSession(empty.id, "proj_1").started;
+    expect(connections[connections.length - 1]!.request.fallbackToNewOnNotFound).toBe(true);
+
+    // Session with a user turn -> fallbackToNewOnNotFound = false (never silently drop history).
+    const active = await startSession(manager);
+    const turn = manager.prompt(active.id, "keep my context");
+    active.connection.endTurn();
+    await turn.done;
+    await manager.stop(active.id);
+    await manager.resumeSession(active.id, "proj_1").started;
+    expect(connections[connections.length - 1]!.request.fallbackToNewOnNotFound).toBe(false);
   });
 });

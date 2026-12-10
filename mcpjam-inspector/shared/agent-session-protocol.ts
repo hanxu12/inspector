@@ -136,6 +136,8 @@ export const AgentClientMessageSchema = z.discriminatedUnion("type", [
     afterSeq: z.number().int().nonnegative(),
     /** Restore the native process after the client has caught up on history. */
     connect: z.boolean().optional(),
+    mcpServers: z.array(AgentMcpServerSchema).max(32).optional(),
+    config: z.array(AgentInitialConfigSchema).max(16).optional(),
   }),
   z.object({ type: z.literal("list_agents") }),
 ]);
@@ -244,6 +246,7 @@ export const AgentServerMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("agents"),
     agents: z.array(AgentAvailabilitySchema),
     defaultWorkingDirectory: z.string().min(1).max(4096).optional(),
+    sessions: z.array(AgentSessionSummarySchema).optional(),
   }),
   z.object({
     type: z.literal("error"),
@@ -284,6 +287,7 @@ export function channelForTraceEvent(
     case "tool_call":
     case "tool_call_update":
     case "plan":
+    case "activity":
     case "turn_usage":
     case "turn_end":
     case "error":

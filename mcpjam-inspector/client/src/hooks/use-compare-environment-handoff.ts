@@ -60,6 +60,10 @@ export function useCompareEnvironmentHandoff({
         return;
       }
       if (next.length + extraCount < 2 && pageEnvironmentId) clearEnvironment();
+      if (next.length === 0 && extraCount > 0) {
+        setSelectedHostIds([]);
+        return;
+      }
       restorePanes(next);
     },
     [
@@ -68,6 +72,7 @@ export function useCompareEnvironmentHandoff({
       pageEnvironmentId,
       restorePanes,
       selectEnvironment,
+      setSelectedHostIds,
     ],
   );
 
@@ -115,6 +120,11 @@ export function useCompareEnvironmentHandoff({
         return;
       }
       if (comparing && next.length + additionalPaneCount < 2) {
+        if (next.length === 0 && additionalPaneCount > 0) {
+          if (pageEnvironmentId) clearEnvironment();
+          setSelectedHostIds([]);
+          return;
+        }
         settle(next);
         return;
       }

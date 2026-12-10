@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "./scroll-fade.css";
+@import "./themes/pixel.css";
 
 .scenario-host-shell {
   background-color: var(--background);

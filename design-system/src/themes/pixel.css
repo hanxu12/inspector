@@ -1,0 +1,92 @@
+/* Pixel skin: warm white, 2px corners, one orange action colour.
+   Spec: mcpjam-inspector/docs/pixel-theme-design.md.
+
+   Light only. `:not(.dark)` matters: a `:root[data-theme-preset]` selector
+   outranks `.dark`, so without it dark mode would render Pixel's light
+   values. In dark mode the app keeps the Default dark theme. */
+
+:root[data-theme-preset="pixel"]:not(.dark) {
+  --background: #fbfbf8;
+  --foreground: #1a1a17;
+  --card: #ffffff;
+  --card-foreground: #1a1a17;
+  --popover: #ffffff;
+  --popover-foreground: #1a1a17;
+  --primary: #ff5229;
+  --primary-foreground: #1a1a17;
+  /* The handbook's #e5391b is 4.26:1 as text on white; this is 5.35:1. */
+  --primary-strong: #c4301a;
+  --primary-strong-foreground: #ffffff;
+  --secondary: #f4f2ea;
+  --secondary-foreground: #1a1a17;
+  --muted: #f4f2ea;
+  --muted-foreground: #6e6c63;
+  --accent: #fff1d6;
+  --accent-foreground: #1a1a17;
+  --border: #e6e2d5;
+  --divider: #e6e2d5;
+  --input: #dcd7c7;
+  --ring: #ff5229;
+  --chrome-control: #ffffff;
+  --chrome-control-border: #dcd7c7;
+  --chrome-control-hover: #ebe7da;
+  --chrome-hover: #ebe7da;
+  --chrome-button: #ffffff;
+  --chrome-button-hover: #ebe7da;
+  --sidebar: #f4f2ea;
+  --sidebar-foreground: #4a4840;
+  --sidebar-primary: #ff5229;
+  --sidebar-primary-foreground: #1a1a17;
+  --sidebar-accent: #fff1d6;
+  --sidebar-accent-foreground: #1a1a17;
+  --sidebar-border: #e6e2d5;
+  --sidebar-ring: #ff5229;
+  --radius: 2px;
+  /* Pixel has no soft shadows; the hard 2px offset on primary actions is a
+     component rule, not a token. */
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+  --shadow-chrome-panel: none;
+  --shadow-chrome-tab: none;
+}
+
+/* Areas that imitate a host (`.app-theme-scope`) keep the host's look.
+   Their own token block resets most tokens, but not these, which would
+   otherwise inherit Pixel's values from :root. The values are Default's
+   light :root values; pixel-theme.test.ts keeps the two in step. */
+:root[data-theme-preset="pixel"]:not(.dark) .app-theme-scope {
+  --primary-strong: oklch(0.55 0.1382 38.744);
+  --primary-strong-foreground: oklch(1 0 0);
+  --divider: oklch(0.8829 0.0171 88.0071);
+  --chrome-control: oklch(0.8995 0.0191 83.0632);
+  --chrome-control-border: oklch(0.856 0.0218 85.9495);
+  --chrome-control-hover: oklch(0.83 0.0235 80.6762);
+  --chrome-hover: oklch(0.8957 0.0187 86.151);
+  --chrome-button: oklch(0.9818 0.0054 95.0986);
+  --chrome-button-hover: oklch(0.9468 0.0102 92.3);
+  --sidebar: oklch(0.9245 0.0138 92.9892);
+  --sidebar-foreground: oklch(0.359 0.0051 106.6524);
+  --sidebar-primary: oklch(0.6171 0.1375 39.0427);
+  --sidebar-primary-foreground: oklch(0.9881 0 0);
+  --sidebar-accent: oklch(0.9663 0.008 98.8792);
+  --sidebar-accent-foreground: oklch(0.325 0 0);
+  --sidebar-border: oklch(0.9401 0 0);
+  --sidebar-ring: oklch(0.7731 0 0);
+  --radius: 0.5rem;
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --shadow-chrome-panel: 0 3px 10px hsl(0 0% 0% / 0.22);
+  --shadow-chrome-tab: 0 -2px 6px hsl(0 0% 0% / 0.07);
+}

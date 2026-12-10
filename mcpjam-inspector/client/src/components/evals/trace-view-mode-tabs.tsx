@@ -80,8 +80,10 @@ export function TraceViewModeTabs({
   // When the App or Steps tab is active no standard tab is highlighted.
   const standardActive = (m: TraceViewMode) =>
     !browserActive && !stepsActive && !scorecardActive && mode === m;
-  const selectedProps = (active: boolean) =>
-    resultTabs ? { "aria-pressed": active } : {};
+  const selectedProps = (active: boolean) => ({
+    "data-state": active ? "active" : "inactive",
+    ...(resultTabs ? { "aria-pressed": active } : {}),
+  });
 
   const handleModeChange = (nextMode: TraceViewMode) => {
     track("trace_view_mode_changed", {
@@ -252,6 +254,8 @@ export function TraceViewModeTabs({
 
   return (
     <div
+      data-slot="trace-view-tabs"
+      data-layout={layout}
       role={resultTabs ? "group" : undefined}
       aria-label={resultTabs ? "Iteration result views" : undefined}
       className={cn(
@@ -300,6 +304,7 @@ export function ChatTraceViewModeHeaderBar({
 }) {
   return (
     <div
+      data-mcpjam-chrome=""
       className={cn(
         "bg-background/80 backdrop-blur-sm border-b border-border shrink-0",
         className

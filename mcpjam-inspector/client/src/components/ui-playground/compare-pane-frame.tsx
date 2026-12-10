@@ -8,6 +8,7 @@ export function ComparePaneFrame({
 }: ComponentProps<"div">) {
   return (
     <div
+      data-slot="compare-pane"
       {...props}
       className={cn(
         "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-background text-foreground",
@@ -31,6 +32,8 @@ export function ComparePaneHeader({
   return (
     <div
       data-testid="compare-card-identity"
+      data-slot="compare-pane-header"
+      data-mcpjam-chrome=""
       className={cn(
         "flex shrink-0 items-center gap-2.5 border-b border-border/60 px-3 py-2.5",
         className,

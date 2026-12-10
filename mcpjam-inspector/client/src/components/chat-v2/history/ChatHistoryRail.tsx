@@ -144,6 +144,7 @@ function ThreadSection({
               )}
               <h2
                 id={headingId}
+                data-slot="section-label"
                 className="min-w-0 flex-1 truncate font-medium text-foreground/85"
               >
                 {title}

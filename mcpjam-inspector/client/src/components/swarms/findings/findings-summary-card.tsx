@@ -65,10 +65,12 @@ export function FindingsSummaryCard({
     >
       <div
         aria-hidden
+        data-slot="findings-accent"
         className="pointer-events-none absolute -right-10 -top-12 size-28 rounded-full bg-primary opacity-80"
       />
       <div
         aria-hidden
+        data-slot="findings-accent"
         className="pointer-events-none absolute -right-2 -top-8 size-20 rounded-full bg-primary opacity-30"
       />
       <div className="relative">

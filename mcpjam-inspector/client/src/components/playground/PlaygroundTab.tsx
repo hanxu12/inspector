@@ -573,6 +573,8 @@ export function PlaygroundTab(props: PlaygroundTabProps) {
         />
         <div
           ref={setPanelGroupElement}
+          // The rails, toolbar and composer are ours, not the host's.
+          data-mcpjam-chrome=""
           // Clips the phone rails while they sit off screen.
           className="relative flex min-h-0 flex-1 overflow-hidden"
         >

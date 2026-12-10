@@ -1110,6 +1110,8 @@ export function ModelSelector({
                         <span
                           key={key}
                           data-testid="model-selector-trigger-chip"
+                          data-slot="client-chip"
+                          data-state={index === 0 ? "active" : "inactive"}
                           className={cn(
                             "inline-flex h-5 min-w-0 max-w-[112px] items-center gap-1 rounded-full border px-1.5 text-[10px] font-medium",
                             index === 0

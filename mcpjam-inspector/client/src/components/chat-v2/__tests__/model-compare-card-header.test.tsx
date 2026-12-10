@@ -95,6 +95,7 @@ describe("ModelCompareCardHeader", () => {
 
     const identity = screen.getByTestId("compare-card-identity");
     expect(identity).toBeInTheDocument();
+    expect(identity).toHaveAttribute("data-mcpjam-chrome");
     expect(screen.getByRole("heading", { name: label, exact: true })).toBeInTheDocument();
     expect(identity.querySelector("img")).toHaveAttribute(
       "src",

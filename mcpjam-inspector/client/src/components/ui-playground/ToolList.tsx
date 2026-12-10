@@ -281,6 +281,8 @@ export function ToolList({
                     return (
                       <button
                         key={name}
+                        data-slot="tool-row"
+                        data-state={isSelected ? "selected" : undefined}
                         onClick={() => {
                           if (isSelected) {
                             onCollapseList();

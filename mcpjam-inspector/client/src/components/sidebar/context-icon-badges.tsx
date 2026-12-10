@@ -49,6 +49,7 @@ export function OrgIconBadge({
   const tint = getOrgTint(org._id);
   return (
     <div
+      data-slot="org-badge"
       className={cn(
         "flex items-center justify-center font-semibold shrink-0",
         sizeClass,

@@ -544,6 +544,7 @@ function PlaygroundCompareThemeScope({
                 effectiveThreadTheme === "dark" && "dark",
               )}
               data-testid="playground-compare-shell"
+              data-mcpjam-chrome=""
               data-host-style={hostStyle}
               data-thread-theme={effectiveThreadTheme}
               style={hostShellStyle}
@@ -7136,6 +7137,7 @@ export function PlaygroundMain({
               <div
                 className="flex h-full min-h-0 flex-1 items-center justify-center overflow-hidden px-4"
                 data-testid="playground-empty-state-body"
+                data-mcpjam-chrome=""
               >
                 <div
                   className={cn(
@@ -7433,6 +7435,7 @@ export function PlaygroundMain({
             !showFullscreenChatOverlay &&
             (!threadLayoutEmpty || shouldShowUpsell || isAuthLoading) && (
               <div
+                data-mcpjam-chrome=""
                 className={cn(
                   "mx-auto w-full max-w-4xl shrink-0",
                   threadLayoutEmpty ? "px-4 pb-4" : "p-3",

@@ -19,6 +19,27 @@ describe("TraceViewModeTabs", () => {
     );
   });
 
+  it("marks only the selected tab as active for skins", () => {
+    render(
+      <TraceViewModeTabs
+        mode="timeline"
+        onModeChange={vi.fn()}
+        showToolsTab={false}
+        layout="fullWidth"
+        appearance="segment"
+      />,
+    );
+
+    const states = screen
+      .getAllByRole("button")
+      .map((tab) => [tab.textContent?.trim(), tab.dataset.state]);
+    expect(states).toEqual([
+      ["Chat", "inactive"],
+      ["Trace", "active"],
+      ["Raw", "inactive"],
+    ]);
+  });
+
   it("matches the same active styling in fullWidth layout", () => {
     render(
       <TraceViewModeTabs

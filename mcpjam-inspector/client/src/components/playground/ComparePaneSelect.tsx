@@ -31,6 +31,7 @@ export function ComparePaneSelect({
     <div className="space-y-1.5 border-b border-border px-3 py-2">
       <label
         htmlFor="compare-pane-select"
+        data-slot="section-label"
         className="text-xs font-medium text-foreground"
       >
         Pane

@@ -723,6 +723,7 @@ export function MCPSidebar({
               <div className="relative isolate w-full">
                 <button
                   type="button"
+                  data-slot="app-logo"
                   onClick={() => handleNavClick(hubNavHash)}
                   className={cn(
                     "relative z-0 flex w-full cursor-pointer items-center justify-start py-2 transition-opacity duration-200",

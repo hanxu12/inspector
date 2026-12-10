@@ -415,6 +415,11 @@
     border-color: var(--border);
     background-color: var(--card);
   }
+  /* A long list of facts gives way before the model's name does. */
+  :scope[data-slot="compare-pane-summary"] > :first-child {
+    flex: none;
+    max-width: 60%;
+  }
   [data-slot="compare-pane-details"] {
     font-family: var(--font-mono);
   }

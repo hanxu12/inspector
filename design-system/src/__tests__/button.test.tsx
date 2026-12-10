@@ -38,3 +38,30 @@ describe("Button contrast variant", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
+
+describe("Button theme marker", () => {
+  it("names its variant so a skin can style it", () => {
+    render(
+      <>
+        <Button>Save</Button>
+        <Button variant="outline">Cancel</Button>
+        <Button asChild variant="chrome">
+          <a href="/star">Star</a>
+        </Button>
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
+      "data-button-variant",
+      "default",
+    );
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveAttribute(
+      "data-button-variant",
+      "outline",
+    );
+    expect(screen.getByRole("link", { name: "Star" })).toHaveAttribute(
+      "data-button-variant",
+      "chrome",
+    );
+  });
+});

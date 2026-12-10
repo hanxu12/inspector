@@ -9,7 +9,27 @@ const PIXEL_PATH = new URL("../themes/pixel.css", import.meta.url);
 const PIXEL = ':root[data-theme-preset="pixel"]:not(.dark)';
 // A dark host area (`.app-theme-scope.dark`) must keep Default dark, which
 // `.dark` already declares, so the reset only targets light host areas.
-const HOST_RESET = `${PIXEL} .app-theme-scope:not(.dark)`;
+const HOST_RESET = `${PIXEL} .app-theme-scope:not(.dark, [data-mcpjam-chrome])`;
+// MCPJam's own UI inside a host area gets the Pixel tokens back.
+const CHROME = `${PIXEL} [data-mcpjam-chrome]:not(.dark, .dark *)`;
+
+/** Splits a selector list on its top-level commas, not those inside `:not()`. */
+function splitSelectors(list: string): string[] {
+  const items: string[] = [];
+  let depth = 0;
+  let item = "";
+  for (const char of list) {
+    if (char === "(") depth += 1;
+    if (char === ")") depth -= 1;
+    if (char === "," && depth === 0) {
+      items.push(item);
+      item = "";
+    } else {
+      item += char;
+    }
+  }
+  return [...items, item].map((text) => text.replace(/\s+/g, " ").trim());
+}
 
 /**
  * The custom properties declared in the first rule whose selector list has
@@ -20,8 +40,7 @@ function parseBlock(css: string, selector: string): Record<string, string> {
   const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const blocks = source.matchAll(/([^{}]+)\{([^{}]*)\}/g);
   for (const [, rawSelector, body] of blocks) {
-    const items = rawSelector.split(",").map((item) => item.trim());
-    if (!items.includes(selector)) continue;
+    if (!splitSelectors(rawSelector).includes(selector)) continue;
     const vars: Record<string, string> = {};
     for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
       vars[name] = value.replace(/\s+/g, " ").trim();
@@ -59,6 +78,32 @@ describe("Pixel theme preset", () => {
     expect(parseBlock(css, ".theme-preview-pixel")).toEqual(
       parseBlock(css, PIXEL),
     );
+  });
+
+  it("gives MCPJam's own UI inside a host area the Pixel tokens", () => {
+    const css = read("../themes/pixel.css");
+    expect(parseBlock(css, CHROME)).toEqual(parseBlock(css, PIXEL));
+  });
+
+  it("keeps shapes out of host areas and dark areas", () => {
+    const css = read("../themes/pixel-shapes.css").replace(/\s+/g, " ");
+    const limit = css.match(/ to \( ?(.*?) ?\) \{/)?.[1] ?? "";
+    expect(splitSelectors(limit)).toEqual([
+      ".app-theme-scope:not([data-mcpjam-chrome])",
+      ".dark",
+      ".theme-preview-light",
+    ]);
+    // Only a compare pane's frame is styled outside the scope.
+    const outside = css
+      .slice(css.lastIndexOf("} }") + 3)
+      .replace(/\/\*.*?\*\//g, "");
+    const selectors = [...outside.matchAll(/([^{}]+)\{/g)].map(([, s]) => s);
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(selector.trim()).toMatch(
+        /^:root\[data-theme-preset="pixel"\]:not\(\.dark\) \[data-slot="compare-pane"\]:not\(\.dark, \.dark \*\)/,
+      );
+    }
   });
 
   it("uses the handbook values", () => {
@@ -121,7 +166,10 @@ describe("Pixel theme preset", () => {
     const leaking = Object.keys(pixel).filter((name) => !(name in scope));
     expect(Object.keys(reset).sort()).toEqual(leaking.sort());
     for (const name of leaking) {
-      expect(reset[name], name).toBe(defaults[name]);
+      // A shell can hand its own font and shadows down as `--host-*`; Default
+      // is then the fallback.
+      const handedDown = reset[name].match(/^var\( ?--host-[\w-]+, (.*?) ?\)$/);
+      expect(handedDown?.[1] ?? reset[name], name).toBe(defaults[name]);
     }
   });
 });

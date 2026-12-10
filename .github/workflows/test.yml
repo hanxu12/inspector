@@ -729,6 +729,8 @@ jobs:
     env:
       VITE_DISABLE_SENTRY: "true"
       DO_NOT_TRACK: "1"
+      # The smoke specs check sidebar items that .env.local's demo nav hides.
+      VITE_MCPJAM_DEMO_NAV: "false"
 
     steps:
       # Git in the Playwright container can fail to discover its CA bundle.

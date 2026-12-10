@@ -354,6 +354,24 @@
   }
 }
 
+/* Nav hover pad: gives a little on the way to the next row, then springs back.
+   Same length as its slide. */
+@keyframes sidebar-hover-squash {
+  50% {
+    scale: 0.955;
+  }
+}
+
+.animate-sidebar-hover-squash {
+  animation: sidebar-hover-squash 200ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sidebar-hover-squash {
+    animation: none;
+  }
+}
+
 /* Swarm persona pixel golems — idle bob on the wrapper span. */
 @keyframes persona-pixel-bob {
   0%,

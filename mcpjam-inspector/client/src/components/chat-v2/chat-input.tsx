@@ -1732,6 +1732,7 @@ export function ChatInput({
         <div
           ref={containerRef}
           data-testid="chat-input-composer"
+          data-slot="chat-composer"
           className={cn(
             "relative flex w-full flex-col px-2 pt-2 pb-2",
             isFileDragActive &&

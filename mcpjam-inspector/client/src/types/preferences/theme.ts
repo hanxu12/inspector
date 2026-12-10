@@ -50,6 +50,12 @@ export const THEME_PRESET_OPTIONS = [
       dark: "oklch(0.64 0.17 36.44)",
     },
   },
+  // No `primary` swatch: nothing reads it, and the client keeps colour
+  // literals out of TS. Pixel's values live in design-system/src/themes/pixel.css.
+  {
+    label: "Pixel",
+    value: "pixel",
+  },
 ] as const;
 
 export const THEME_PRESET_VALUES = THEME_PRESET_OPTIONS.map((p) => p.value);
@@ -57,3 +63,11 @@ export const THEME_PRESET_VALUES = THEME_PRESET_OPTIONS.map((p) => p.value);
 export type ThemePreset = (typeof THEME_PRESET_OPTIONS)[number]["value"];
 
 // --- generated:themePresets:end ---
+
+// Brutalist, Soft Pop and Tangerine have not been checked across every page,
+// so Settings offers only these while the Pixel demo is in progress. A stored
+// value outside this list still applies; it just has no card.
+export const SETTINGS_THEME_PRESETS: readonly ThemePreset[] = [
+  "default",
+  "pixel",
+];

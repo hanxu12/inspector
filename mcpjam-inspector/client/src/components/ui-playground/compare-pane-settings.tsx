@@ -250,6 +250,8 @@ export function ComparePaneSummary({
   return (
     <div
       data-testid="compare-pane-summary"
+      data-slot="compare-pane-summary"
+      data-mcpjam-chrome=""
       className="flex min-w-0 flex-col gap-0.5 border-b border-border/60 px-3 py-1.5"
     >
       <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium">
@@ -258,7 +260,10 @@ export function ComparePaneSummary({
       </span>
       {children}
       {details.length > 0 ? (
-        <span className="truncate text-[11px] text-muted-foreground">
+        <span
+          data-slot="compare-pane-details"
+          className="truncate text-[11px] text-muted-foreground"
+        >
           {details.join(" · ")}
         </span>
       ) : null}

@@ -4298,6 +4298,7 @@ describe("PlaygroundMain", () => {
         const shell = screen.getByTestId("playground-compare-shell");
         expect(shell).toHaveAttribute("data-thread-theme", appTheme);
         expect(shell).toHaveClass("bg-background", "text-foreground");
+        expect(shell).toHaveAttribute("data-mcpjam-chrome");
         expect(shell.classList.contains("dark")).toBe(appTheme === "dark");
         expect(shell.style.colorScheme).toBe(appTheme);
         expect(shell.style.backgroundColor).toBe("");
@@ -4327,8 +4328,10 @@ describe("PlaygroundMain", () => {
         const shell = screen.getByTestId("playground-thread-shell");
         expect(shell).toHaveAttribute("data-thread-theme", clientTheme);
         expect(shell.classList.contains("dark")).toBe(clientTheme === "dark");
+        expect(shell).not.toHaveAttribute("data-mcpjam-chrome");
         for (const composer of within(shell).getAllByTestId("chat-input")) {
           expect(composer).toHaveAttribute("data-theme", clientTheme);
+          expect(composer.closest("[data-mcpjam-chrome]")).not.toBeNull();
         }
         expect(screen.queryByTestId("playground-compare-shell")).toBeNull();
       },

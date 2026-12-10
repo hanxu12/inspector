@@ -543,6 +543,7 @@ function PlaygroundCompareThemeScope({
                 effectiveThreadTheme === "dark" && "dark",
               )}
               data-testid="playground-compare-shell"
+              data-mcpjam-chrome=""
               data-host-style={hostStyle}
               data-thread-theme={effectiveThreadTheme}
               style={hostShellStyle}
@@ -7197,6 +7198,7 @@ export function PlaygroundMain({
               <div
                 className="flex h-full min-h-0 flex-1 items-center justify-center overflow-hidden px-4"
                 data-testid="playground-empty-state-body"
+                data-mcpjam-chrome=""
               >
                 <div
                   className={cn(
@@ -7255,26 +7257,28 @@ export function PlaygroundMain({
                         frame (the logo "disappearing"). Both files download once, so
                         the theme flip is now instant with no refetch.
                       */}
-                          <img
-                            src="/mcp_jam_light.png"
-                            alt="MCPJam"
-                            draggable={false}
-                            aria-hidden={effectiveThreadTheme === "dark"}
-                            className={cn(
-                              "h-10 w-auto mx-auto mb-4",
-                              effectiveThreadTheme === "dark" && "hidden",
-                            )}
-                          />
-                          <img
-                            src="/mcp_jam_dark.png"
-                            alt="MCPJam"
-                            draggable={false}
-                            aria-hidden={effectiveThreadTheme !== "dark"}
-                            className={cn(
-                              "h-10 w-auto mx-auto mb-4",
-                              effectiveThreadTheme !== "dark" && "hidden",
-                            )}
-                          />
+                          <div data-slot="hero-logo" className="mb-4">
+                            <img
+                              src="/mcp_jam_light.png"
+                              alt="MCPJam"
+                              draggable={false}
+                              aria-hidden={effectiveThreadTheme === "dark"}
+                              className={cn(
+                                "h-10 w-auto mx-auto",
+                                effectiveThreadTheme === "dark" && "hidden",
+                              )}
+                            />
+                            <img
+                              src="/mcp_jam_dark.png"
+                              alt="MCPJam"
+                              draggable={false}
+                              aria-hidden={effectiveThreadTheme !== "dark"}
+                              className={cn(
+                                "h-10 w-auto mx-auto",
+                                effectiveThreadTheme !== "dark" && "hidden",
+                              )}
+                            />
+                          </div>
                           <div className="space-y-3">
                             <h3
                               className={cn(
@@ -7494,6 +7498,7 @@ export function PlaygroundMain({
             !showFullscreenChatOverlay &&
             (!threadLayoutEmpty || shouldShowUpsell || isAuthLoading) && (
               <div
+                data-mcpjam-chrome=""
                 className={cn(
                   "mx-auto w-full max-w-4xl shrink-0",
                   threadLayoutEmpty ? "px-4 pb-4" : "p-3",

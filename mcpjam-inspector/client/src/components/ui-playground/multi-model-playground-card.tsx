@@ -1407,7 +1407,11 @@ export function MultiModelPlaygroundCard({
           apps={laneScope ? laneApps : null}
           showDiagnostics={showTraceDiagnosticsShell}
           diagnostics={
-          <div className="flex min-h-0 flex-1 flex-col">
+          <div
+            // The chat replay keeps the host's look; Trace and Raw are ours.
+            data-mcpjam-chrome={activeTraceViewMode === "chat" ? undefined : ""}
+            className="flex min-h-0 flex-1 flex-col"
+          >
             <div className="flex min-h-64 flex-1 flex-col overflow-hidden p-3">
               {activeTraceViewMode === "chat" && revealedInChat ? (
                 <TraceViewer
@@ -1500,7 +1504,16 @@ export function MultiModelPlaygroundCard({
               suppressThreadEmptyHint ? (
                 <div className="min-h-[8rem] flex-1" aria-hidden />
               ) : (
-                <div className="flex flex-1 items-center justify-center px-6 py-8 text-center text-sm text-muted-foreground">
+                <div
+                  data-mcpjam-chrome=""
+                  data-slot="compare-pane-empty"
+                  className="flex flex-1 items-center justify-center px-6 py-8 text-center text-sm text-muted-foreground"
+                >
+                  {/* A skin may show this heading; the hint stands alone
+                      without it. */}
+                  <span data-slot="empty-title" className="sr-only">
+                    No messages yet
+                  </span>
                   Send a shared message to start this model’s thread.
                 </div>
               )

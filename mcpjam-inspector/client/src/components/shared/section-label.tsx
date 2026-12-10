@@ -27,6 +27,7 @@ export function SectionLabel({
   return (
     <p
       id={id}
+      data-slot="section-label"
       className={cn(
         "text-xs font-semibold uppercase tracking-widest text-muted-foreground",
         className,

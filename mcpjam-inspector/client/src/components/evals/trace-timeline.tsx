@@ -2674,6 +2674,7 @@ export function TraceTimeline({
                   }}
                 >
                   <div
+                    data-slot="trace-head"
                     className="sticky top-0 z-20 border-b border-border/50 bg-background/95 px-4 py-1.5 backdrop-blur"
                     style={{ gridColumn: "1 / 3", gridRow: 1 }}
                   >
@@ -2721,6 +2722,7 @@ export function TraceTimeline({
                     </div>
                   </div>
                   <div
+                    data-slot="trace-head"
                     className="sticky top-0 z-20 flex min-h-0 items-center border-b border-l border-border/50 bg-background/95 px-3 py-1.5 pl-4 backdrop-blur"
                     style={{ gridColumn: 3, gridRow: 1 }}
                   >
@@ -2831,6 +2833,7 @@ export function TraceTimeline({
                       <motion.div
                         key={row.key}
                         data-testid="trace-row"
+                        data-slot="trace-row"
                         data-state={isSelected ? "selected" : undefined}
                         onClick={selectRow}
                         onMouseEnter={(event) => {
@@ -3011,6 +3014,7 @@ export function TraceTimeline({
                         <button
                           type="button"
                           data-testid="trace-row-duration-hit"
+                          data-slot="trace-row-duration"
                           data-state={isSelected ? "selected" : undefined}
                           className={cn(
                             "flex min-h-[48px] items-center justify-start gap-1.5 whitespace-nowrap border-b border-l border-border/40 px-3 py-2 pl-4 text-[11px] tabular-nums text-muted-foreground transition-all duration-150",

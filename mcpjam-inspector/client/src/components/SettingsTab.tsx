@@ -1,5 +1,6 @@
 import { SettingsPageDescription } from "@/components/settings/SettingsPageDescription";
 import { ThemePreview } from "./settings/ThemePreview";
+import { SkinPicker } from "./settings/SkinPicker";
 import { useCurrentPathname } from "@/lib/app-navigation";
 import { useByokAllowed } from "@/hooks/use-byok-allowed";
 import { permalinkSignInOptions } from "@/lib/permalink-signin-return";
@@ -116,6 +117,7 @@ export function SettingsTab({
                 ))}
               </div>
             </fieldset>
+            <SkinPicker />
             <fieldset className="space-y-4">
               <legend className="text-base font-semibold">Sidebar</legend>
               <label className="flex cursor-pointer items-start justify-between gap-4">

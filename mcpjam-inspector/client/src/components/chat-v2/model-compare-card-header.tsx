@@ -349,6 +349,7 @@ export function ModelCompareCardHeader({
 
       {showComparisonChrome ? (
         <div
+          data-mcpjam-chrome=""
           className={cn(
             "shrink-0 border-b border-border/60 px-3 py-2",
             showTraceTabs && !tabsInline && "border-b-0",

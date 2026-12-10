@@ -32,6 +32,7 @@ export function AppChromePanel({
   return (
     <div
       data-testid="app-chrome-panel"
+      data-slot="app-chrome-panel"
       className={cn(
         "bg-background flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
         // rounded-t-2xl is 16px; it is not remapped by the theme's radius

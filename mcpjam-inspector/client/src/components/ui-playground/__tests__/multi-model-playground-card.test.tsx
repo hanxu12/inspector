@@ -452,6 +452,20 @@ describe("MultiModelPlaygroundCard", () => {
     expect(dark.style.colorScheme).toBe("light");
   });
 
+  it("marks MCPJam's own parts of a pane, and not the host's transcript", () => {
+    render(<Harness compareKind="host" />);
+    const pane = screen.getByTestId("multi-model-playground-card-root");
+    const hint = screen.getByText(
+      "Send a shared message to start this model’s thread.",
+    );
+
+    expect(pane).not.toHaveAttribute("data-mcpjam-chrome");
+    expect(hint.closest("[data-mcpjam-chrome]")).toBe(hint);
+    expect(
+      pane.querySelector(".scenario-host-shell[data-mcpjam-chrome]"),
+    ).toBeNull();
+  });
+
   it("does not borrow the parent Computer when a resolved compare client has none", () => {
     const saved = {
       id: "without_computer", schemaVersion: 2, hostStyle: "chatgpt", modelId: String(model.id),

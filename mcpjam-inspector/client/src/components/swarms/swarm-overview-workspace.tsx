@@ -396,6 +396,8 @@ function History({
         {rows.map((row) => (
           <div
             key={row.wave.waveId}
+            data-slot="run-row"
+            data-state={row.id === activeId ? "selected" : undefined}
             className={cn(
               "flex items-center border-b pr-1",
               row.id === activeId && "bg-muted",

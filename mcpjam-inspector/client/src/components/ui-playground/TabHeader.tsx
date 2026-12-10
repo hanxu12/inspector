@@ -122,6 +122,8 @@ export function TabHeader({
             <button
               type="button"
               role="tab"
+              data-slot="tool-tab"
+              aria-selected={activeTab === "tools"}
               onClick={() => handleTabClick("tools")}
               className={tabButtonClass(activeTab === "tools")}
             >
@@ -133,6 +135,8 @@ export function TabHeader({
             <button
               type="button"
               role="tab"
+              data-slot="tool-tab"
+              aria-selected={activeTab === "saved"}
               onClick={() => handleTabClick("saved")}
               className={tabButtonClass(activeTab === "saved")}
             >
@@ -150,6 +154,7 @@ export function TabHeader({
             <button
               type="button"
               role="tab"
+              data-slot="tool-tab"
               aria-selected={activeTab === "tools"}
               onClick={() => handleTabClick("tools")}
               className={tabButtonClass(activeTab === "tools")}

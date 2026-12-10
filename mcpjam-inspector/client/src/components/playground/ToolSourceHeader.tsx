@@ -43,7 +43,10 @@ export function ToolSourceHeader({
           className="h-3 w-3 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-90"
           aria-hidden
         />
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">
+        <span
+          data-slot="section-label"
+          className="text-xs uppercase tracking-wide text-muted-foreground"
+        >
           {title}
         </span>
         {chip ? (

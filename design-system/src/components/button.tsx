@@ -69,6 +69,9 @@ function Button({
   return (
     <Comp
       data-slot="button"
+      // Its own name: a tooltip or menu trigger wrapped around a button
+      // replaces `data-slot`, and other primitives already use `data-variant`.
+      data-button-variant={variant ?? "default"}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

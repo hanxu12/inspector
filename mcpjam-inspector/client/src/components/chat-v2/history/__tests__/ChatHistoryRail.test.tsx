@@ -820,4 +820,57 @@ describe("ChatHistoryRail", () => {
       );
     });
   });
+
+  describe("first load", () => {
+    const state = (overrides: Record<string, unknown>) => {
+      const base = useChatHistoryMock();
+      useChatHistoryMock.mockImplementation(() => ({ ...base, ...overrides }));
+    };
+    const rail = () => (
+      <ChatHistoryRail
+        activeSessionId={null}
+        isAuthenticated
+        isStreaming={false}
+        projectId="project-1"
+        onSelectThread={vi.fn()}
+        onNewChat={vi.fn()}
+      />
+    );
+
+    it("holds five rows' worth of space under the Sessions heading", () => {
+      state({ loading: true });
+      const { container } = render(rail());
+
+      expect(
+        screen.getByRole("heading", { name: "Sessions" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Loading sessions");
+      expect(
+        container.querySelectorAll('[data-slot="session-skeleton-row"]'),
+      ).toHaveLength(5);
+      // Nothing is known about shared sessions yet.
+      expect(
+        screen.queryByRole("heading", { name: "Shared Sessions" }),
+      ).toBeNull();
+    });
+
+    it("gives way to the sessions once they arrive", () => {
+      state({ loading: true });
+      const { container, rerender } = render(rail());
+      state({ loading: false, personal: [sessionStub("s1")] });
+      rerender(rail());
+
+      expect(screen.queryByRole("status")).toBeNull();
+      expect(
+        container.querySelector('[data-slot="session-skeleton-row"]'),
+      ).toBeNull();
+      expect(chatHistoryRowPropsSpy).toHaveBeenCalled();
+    });
+
+    it("shows no skeleton on later loads", () => {
+      state({ loading: true, personal: [sessionStub("s1")] });
+      render(rail());
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+  });
 });

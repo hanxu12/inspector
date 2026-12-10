@@ -383,6 +383,8 @@ export function ClientSelector({
   const environmentChips = environmentPanes.map((pane, index) => (
     <span
       key={pane.paneId}
+      data-slot="client-chip"
+      data-state={environmentLeads && index === 0 ? "active" : "inactive"}
       className={cn(
         "inline-flex h-5 w-[82px] min-w-0 shrink-0 items-center gap-1 rounded-full border px-1.5 text-[10px] font-medium",
         environmentLeads && index === 0
@@ -467,6 +469,12 @@ export function ClientSelector({
                         return (
                           <span
                             key={hostId}
+                            data-slot="client-chip"
+                            data-state={
+                              index === 0 && !environmentLeads
+                                ? "active"
+                                : "inactive"
+                            }
                             className={cn(
                               "inline-flex h-5 w-[82px] min-w-0 shrink-0 items-center gap-1 rounded-full border px-1.5 text-[10px] font-medium",
                               index === 0 && !environmentLeads

@@ -261,7 +261,10 @@ export function SettingsRail({
                 key={group}
                 className="space-y-0.5 px-2 py-1 [&+div]:mt-1 [&+div]:border-t [&+div]:border-border/50 [&+div]:pt-2"
               >
-                <h2 className="flex h-5 items-center text-xs font-medium text-sidebar-foreground/70">
+                <h2
+                  data-slot="section-label"
+                  className="flex h-5 items-center text-xs font-medium text-sidebar-foreground/70"
+                >
                   {group}
                 </h2>
                 {group === "Organization" && (

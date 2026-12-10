@@ -86,6 +86,8 @@ function ToolRow({
   return (
     <button
       type="button"
+      data-slot="tool-row"
+      data-state={selected ? "selected" : undefined}
       onClick={() => onSelect(tool.key)}
       className={className}
     >

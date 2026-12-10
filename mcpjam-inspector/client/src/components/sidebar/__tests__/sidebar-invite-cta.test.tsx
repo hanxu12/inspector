@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MCPSidebar } from "@/components/mcp-sidebar";
 
 const mockUseConvexAuth = vi.fn();
@@ -89,7 +89,13 @@ vi.mock("@/components/learn-more/LearnMoreExpandedPanel", () => ({
 }));
 
 vi.mock("@/components/sidebar/nav-main", () => ({
-  NavMain: () => <div data-testid="nav-main" />,
+  NavMain: ({ items }: { items: { title: string }[] }) => (
+    <ul data-testid="nav-main">
+      {items.map(({ title }) => (
+        <li key={title}>{title}</li>
+      ))}
+    </ul>
+  ),
 }));
 
 vi.mock("@/components/sidebar/sidebar-credits", () => ({
@@ -612,5 +618,61 @@ describe("sidebar download actions", () => {
     expect(button).toBeDisabled();
     fireEvent.click(button);
     expect(mockUpdateState.retryUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("demo nav", () => {
+  const signInAs = (user: { id: string } | null) => {
+    mockUseConvexAuth.mockReturnValue({
+      isAuthenticated: user !== null,
+      isLoading: false,
+    });
+    mockUseAuth.mockReturnValue({ user });
+  };
+  const navTitles = () =>
+    screen.getAllByRole("listitem").map((item) => item.textContent);
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("shows only the four demo features when the flag is on", () => {
+    vi.stubEnv("VITE_MCPJAM_DEMO_NAV", "true");
+    signInAs({ id: "owner" });
+
+    renderSidebar();
+
+    expect(navTitles()).toEqual([
+      "Connect",
+      "Playground",
+      "Evaluate",
+      "Swarms",
+    ]);
+  });
+
+  it("keeps the signed-out Servers item and the Settings button", () => {
+    vi.stubEnv("VITE_MCPJAM_DEMO_NAV", "true");
+    signInAs(null);
+
+    renderSidebar();
+
+    expect(navTitles()).toEqual([
+      "Servers",
+      "Playground",
+      "Evaluate",
+      "Swarms",
+    ]);
+    expect(screen.getByRole("button", { name: "Settings" })).toBeVisible();
+  });
+
+  it.each([undefined, "false"])("shows every item when the flag is %s", (flag) => {
+    vi.stubEnv("VITE_MCPJAM_DEMO_NAV", flag);
+    signInAs({ id: "owner" });
+
+    renderSidebar();
+
+    expect(navTitles()).toEqual(
+      expect.arrayContaining(["Home", "Connect", "User Testing", "Tools"]),
+    );
   });
 });

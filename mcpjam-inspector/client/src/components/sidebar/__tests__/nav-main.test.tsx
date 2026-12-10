@@ -308,4 +308,40 @@ describe("NavMain — section heading inset", () => {
     ).toBeNull();
     expect(screen.getByText("Home")).toBeVisible();
   });
+
+  it("names each row's route for the hover pad, out of the button's name", () => {
+    mockSidebarOpen = true;
+    render(
+      <NavMain
+        items={[
+          { title: "Connect", url: "/connect", icon: FakeIcon },
+          {
+            title: "Skills",
+            url: "/skills",
+            icon: FakeIcon,
+            disabled: true,
+          },
+        ]}
+      />,
+    );
+    const connect = screen.getByRole("button", { name: "Connect" });
+    expect(connect).toHaveAttribute("data-route", "/connect");
+    expect(screen.getByText("/connect")).toHaveAttribute("aria-hidden", "true");
+    // The pad skips a disabled row, so it gets no route.
+    expect(screen.getByRole("button", { name: "Skills" })).not.toHaveAttribute(
+      "data-route",
+    );
+    expect(screen.queryByText("/skills")).toBeNull();
+  });
+
+  it("drops the route text when the rail is collapsed", () => {
+    mockSidebarOpen = false;
+    mockIsMobile = false;
+    render(<NavMain items={[{ title: "Connect", url: "/connect" }]} />);
+    expect(screen.queryByText("/connect")).toBeNull();
+    expect(screen.getByRole("button", { name: "Connect" })).toHaveAttribute(
+      "data-route",
+      "/connect",
+    );
+  });
 });

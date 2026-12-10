@@ -100,6 +100,7 @@ export function SuitePageHeader({
 }) {
   return (
     <div
+      data-slot="suite-page-header"
       className="flex min-w-0 flex-wrap items-start justify-between gap-3"
       data-testid="suite-page-header"
     >

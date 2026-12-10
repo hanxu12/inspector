@@ -331,7 +331,8 @@ export default defineConfig(({ mode }) => {
         })(),
       },
       fs: {
-        allow: [".."],
+        // The second entry is where npm hoists the bundled fonts.
+        allow: ["..", "../../node_modules/@fontsource"],
       },
     },
     build: {

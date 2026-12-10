@@ -30,6 +30,7 @@ import {
   Radio,
   ClipboardCheck,
 } from "lucide-react";
+import { limitToDemoNav } from "@/lib/demo-nav";
 import { useFeatureFlagEnabled } from "@/lib/feature-flags";
 import {
   EVENTS_FEATURE_FLAG,
@@ -661,9 +662,11 @@ export function MCPSidebar({
     ],
   );
   const hubNavHash = "#servers";
-  const visibleNavigationSections = filterByFeatureFlags(
-    HOSTED_MODE ? hostedNavigationSections : navigationSections,
-    featureFlags,
+  const visibleNavigationSections = limitToDemoNav(
+    filterByFeatureFlags(
+      HOSTED_MODE ? hostedNavigationSections : navigationSections,
+      featureFlags,
+    ),
   );
 
   // Signed-in users reach Settings/Support via the account menu; only

@@ -1,0 +1,9 @@
+300 initial tasks, 15 people, 80 tasks (21 no-op)
+wb-pm-t01 x10: Move all of {name}'s tasks that are in progress to in review
+wb-pm-t02 x10: Add a new task to the {board} backlog called {task_name} and assign it to {name}. It's due on {natural_language_due_date}.
+wb-pm-t03 x10: Move all of {name}'s overdue tasks in the backlog to in progress
+wb-pm-t04 x10: Move any of {name}'s tasks that are in review to completed
+wb-pm-t05 x10: {name_1} is sick so reassign their in progress tasks to {name_2}.
+wb-pm-t06 x10: {name_1} is on vacation now so move all the tasks they are currently working on to the backlog.
+wb-pm-t07 x10: Give all the overdue tasks that {name_1} hasn't started to {name_2}.
+wb-pm-t08 x10: Take {name_1}'s most urgent task and reassign it to {name_2}.

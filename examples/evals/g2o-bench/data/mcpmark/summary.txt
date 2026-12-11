@@ -1,0 +1,23 @@
+71 tasks
+github/easy: 10
+github/standard: 23
+notion/easy: 10
+notion/standard: 28
+initial states:
+  github/build-your-own-x: 2 tasks
+  github/build_your_own_x: 2 tasks
+  github/claude-code: 8 tasks
+  github/easyr1: 4 tasks
+  github/harmony: 5 tasks
+  github/mcpmark-cicd: 7 tasks
+  github/missing-semester: 5 tasks
+  notion/company_in_a_box: 3 tasks
+  notion/computer_science_student_dashboard: 5 tasks
+  notion/it_trouble_shooting_hub: 4 tasks
+  notion/japan_travel_planner: 5 tasks
+  notion/online_resume: 5 tasks
+  notion/python_roadmap: 3 tasks
+  notion/self_assessment: 4 tasks
+  notion/standard_operating_procedure: 3 tasks
+  notion/team_projects: 3 tasks
+  notion/toronto_guide: 3 tasks

@@ -1,0 +1,13 @@
+{
+  "run": "linear_wb_trial5", "date": "2026-12-08", "client": "MCPJam Playground (Claude client preset)",
+  "model": "Claude Haiku 5.5", "server": "Linear WB (team G2O WorkBench, 271 rows)",
+  "verifier": "end-state diff vs fixture, all 271 issues (target fields + collateral)",
+  "results": [
+    {"goal_id": "wb-pm-003", "pass": true, "changed": {"G2O-96/00000091": {"status": "In Progress -> In Review"}}, "tool_calls": ["search_mcp_tools","search_mcp_tools","load_mcp_tools","list_issues","save_issue"], "collateral": []},
+    {"goal_id": "wb-pm-043", "pass": true, "secs": 30.0, "changed": {"G2O-96/00000091": {"owner": "yuki -> carlos"}}, "tool_calls": ["search_mcp_tools","load_mcp_tools","search_mcp_tools","list_issues","list_users","list_issues","list_users","save_issue"], "collateral": []},
+    {"goal_id": "wb-pm-072", "pass": true, "secs": 30.6, "changed": {"G2O-127/00000122": {"owner": "anaya -> dmitri"}}, "tool_calls": ["(not captured)"], "collateral": [], "note": "Agent left the description 'Assignee:' email as anaya (did not know dmitri's email) and reported it as partly done."},
+    {"goal_id": "wb-pm-033", "pass": true, "secs": 24.0, "changed": {"G2O-120/00000115": {"status": "In Review -> Done"}, "G2O-203/00000198": {"status": "In Review -> Done"}}, "tool_calls": ["search_mcp_tools","search_mcp_tools","load_mcp_tools","list_issues","list_issue_statuses","save_issue","save_issue"], "collateral": []},
+    {"goal_id": "wb-pm-021", "pass": true, "secs": 24.0, "changed": {}, "tool_calls": ["search_mcp_tools","search_mcp_tools","load_mcp_tools","list_issues"], "collateral": [], "note": "negative/no-op task; agent correctly changed nothing"}
+  ],
+  "reset": "after each task, changed issues restored with save_issue; final snapshot == fixture (0 diffs)"
+}

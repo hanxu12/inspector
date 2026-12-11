@@ -299,6 +299,16 @@ describe("LocalAgentPane", () => {
       },
     });
 
+    act(() => ws.emit({
+      sessionId: "sess-cp-1",
+      channel: "chat",
+      seq: 5,
+      payload: { type: "event", event: {
+        sessionId: "sess-cp-1", seq: 5, at: 1100,
+        type: "agent_message_chunk", text: "Here are the files.",
+      } },
+    }));
+
     // Switch to Raw tab
     fireEvent.click(screen.getByRole("button", { name: /Raw/i }));
     expect(screen.getByTestId("copilot-raw-view")).toBeTruthy();
@@ -306,6 +316,13 @@ describe("LocalAgentPane", () => {
     // Switch to Trace tab
     fireEvent.click(screen.getByRole("button", { name: /Trace/i }));
     expect(screen.queryByTestId("copilot-raw-view")).toBeNull();
+    await vi.waitFor(() => expect(
+      screen.getAllByTestId("trace-row").some((row) => row.textContent?.includes("List files")),
+    ).toBe(true));
+    expect(screen.getAllByTestId("trace-row")).toHaveLength(1);
+    fireEvent.click(screen.getAllByTestId("trace-row")[0]);
+    expect(screen.getByTestId("trace-detail-input")).toHaveTextContent("List files");
+    expect(screen.getByTestId("trace-detail-output")).toHaveTextContent("Here are the files.");
   });
 
   it("forwards selected MCP servers, offers slash command autocomplete, and reconnects stopped sessions", async () => {

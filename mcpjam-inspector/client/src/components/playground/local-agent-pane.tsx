@@ -570,6 +570,8 @@ function ConnectedLocalAgentPane({
               <TraceViewer
                 trace={traceEnvelope}
                 forcedViewMode="timeline"
+                timelinePromptLayout="requests"
+                traceDetailPlacement="auto"
                 hideToolbar
                 fillContent
               />

@@ -5,6 +5,7 @@ export default defineConfig<ChromaticConfig>({
   testDir: "./e2e/visual",
   testMatch: [
     "app.spec.ts",
+    "local-agent-trace.spec.ts",
     "product.spec.ts",
     "task-accounts.spec.ts",
     "swarm.spec.ts",

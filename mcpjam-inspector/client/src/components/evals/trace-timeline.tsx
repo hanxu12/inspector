@@ -180,6 +180,7 @@ type SpanRow = {
   promptIndex: number;
   depth: number;
   span: EvalTraceSpan;
+  requestLabel?: string;
   hasChildren: boolean;
   isExpanded: boolean;
 };
@@ -1297,6 +1298,8 @@ function deriveSpanLabel(
     : undefined;
   const rawName = span.name?.trim() ?? "";
 
+  if (row.requestLabel) return { title: row.requestLabel, subtitle: modelHint };
+
   if (span.category === "step") {
     const stepNumber =
       typeof span.stepIndex === "number" ? span.stepIndex + 1 : undefined;
@@ -1864,13 +1867,14 @@ function TimelineDetailPane({
         </p>
       ) : row.kind === "span" ? (
         <div className="space-y-4">
-          <div className="space-y-2">
+          <div className="space-y-2" data-testid="trace-detail-input">
             <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
               Input
             </div>
             <PayloadPreview value={tabInputValue ?? undefined} />
           </div>
           <div
+            data-testid="trace-detail-output"
             className={cn(
               "space-y-2",
               row.span.category === "error" || toolErrorExcerpt
@@ -1910,8 +1914,8 @@ export interface TraceTimelineProps {
   recordedSpans?: EvalTraceSpan[] | null;
   /** Local agents expose steps without individual model-call spans. */
   showStepRows?: boolean;
-  /** Flat layouts keep the user message and agent roots visible as sibling rows. */
-  promptLayout?: "grouped" | "flat";
+  /** Request layouts put the user prompt in each response row's input details. */
+  promptLayout?: "grouped" | "flat" | "requests";
   /**
    * Widget "Interact" steps (app-side eval artifacts). Rendered as leaf rows
    * nested under the tool span that rendered each widget (matched by
@@ -2087,6 +2091,7 @@ export function TraceTimeline({
     onExpandedStepIdsChange ?? setInternalExpandedStepIds;
 
   const [selectedRowKey, setSelectedRowKey] = useState<string | null>(null);
+  const selectedPromptIndexRef = useRef<number | null>(null);
   const [hoveredRowKey, setHoveredRowKey] = useState<string | null>(null);
   const [hoverPos, setHoverPos] = useState<{
     anchorX: number;
@@ -2255,6 +2260,9 @@ export function TraceTimeline({
         promptIndex,
         depth,
         span: node.span,
+        ...(promptLayout === "requests" && node.span.category === "llm"
+          ? { requestLabel: promptPreviewForLlmSpan(transcriptMessages, node.span) }
+          : {}),
         hasChildren: node.children.length > 0,
         isExpanded: expandedStepIds.has(node.span.id),
       };
@@ -2294,7 +2302,9 @@ export function TraceTimeline({
       const aggTokens = aggregateLlmTokenTotals(group.spans);
       const turnEvent = turnEventByPromptIndex?.get(group.promptIndex);
 
-      nextRows.push({
+      // Keep an in-flight request inspectable before its first response arrives.
+      const hasResponse = childRows.some((row) => row.kind === "span" && row.span.category === "llm");
+      if (promptLayout !== "requests" || !hasResponse) nextRows.push({
         kind: "prompt",
         key: group.key,
         promptIndex: group.promptIndex,
@@ -2302,7 +2312,7 @@ export function TraceTimeline({
         // A turn an event started reads as that event, not as its stored prompt text.
         conversationLabel: turnEvent
           ? eventPromptLabel(turnEvent.event)
-          : userPreview ? `User: "${userPreview}"` : undefined,
+          : userPreview ? (promptLayout === "requests" ? userPreview : `User: "${userPreview}"`) : undefined,
         startMs: group.startMs,
         endMs: promptLayout === "flat" ? group.startMs : group.endMs,
         messageStartIndex: group.messageStartIndex,
@@ -2315,7 +2325,7 @@ export function TraceTimeline({
         aggregatedTotalTokens: aggTokens.totalTokens,
       });
 
-      if (promptLayout === "flat" || expandedPromptIds.has(group.key)) {
+      if (promptLayout !== "grouped" || expandedPromptIds.has(group.key)) {
         nextRows.push(...childRows);
       }
     }
@@ -2353,13 +2363,20 @@ export function TraceTimeline({
 
   useEffect(() => {
     if (rows.length === 0) {
+      selectedPromptIndexRef.current = null;
       setSelectedRowKey(null);
       return;
     }
-    if (!selectedRowKey || !rows.some((row) => row.key === selectedRowKey)) {
-      setSelectedRowKey(rows[0]!.key);
+    const current = rows.find((row) => row.key === selectedRowKey);
+    if (current) {
+      selectedPromptIndexRef.current = current.promptIndex;
+      return;
     }
-  }, [rows, selectedRowKey]);
+    const replacement = promptLayout === "requests"
+      ? rows.find((row) => row.promptIndex === selectedPromptIndexRef.current)
+      : undefined;
+    setSelectedRowKey((replacement ?? rows[0])!.key);
+  }, [rows, selectedRowKey, promptLayout]);
 
   const selectedRow = rows.find((row) => row.key === selectedRowKey);
   const hoveredRow = hoveredRowKey
@@ -2800,7 +2817,7 @@ export function TraceTimeline({
                         ? promptLayout === "grouped"
                         : row.kind === "interaction"
                           ? false
-                          : row.hasChildren || row.span.category === "llm";
+                          : row.hasChildren;
                     const gridRow = rowIndex + 2;
                     const borderAccent = getRowBorderAccentClass(
                       row,

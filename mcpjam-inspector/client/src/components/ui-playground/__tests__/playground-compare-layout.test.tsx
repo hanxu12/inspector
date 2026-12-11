@@ -9,6 +9,23 @@ const lanes = [
   { id: "model:Another Model", label: "Another Model", status: "error" },
 ] as const;
 
+it("shows the local agent selection prompt before a session pane is selected", () => {
+  const renderPanels = vi.fn();
+  render(
+    <PlaygroundCompareLayout
+      lanes={[]}
+      selectedLaneId={null}
+      onSelectLane={vi.fn()}
+      gridTestId="compare-grid"
+      emptyState="Select Codex, Copilot, or Claude Code in the client picker to start."
+    >
+      {renderPanels}
+    </PlaygroundCompareLayout>,
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("Select Codex, Copilot, or Claude Code");
+  expect(renderPanels).not.toHaveBeenCalled();
+});
+
 function Compare() {
   const [selected, select] = useState<string | null>(null);
   return (

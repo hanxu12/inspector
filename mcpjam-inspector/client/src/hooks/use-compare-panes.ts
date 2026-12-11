@@ -68,9 +68,10 @@ export interface UseComparePanesReturn {
  */
 export function useComparePanes(
   projectId: string | null,
-  options?: { allowEmpty?: boolean },
+  options?: { allowEmpty?: boolean; localAgentsOnly?: boolean },
 ): UseComparePanesReturn {
   const allowEmpty = options?.allowEmpty ?? false;
+  const localAgentsOnly = options?.localAgentsOnly ?? false;
   const [previewedHostId, setPreviewedHostId] = usePreviewedHostId(projectId);
   const [storedPanes, setStoredPanes] = useState<readonly RecoveryPane[]>([]);
   const [emptyPanesExplicit, setEmptyPanesExplicit] = useState(false);
@@ -148,7 +149,7 @@ export function useComparePanes(
 
   const panes = useMemo<readonly RecoveryPane[]>(
     () =>
-      loadedProject !== projectId
+      localAgentsOnly || loadedProject !== projectId
         ? []
         : allowEmpty && emptyPanesExplicit && storedPanes.length === 0
           ? []
@@ -156,6 +157,7 @@ export function useComparePanes(
             ? storedPanes
             : syncLeadPane(storedPanes, previewedHostId),
     [
+      localAgentsOnly,
       allowEmpty,
       emptyPanesExplicit,
       storedPanes,

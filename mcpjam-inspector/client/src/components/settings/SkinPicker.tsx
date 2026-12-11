@@ -8,6 +8,7 @@ import { SkinPreview } from "./ThemePreview";
 
 const SKIN_NOTES: Partial<Record<ThemePreset, string>> = {
   pixel: "Light mode only. Dark mode uses Default.",
+  graphite: "Dark mode only. Light mode uses Default.",
 };
 
 export function SkinPicker() {

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SkinPicker } from "../SkinPicker";
+import { ThemePreview } from "../ThemePreview";
 
 const prefs = vi.hoisted(() => ({
   themePreset: "default" as string,
@@ -18,12 +19,11 @@ describe("SkinPicker", () => {
     prefs.setThemePreset.mockClear();
   });
 
-  it("offers Default and Pixel only", () => {
+  it("offers Default, Pixel and Graphite only", () => {
     render(<SkinPicker />);
-    const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(2);
-    expect(screen.getByRole("radio", { name: "Default" })).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: "Pixel" })).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("radio").map((radio) => radio.getAttribute("value")),
+    ).toEqual(["default", "pixel", "graphite"]);
   });
 
   it("checks the stored skin", () => {
@@ -47,6 +47,13 @@ describe("SkinPicker", () => {
     ).toBeInTheDocument();
   });
 
+  it("says Graphite is dark only", () => {
+    render(<SkinPicker />);
+    expect(
+      screen.getByRole("radio", { name: "Graphite" }),
+    ).toHaveAccessibleDescription("Dark mode only. Light mode uses Default.");
+  });
+
   it("checks nothing for a skin it does not list", () => {
     prefs.themePreset = "brutalist";
     render(<SkinPicker />);
@@ -61,5 +68,18 @@ describe("SkinPicker", () => {
       screen.getByRole("radio", { name }).closest("label");
     expect(card("Pixel")?.querySelector(".theme-preview-pixel")).toBeTruthy();
     expect(card("Default")?.querySelector(".theme-preview-light")).toBeTruthy();
+    expect(
+      card("Graphite")?.querySelector(".theme-preview-graphite"),
+    ).toBeTruthy();
+  });
+
+  // Graphite repaints dark parts of the page, but the Dark card shows Default.
+  it("marks the Dark and System cards' dark half as a preview", () => {
+    for (const mode of ["dark", "system"] as const) {
+      const { container, unmount } = render(<ThemePreview mode={mode} />);
+      const dark = container.querySelector(".dark");
+      expect(dark, mode).toHaveClass("theme-preview-dark");
+      unmount();
+    }
   });
 });

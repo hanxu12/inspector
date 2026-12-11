@@ -51,10 +51,15 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   // No `primary` swatch: nothing reads it, and the client keeps colour
-  // literals out of TS. Pixel's values live in design-system/src/themes/pixel.css.
+  // literals out of TS. Pixel's and Graphite's values live in
+  // design-system/src/themes/.
   {
     label: "Pixel",
     value: "pixel",
+  },
+  {
+    label: "Graphite",
+    value: "graphite",
   },
 ] as const;
 
@@ -70,4 +75,5 @@ export type ThemePreset = (typeof THEME_PRESET_OPTIONS)[number]["value"];
 export const SETTINGS_THEME_PRESETS: readonly ThemePreset[] = [
   "default",
   "pixel",
+  "graphite",
 ];

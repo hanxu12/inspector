@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { FakeAgentWebSocket } from "@/lib/agent-sessions/__tests__/fake-agent-ws";
 import { AgentSessionsStore } from "@/lib/agent-sessions/agent-sessions-store";
 
@@ -65,6 +66,49 @@ describe("LocalAgentPane", () => {
     expect(
       screen.getByText("Allow Copilot to run on this machine?"),
     ).toBeTruthy();
+    expect(mint).not.toHaveBeenCalled();
+    expect(FakeAgentWebSocket.instances).toHaveLength(0);
+  });
+
+  it("connects after machine authorization without starting a CLI session", async () => {
+    consentMock.granted = false;
+    consentMock.token = null;
+    const projectId = `proj-authorize-${projectSeq}`;
+    const pane = <LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />;
+    const { rerender } = render(pane);
+    fireEvent.click(screen.getByRole("button", { name: "Allow" }));
+    expect(consentMock.grant).toHaveBeenCalledOnce();
+    consentMock.granted = true;
+    consentMock.token = "new-consent";
+    rerender(<LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />);
+    await vi.waitFor(() => expect(FakeAgentWebSocket.instances).toHaveLength(1));
+    expect(mint).toHaveBeenCalledWith({ projectId, consentToken: "new-consent" });
+    const ws = FakeAgentWebSocket.latest();
+    act(() => ws.open());
+    expect(ws.sent.some((frame) => frame.payload.type === "create_session")).toBe(false);
+    expect(screen.getByRole("button", { name: "Start session" })).toBeTruthy();
+  });
+
+  it("shares one automatic handshake across all agent panes and StrictMode subscriptions", async () => {
+    const projectId = `proj-shared-${projectSeq}`;
+    const store = new AgentSessionsStore(projectId);
+    render(<StrictMode>{[CODEX_AGENT, COPILOT_AGENT, CLAUDE_AGENT].map((agent) => (
+      <LocalAgentPane key={agent.cli} agent={agent} projectId={projectId} store={store} />
+    ))}</StrictMode>);
+    await vi.waitFor(() => expect(FakeAgentWebSocket.instances).toHaveLength(1));
+    expect(mint).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a failed connection closed until Retry is clicked", async () => {
+    mint.mockRejectedValueOnce(new Error("Couldn't connect to local agents."));
+    const projectId = `proj-retry-${projectSeq}`;
+    const { rerender } = render(<LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />);
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy());
+    rerender(<LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />);
+    expect(mint).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await vi.waitFor(() => expect(FakeAgentWebSocket.instances).toHaveLength(1));
+    expect(mint).toHaveBeenCalledTimes(2);
   });
 
   it("connects, starts a Copilot session, renders config & transcript, and switches Chat/Trace/Raw", async () => {
@@ -74,9 +118,6 @@ describe("LocalAgentPane", () => {
       <LocalAgentPane agent={COPILOT_AGENT} projectId={projectId} store={store} />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Connect to this machine" }),
-    );
     await vi.waitFor(() =>
       expect(FakeAgentWebSocket.instances).toHaveLength(1),
     );
@@ -286,9 +327,6 @@ describe("LocalAgentPane", () => {
       />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Connect to this machine" }),
-    );
     await vi.waitFor(() =>
       expect(FakeAgentWebSocket.instances).toHaveLength(1),
     );
@@ -514,11 +552,8 @@ describe("LocalAgentPane", () => {
       />,
     );
     expect(screen.getByLabelText("Claude Code session")).toBeTruthy();
-    expect(screen.getByText("Connect local Claude Code")).toBeTruthy();
+    expect(screen.getByText("Connecting local Claude Code")).toBeTruthy();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Connect to this machine" }),
-    );
     await vi.waitFor(() =>
       expect(FakeAgentWebSocket.instances).toHaveLength(1),
     );
@@ -593,9 +628,6 @@ describe("LocalAgentPane", () => {
         />,
       );
 
-      fireEvent.click(
-        screen.getByRole("button", { name: "Connect to this machine" }),
-      );
       await vi.waitFor(() =>
         expect(FakeAgentWebSocket.instances).toHaveLength(beforeCount + 1),
       );

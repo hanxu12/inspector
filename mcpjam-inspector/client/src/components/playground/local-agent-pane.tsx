@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { CircleCheck, Loader2, Play, Plug, RotateCcw, Square } from "lucide-react";
+import { CircleCheck, Loader2, Play, RotateCcw, Square } from "lucide-react";
 import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom";
 import { ScrollToBottomButton } from "@/components/chat-v2/shared/scroll-to-bottom-button";
 import { Badge } from "@mcpjam/design-system/badge";
@@ -200,8 +200,12 @@ function ConnectedLocalAgentPane({
     () => suppliedStore ?? getAgentSessionsStore(projectId),
   );
   const subscribe = useCallback(
-    (listener: () => void) => store.subscribeSession(sessionId, listener),
-    [sessionId, store],
+    (listener: () => void) => store.subscribeSession(
+      sessionId,
+      listener,
+      consentToken ? () => mintAgentSessionNonce({ projectId, consentToken }) : undefined,
+    ),
+    [consentToken, projectId, sessionId, store],
   );
   const snapshot = useSyncExternalStore(subscribe, store.getSnapshot);
   const themeMode = usePreferencesStore((preferences) => preferences.themeMode);
@@ -432,19 +436,7 @@ function ConnectedLocalAgentPane({
               ) : null}
               {statusLabel}
             </Badge>
-            {!connected ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="h-7 px-2 text-xs"
-                onClick={handleConnect}
-                disabled={snapshot.status.kind === "connecting"}
-              >
-                <Plug className="mr-1 size-3" aria-hidden />
-                Connect
-              </Button>
-            ) : !sessionId ? (
+            {!connected ? null : !sessionId ? (
               <Button
                 type="button"
                 size="sm"
@@ -599,24 +591,17 @@ function ConnectedLocalAgentPane({
             />
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
-                Connect local {agent.label}
+                {snapshot.status.kind === "closed" ? `${agent.label} disconnected` : `Connecting local ${agent.label}`}
               </p>
               <p className="max-w-xs text-xs text-muted-foreground">
-                Connect to start a local{" "}
-                <code className="font-mono">{agent.runsAs}</code> session on this
-                machine.
+                {snapshot.status.kind === "closed"
+                  ? "Use Retry to connect again."
+                  : "Connecting to this machine using your saved authorization."}
               </p>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleConnect}
-              disabled={snapshot.status.kind === "connecting"}
-            >
-              {snapshot.status.kind === "connecting"
-                ? "Connecting…"
-                : "Connect to this machine"}
-            </Button>
+            {snapshot.status.kind !== "closed" ? (
+              <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Connecting" />
+            ) : null}
           </div>
         ) : !sessionId ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">

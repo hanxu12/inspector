@@ -33,6 +33,8 @@ export default defineConfig({
   // outputs, and shared chunks get hashed names that no catalog can list.
   splitting: false,
   target: "node22",
+  // node:sqlite has no bare "sqlite" builtin; preserve its protocol at runtime.
+  removeNodeProtocol: false,
   outDir: join(rootDir, "dist/server"),
   onSuccess: async () => {
     mkdirSync(join(rootDir, "dist/licenses"), { recursive: true });

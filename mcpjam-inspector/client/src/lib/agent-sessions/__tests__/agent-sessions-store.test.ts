@@ -46,6 +46,29 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("AgentSessionsStore", () => {
+  it("opens one connection for simultaneous consented session subscriptions", async () => {
+    const store = makeStore();
+    const mint = vi.fn(async () => NONCE);
+    const unsubscribeFirst = store.subscribeSession("first", vi.fn(), mint);
+    const unsubscribeSecond = store.subscribeSession("second", vi.fn(), mint);
+    expect(mint).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(FakeAgentWebSocket.instances).toHaveLength(1));
+    const ws = FakeAgentWebSocket.latest();
+    ws.open();
+    expect(ws.sent.filter((frame) => frame.payload.type === "resume").map((frame) => frame.sessionId)).toEqual(["first", "second"]);
+    unsubscribeFirst();
+    unsubscribeSecond();
+    store.disconnect();
+  });
+
+  it("does not connect from a session subscription without machine authorization", () => {
+    const store = makeStore();
+    const unsubscribe = store.subscribeSession("first", vi.fn());
+    expect(store.getSnapshot().status.kind).toBe("idle");
+    expect(FakeAgentWebSocket.instances).toHaveLength(0);
+    unsubscribe();
+  });
+
   it("connects with the nonce as the subprotocol and lists agents", async () => {
     const store = makeStore();
     const ws = await connected(store);

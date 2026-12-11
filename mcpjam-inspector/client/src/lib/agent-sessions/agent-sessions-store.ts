@@ -100,10 +100,12 @@ export class AgentSessionsStore {
   /**
    * Subscribe to store updates while ensuring `sessionId` is followed as soon
    * as the shared project socket is open (even when another pane opened it).
+   * A consented pane may supply a nonce minter to connect on subscription.
    */
   subscribeSession(
     sessionId: string | null,
     listener: () => void,
+    mintNonce?: () => Promise<string>,
   ): () => void {
     this.listeners.add(listener);
     if (sessionId) {
@@ -116,6 +118,7 @@ export class AgentSessionsStore {
         this.socket.follow(sessionId, afterSeq);
       }
     }
+    if (mintNonce) this.connect(mintNonce);
     return () => {
       this.listeners.delete(listener);
       if (sessionId) {
@@ -179,7 +182,8 @@ export class AgentSessionsStore {
         this.snapshot.sessions[sessionIdToFollow]?.view.lastSeq ?? 0;
       this.socket.follow(sessionIdToFollow, afterSeq);
     }
-    this.socket.connect();
+    // Several agent panes may subscribe while the first nonce is still pending.
+    if (this.snapshot.status.kind !== "connecting") this.socket.connect();
   }
 
   private receive(frame: AgentServerFrame): void {

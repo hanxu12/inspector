@@ -2,6 +2,7 @@ import { usePublishEventAgent } from "@/components/playground/events/event-agent
 import { LocalAgentPane } from "@/components/playground/local-agent-pane";
 import { buildAgentMcpServers } from "@/lib/agent-sessions/agent-mcp-servers";
 import { useLocalAgents } from "@/hooks/use-local-agents";
+import { useAgentSessionsAvailable } from "@/hooks/useAgentSessionsAvailable";
 import {
   localAgentCompareLaneStatus,
   localAgentLogo,
@@ -1183,6 +1184,8 @@ export function PlaygroundMain({
   // common parent is the correct fix instead of adding event traffic.
   const localAgentCompareAllowed =
     !tester && !singleChat && !isSharedSession && !viewingHistoryReplay;
+  const localAgentsAvailable = useAgentSessionsAvailable();
+  const localAgentsOnly = localAgentCompareAllowed && localAgentsAvailable;
   const {
     panes: comparePanes,
     restorePanes,
@@ -1195,6 +1198,7 @@ export function PlaygroundMain({
     setMultiHostEnabled,
   } = useComparePanes(multiHostProjectId, {
     allowEmpty: localAgentCompareAllowed,
+    localAgentsOnly,
   });
   const localAgents = useLocalAgents(
     multiHostProjectId ?? "local",
@@ -2545,7 +2549,7 @@ export function PlaygroundMain({
     [],
   );
   const clientInit = usePlaygroundClientInitialization({
-    isAuthenticated: isConvexAuthenticated,
+    isAuthenticated: isConvexAuthenticated && !localAgentsOnly,
     projectId: multiHostProjectId,
     hostList,
     hostListLoading,
@@ -2558,7 +2562,7 @@ export function PlaygroundMain({
     },
   });
   useMissingLeadFallback({
-    enabled: isConvexAuthenticated && !hostListLoading && !restoringAdhoc,
+    enabled: isConvexAuthenticated && !localAgentsOnly && !hostListLoading && !restoringAdhoc,
     projectId: multiHostProjectId,
     hosts: hostList,
     previewedHostId,
@@ -2610,7 +2614,7 @@ export function PlaygroundMain({
     !tester &&
     !singleChat &&
     !isSharedSession &&
-    (comparePanes.length > 1 || localAgents.enabled);
+    (localAgentsOnly || comparePanes.length > 1 || localAgents.enabled);
   // Whether this page load came back from a comparison's sign-in. Read once:
   // a Connect click on this page adds the request before it redirects.
   const [comparisonRecoveryRequested, setComparisonRecoveryRequested] =
@@ -6883,13 +6887,14 @@ export function PlaygroundMain({
     clientSelector: tester || isSharedSession
       ? undefined
       : {
-          hosts: hostList,
+          hosts: localAgentsOnly ? [] : hostList,
           projectId: multiHostProjectId,
           // Cloud skills are Convex-scoped: use the real Convex project id
           // (null for the synthetic "Default" project), never the UUID fallback
           // baked into `multiHostProjectId`, which 500s the listSkills query.
           cloudProjectId: convexProjectId,
-          currentHostId: previewedHostId ?? null,
+          currentHostId: localAgentsOnly ? null : previewedHostId ?? null,
+          localAgentsOnly,
           selectedHostIds,
           onHostChange: (hostId: string) => setPreviewedHostId(hostId),
           ...compareHandoff,
@@ -6931,6 +6936,7 @@ export function PlaygroundMain({
     ...composerEffortProps,
     onResetChat: handleResetAllChats,
     submitDisabled:
+      (localAgentsOnly && localAgents.active.length === 0) ||
       disableChatInput ||
       submitBlocked ||
       studyComposerBlocked ||
@@ -7956,6 +7962,7 @@ export function PlaygroundMain({
                         }))
                   }
                   selectedLaneId={selectedCompareLaneId}
+                  emptyState={localAgentsOnly ? "Select Codex, Copilot, or Claude Code in the client picker to start." : undefined}
                   onSelectLane={setSelectedCompareLaneId}
                   gridTestId={
                     isMultiHostMode

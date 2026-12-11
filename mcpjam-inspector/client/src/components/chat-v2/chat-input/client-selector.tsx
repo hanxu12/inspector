@@ -77,6 +77,7 @@ export interface ClientSelectorData {
   onPromoteLead: (hostId: string) => void;
   /** Local coding agents (Codex, Copilot, Claude Code, ...). */
   localAgents?: readonly LocalAgentListEntry[];
+  localAgentsOnly?: boolean;
   enableMultiHost?: boolean;
   maxSelectedHosts?: number;
   /**
@@ -125,6 +126,7 @@ export function ClientSelector({
   onMultiHostEnabledChange,
   onPromoteLead,
   localAgents,
+  localAgentsOnly = false,
   enableMultiHost = false,
   maxSelectedHosts = 3,
   environmentPanes = NO_ENVIRONMENT_PANES,
@@ -756,6 +758,7 @@ export function ClientSelector({
               })}
             </CommandList>
 
+            {!localAgentsOnly && (
             <div className="border-t p-1">
               <button
                 type="button"
@@ -767,11 +770,12 @@ export function ClientSelector({
                 Add clients
               </button>
             </div>
+            )}
           </Command>
         </PopoverContent>
       </Popover>
 
-      {projectId ? (
+      {projectId && !localAgentsOnly ? (
         <CreateHostDialog
           isOpen={showCreate}
           onClose={() => setShowCreate(false)}

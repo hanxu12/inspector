@@ -45,6 +45,22 @@ describe("useComparePanes", () => {
     expect(result.current.multiHostEnabled).toBe(true);
   });
 
+  it("excludes saved client panes in local-agent mode without deleting their configuration", () => {
+    saveSelectedHostIds(PROJECT, ["a", "b"]);
+    savePreviewedHostId(PROJECT, "a");
+    const { result, rerender } = renderHook(
+      ({ localAgentsOnly }) => useComparePanes(PROJECT, { allowEmpty: true, localAgentsOnly }),
+      { initialProps: { localAgentsOnly: false } },
+    );
+    expect(result.current.selectedHostIds).toEqual(["a", "b"]);
+    rerender({ localAgentsOnly: true });
+    expect(result.current.panes).toEqual([]);
+    expect(result.current.selectedHostIds).toEqual([]);
+    expect(loadSelectedHostIds(PROJECT)).toEqual(["a", "b"]);
+    rerender({ localAgentsOnly: false });
+    expect(result.current.selectedHostIds).toEqual(["a", "b"]);
+  });
+
   it("returns stored array unchanged when no lead is set", () => {
     saveSelectedHostIds(PROJECT, ["a", "b"]);
 

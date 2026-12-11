@@ -92,12 +92,14 @@ export function PlaygroundCompareLayout({
   selectedLaneId,
   onSelectLane,
   gridTestId,
+  emptyState,
   children,
 }: {
   lanes: readonly CompareLane[];
   selectedLaneId: string | null;
   onSelectLane: (lane: string) => void;
   gridTestId: string;
+  emptyState?: ReactNode;
   children: (renderPanel: RenderPanel) => ReactNode;
 }) {
   const statusId = useId();
@@ -122,6 +124,14 @@ export function PlaygroundCompareLayout({
     width < columns * MIN_LANE_WIDTH + (columns - 1) * GRID_GAP;
   const activeLaneId =
     lanes.find((lane) => lane.id === selectedLaneId)?.id ?? lanes[0]?.id ?? "";
+
+  if (lanes.length === 0 && emptyState) {
+    return (
+      <div role="status" className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted-foreground">
+        {emptyState}
+      </div>
+    );
+  }
 
   return (
     <Tabs

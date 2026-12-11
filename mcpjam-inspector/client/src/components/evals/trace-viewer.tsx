@@ -191,6 +191,8 @@ interface TraceViewerProps {
   fillContent?: boolean;
   /** Where the trace timeline puts its span detail; see `TraceTimeline`. */
   traceDetailPlacement?: TraceDetailPlacement;
+  /** Requests show one response row with the user prompt in its input details. */
+  timelinePromptLayout?: "grouped" | "flat" | "requests";
   /** An eval iteration's cost context for the timeline's cost summary. */
   iterationCost?: IterationCostContext;
   /** Hide transcript reveal controls when the parent shell owns chat mode separately. */
@@ -422,6 +424,7 @@ export function TraceViewer({
   stepResults,
   verdictWord,
   forcedViewMode,
+  timelinePromptLayout = "grouped",
   hideToolbar = false,
   hideInternalScreenshotCalls = false,
   fillContent = false,
@@ -1083,6 +1086,7 @@ export function TraceViewer({
               )}
             >
               <TraceTimelineLazy
+                promptLayout={timelinePromptLayout}
                 recordedSpans={recordedSpans}
                 interactionSteps={browserSteps}
                 estimatedDurationMs={

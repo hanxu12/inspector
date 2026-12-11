@@ -73,6 +73,7 @@ export function buildAgentSessionTraceEnvelope(
     totalTokens?: number;
   } | null = null;
   let assistantBuffer = "";
+  let activeStepHasText = false;
   let turnStartAt = baseAt;
 
   const flushAssistantText = () => {
@@ -88,7 +89,7 @@ export function buildAgentSessionTraceEnvelope(
     flushAssistantText();
     if (!activeStepId || promptIndex < 0) return;
     const endIdx = Math.max(activeStepStartMsgIdx, messages.length - 1);
-    spans.push({
+    const step: EvalTraceSpan = {
       id: activeStepId,
       name: `Turn ${promptIndex + 1}`,
       category: "step",
@@ -112,9 +113,22 @@ export function buildAgentSessionTraceEnvelope(
             messageEndIndex: endIdx,
           }
         : {}),
-    });
+    };
+    spans.push(step);
+    // The timeline hides step containers, so observed replies need their own row.
+    // ACP exposes turn timing and usage, not the agent's internal model calls.
+    if (activeStepHasText) {
+      spans.push({
+        ...step,
+        id: `${activeStepId}-response`,
+        parentId: activeStepId,
+        name: "Agent",
+        category: "llm",
+      });
+    }
     activeStepId = null;
     activeStepUsage = null;
+    activeStepHasText = false;
   };
 
   for (const event of events) {
@@ -132,6 +146,7 @@ export function buildAgentSessionTraceEnvelope(
       }
       case "agent_message_chunk": {
         assistantBuffer += event.text;
+        if (activeStepId && event.text) activeStepHasText = true;
         break;
       }
       case "agent_thought_chunk": {

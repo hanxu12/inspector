@@ -2199,7 +2199,8 @@ export function TraceTimeline({
         typeof node.span.totalTokens !== "number" &&
         typeof node.span.inputTokens !== "number" &&
         typeof node.span.outputTokens !== "number" &&
-        node.span.endMs - node.span.startMs < 50;
+        node.span.endMs - node.span.startMs < 50 &&
+        !assistantPreviewForLlmSpan(transcriptMessages, node.span);
       if (isOverheadLlm) {
         return { hasVisibleContent: false, rows: [] };
       }

@@ -2,6 +2,11 @@ import type {
   AgentCliId,
   AgentInitialConfig,
 } from "@/shared/agent-session-protocol";
+import type {
+  AgentSessionState,
+  AgentStopReason,
+} from "@/shared/agent-session-trace";
+import type { AgentSessionView } from "@/lib/agent-sessions/agent-session-view";
 
 /** A setting the user can pick before a session starts. */
 export interface LocalAgentStartOption {
@@ -63,6 +68,13 @@ export const CODEX_AGENT: LocalAgentDescriptor = {
   signIn: "your local Codex login",
 };
 
+export const COPILOT_MODE_AGENT =
+  "https://agentclientprotocol.com/protocol/session-modes#agent";
+export const COPILOT_MODE_PLAN =
+  "https://agentclientprotocol.com/protocol/session-modes#plan";
+export const COPILOT_MODE_AUTOPILOT =
+  "https://agentclientprotocol.com/protocol/session-modes#autopilot";
+
 export const COPILOT_AGENT: LocalAgentDescriptor = {
   cli: "copilot",
   laneId: "local:copilot",
@@ -77,25 +89,59 @@ export const COPILOT_AGENT: LocalAgentDescriptor = {
   },
   modelPresets: [
     { value: "auto", label: "Auto (Copilot default)" },
-    { value: "claude-sonnet-4.5", label: "Claude Sonnet 4.5" },
-    { value: "claude-opus-4.6", label: "Claude Opus 4.6" },
+    { value: "claude-sonnet-5.5", label: "Claude Sonnet 5.5" },
+    { value: "claude-sonnet-5", label: "Claude Sonnet 5" },
+    { value: "claude-haiku-5.5", label: "Claude Haiku 5.5" },
     { value: "claude-haiku-4.5", label: "Claude Haiku 4.5" },
-    { value: "gpt-5", label: "GPT-5" },
-    { value: "gpt-5-mini", label: "GPT-5 Mini" },
+    { value: "gpt-6.1-terra", label: "GPT-6.1 Terra" },
+    { value: "gpt-5.3-codex", label: "GPT-5.3-Codex" },
+    { value: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
   ],
-  modelPlaceholder: "Or enter model id (e.g. claude-sonnet-4.5)",
-  startConfig: [],
+  modelPlaceholder: "Or enter model id (e.g. claude-sonnet-5.5)",
+  // Compare runs are unattended, so permissions are approved by default.
+  startConfig: [{ id: "allow_all", value: "on" }],
   startOptions: [
     {
       id: "model",
       name: "Model",
       choices: [
         { value: "auto", label: "Auto (Copilot default)" },
-        { value: "claude-sonnet-4.5", label: "Claude Sonnet 4.5" },
-        { value: "claude-opus-4.6", label: "Claude Opus 4.6" },
+        { value: "claude-sonnet-5.5", label: "Claude Sonnet 5.5" },
+        { value: "claude-sonnet-5", label: "Claude Sonnet 5" },
+        { value: "claude-haiku-5.5", label: "Claude Haiku 5.5" },
         { value: "claude-haiku-4.5", label: "Claude Haiku 4.5" },
-        { value: "gpt-5", label: "GPT-5" },
-        { value: "gpt-5-mini", label: "GPT-5 Mini" },
+        { value: "gpt-6.1-terra", label: "GPT-6.1 Terra" },
+        { value: "gpt-5.3-codex", label: "GPT-5.3-Codex" },
+        { value: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
+      ],
+    },
+    {
+      id: "reasoning_effort",
+      name: "Reasoning effort",
+      choices: [
+        { value: "low", label: "Low" },
+        { value: "medium", label: "Medium" },
+        { value: "high", label: "High" },
+        { value: "xhigh", label: "Extra high" },
+        { value: "max", label: "Max" },
+      ],
+    },
+    {
+      id: "mode",
+      name: "Mode",
+      choices: [
+        { value: COPILOT_MODE_AGENT, label: "Agent" },
+        { value: COPILOT_MODE_PLAN, label: "Plan" },
+        { value: COPILOT_MODE_AUTOPILOT, label: "Autopilot" },
+      ],
+    },
+    {
+      id: "allow_all",
+      name: "Permissions",
+      choices: [
+        { value: "on", label: "Allow All" },
+        { value: "auto", label: "Assisted" },
+        { value: "off", label: "Manual" },
       ],
     },
   ],
@@ -182,4 +228,93 @@ export function localAgentLogo(
   themeMode: "light" | "dark",
 ): string {
   return themeMode === "dark" ? agent.logo.dark : agent.logo.light;
+}
+
+/**
+ * Isolated per-agent default workspace inside the project's MCPJam workspace
+ * root so parallel harnesses (Codex, Copilot, Claude Code) never read or
+ * overwrite each other's files.
+ */
+export function defaultWorkingDirectoryForLocalAgent(
+  projectDefaultWorkspace: string | null,
+  cli: AgentCliId,
+): string | null {
+  if (!projectDefaultWorkspace) return null;
+  const sep =
+    projectDefaultWorkspace.includes("\\") &&
+    !projectDefaultWorkspace.includes("/")
+      ? "\\"
+      : "/";
+  const trimmed = projectDefaultWorkspace.replace(/[\\/]+$/, "");
+  return `${trimmed}${sep}${cli}`;
+}
+
+export function isDefaultWorkingDirectoryForLocalAgent(
+  cwd: string | null | undefined,
+  projectDefaultWorkspace: string | null,
+  cli: AgentCliId,
+): boolean {
+  if (!cwd || !projectDefaultWorkspace) return false;
+  return (
+    cwd === projectDefaultWorkspace ||
+    cwd === defaultWorkingDirectoryForLocalAgent(projectDefaultWorkspace, cli)
+  );
+}
+
+export type LocalAgentCompareLaneStatus =
+  | "idle"
+  | "running"
+  | "ready"
+  | "error"
+  | "cancelled";
+
+/**
+ * Derives the compare-lane status (`idle` / `running` / `ready` / `error` /
+ * `cancelled`) for any local ACP agent (Codex, Copilot, Claude Code) so
+ * finished turns show the same green completion indicator as hosted clients.
+ */
+export function localAgentCompareLaneStatus(args: {
+  busy: boolean;
+  state?: AgentSessionState | null;
+  view?: Pick<AgentSessionView, "items" | "turnActive"> | null;
+}): LocalAgentCompareLaneStatus {
+  if (args.busy || args.view?.turnActive) return "running";
+  if (args.state === "crashed") return "error";
+
+  const items = args.view?.items ?? [];
+  let lastUserIndex = -1;
+  for (let i = items.length - 1; i >= 0; i -= 1) {
+    if (items[i]?.kind === "user") {
+      lastUserIndex = i;
+      break;
+    }
+  }
+  if (lastUserIndex === -1) return "idle";
+
+  const turnItems = items.slice(lastUserIndex + 1);
+  let lastTurnEndIndex = -1;
+  let lastTurnEndStopReason: AgentStopReason | null = null;
+  let lastErrorIndex = -1;
+  let hasAgentOutput = false;
+
+  for (let i = 0; i < turnItems.length; i += 1) {
+    const item = turnItems[i];
+    if (!item) continue;
+    if (item.kind === "turn_end") {
+      lastTurnEndIndex = i;
+      lastTurnEndStopReason = item.stopReason;
+    } else if (item.kind === "error") {
+      lastErrorIndex = i;
+    } else if (item.kind === "agent") {
+      hasAgentOutput = true;
+    }
+  }
+
+  if (lastErrorIndex > lastTurnEndIndex) return "error";
+  if (lastTurnEndIndex !== -1) {
+    return lastTurnEndStopReason === "cancelled" ? "cancelled" : "ready";
+  }
+  if (args.state === "stopped") return "cancelled";
+  if (hasAgentOutput) return "ready";
+  return "idle";
 }

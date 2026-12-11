@@ -11,7 +11,8 @@ import {
  * Deliberately under /api/mcp, NOT /api/web: the global session middleware
  * protects /api/mcp with the inspector session token, so a random webpage
  * can't drive these cross-origin. On top of that each request must carry a
- * VERIFIED sign-in: `bearerAuthMiddleware` labels an unrecognized bearer
+ * VERIFIED sign-in unless a loopback browser proves local agent access with
+ * the launcher's session token. `bearerAuthMiddleware` labels an unrecognized bearer
  * `unverified_passthrough`, and `requireVerifiedAuth` rejects exactly that —
  * these routes never forward the bearer to Convex, so without it a bare
  * `Authorization: Bearer whatever` would mint a shell-consent capability.
@@ -46,6 +47,7 @@ import {
 } from "../../utils/computers/local-consent.js";
 import { getLocalTerminalAvailability } from "../../utils/computers/local-pty.js";
 import { requireLocalMember } from "../../middleware/require-local-member.js";
+import { allowLocalAgentSession, isLocalAgentBrowserRequest } from "../../middleware/local-agent-browser-auth.js";
 import {
   issueLocalNonce,
   issueLocalTerminalNonce,
@@ -166,12 +168,12 @@ computers.post("/browser-location", async (c) => {
   }
 });
 
-computers.use("/local-consent/*", bearerAuthMiddleware, requireVerifiedAuth());
+computers.use("/local-consent/*", allowLocalAgentSession(bearerAuthMiddleware), allowLocalAgentSession(requireVerifiedAuth()));
 computers.use("/local-consent/*", async (c, next) => {
   if (!LOCAL_COMPUTER_ENABLED) {
     return c.json({ error: "Not found" }, 404);
   }
-  if (c.get("guestId")) {
+  if (!isLocalAgentBrowserRequest(c) && c.get("guestId")) {
     return c.json({ error: "Guests cannot enable the local computer" }, 403);
   }
   return next();
@@ -199,7 +201,7 @@ computers.use("/local-terminal-token", async (c, next) => {
   return next();
 });
 
-computers.use("/local-consent/grant", requireLocalMember);
+computers.use("/local-consent/grant", allowLocalAgentSession(requireLocalMember));
 computers.use("/local-terminal-token", requireLocalMember);
 
 computers.post("/local-consent/grant", async (c) => {

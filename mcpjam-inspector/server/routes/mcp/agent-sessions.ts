@@ -5,14 +5,14 @@
  * The WebSocket at `/api/web/agent-sessions` can start coding agents that run
  * commands on this machine as the user, so it is opened only with a
  * single-use, 60s, project-bound nonce minted here. This route copies the
- * local terminal mint's gates exactly:
+ * local terminal mint's gates, with local browser authentication in place of
+ * a cloud sign-in for a loopback browser holding the launcher's session token:
  *
  *   session          — the app-level `/api/mcp` session-token middleware
- *   verified sign-in — `requireVerifiedAuth` (401)
+ *   identity         — local browser session or verified member sign-in
  *   kill switches    — MCPJAM_LOCAL_AGENT_SESSIONS_ENABLED (default off) and
  *                      MCPJAM_LOCAL_COMPUTER_ENABLED (404)
- *   non-guest        — explicit guest check (403)
- *   member           — `requireLocalMember` (403)
+ *   member           — required only without local browser authentication
  *   consent          — server-verified local computer consent (403)
  *   project key      — one bounded path segment (400)
  *
@@ -27,6 +27,7 @@ import {
 import { bearerAuthMiddleware } from "../../middleware/bearer-auth.js";
 import { requireLocalMember } from "../../middleware/require-local-member.js";
 import { requireVerifiedAuth } from "../../middleware/require-verified-auth.js";
+import { allowLocalAgentSession, isLocalAgentBrowserRequest } from "../../middleware/local-agent-browser-auth.js";
 import {
   LOCAL_CONSENT_HEADER,
   verifyAndFingerprintLocalConsent,
@@ -52,17 +53,17 @@ async function readProjectId(request: Request): Promise<string> {
 
 const agentSessions = new Hono();
 
-agentSessions.use("/token", bearerAuthMiddleware, requireVerifiedAuth());
+agentSessions.use("/token", allowLocalAgentSession(bearerAuthMiddleware), allowLocalAgentSession(requireVerifiedAuth()));
 agentSessions.use("/token", async (c, next) => {
   if (!LOCAL_AGENT_SESSIONS_ENABLED || !LOCAL_COMPUTER_ENABLED) {
     return c.json({ error: "Not found" }, 404);
   }
-  if (c.get("guestId")) {
+  if (!isLocalAgentBrowserRequest(c) && c.get("guestId")) {
     return c.json({ error: "Guests cannot start local agent sessions" }, 403);
   }
   return next();
 });
-agentSessions.use("/token", requireLocalMember);
+agentSessions.use("/token", allowLocalAgentSession(requireLocalMember));
 
 agentSessions.post("/token", async (c) => {
   // One read verifies the capability and captures its fingerprint, so a

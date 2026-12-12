@@ -172,6 +172,17 @@ for (const theme of ["light", "dark"] as const) {
       path: join(directory, `request-${theme}.png`),
       animations: "disabled",
     });
+    await rows.filter({ hasText: "what is your name?" }).hover();
+    await expect(page.getByTestId("trace-row-hover-start")).toHaveText(
+      new Date(FIXED_TIME).toLocaleString("en-US", { timeZone: "UTC" }),
+    );
+    await expect(page.getByTestId("trace-row-hover-end")).toHaveText(
+      new Date(FIXED_TIME + 4273).toLocaleString("en-US", { timeZone: "UTC" }),
+    );
+    await page.screenshot({
+      path: join(directory, `time-${theme}.png`),
+      animations: "disabled",
+    });
     await rows
       .filter({ hasText: "read_file" })
       .getByTestId("trace-row-label-button")

@@ -569,6 +569,8 @@ function ConnectedLocalAgentPane({
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
               <TraceViewer
                 trace={traceEnvelope}
+                traceStartedAtMs={traceEnvelope.traceStartedAtMs}
+                traceEndedAtMs={traceEnvelope.traceEndedAtMs}
                 forcedViewMode="timeline"
                 timelinePromptLayout="requests"
                 traceDetailPlacement="auto"

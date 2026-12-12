@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { FIXED_TIME, PROJECT_ID } from "./app-data";
 import { prepareApp } from "./app-network";
 
+test.use({ timezoneId: "America/New_York" });
+
 for (const theme of ["light", "dark"] as const) {
   test(`inspector ${theme}: local agent request trace`, async ({
     page,
@@ -170,6 +172,24 @@ for (const theme of ["light", "dark"] as const) {
     await mkdir(directory, { recursive: true });
     await page.screenshot({
       path: join(directory, `request-${theme}.png`),
+      animations: "disabled",
+    });
+    await rows.filter({ hasText: "what is your name?" }).hover();
+    await expect(page.getByTestId("trace-row-hover-start")).toHaveText(
+      new Date(FIXED_TIME).toLocaleString("en-US", {
+        timeZone: "America/New_York",
+      }),
+    );
+    await expect(page.getByTestId("trace-row-hover-end")).toHaveText(
+      new Date(FIXED_TIME + 4273).toLocaleString("en-US", {
+        timeZone: "America/New_York",
+      }),
+    );
+    await expect(page.getByTestId("trace-row-hover-timezone")).toHaveText(
+      "America/New_York (UTC-05:00)",
+    );
+    await page.screenshot({
+      path: join(directory, `time-${theme}.png`),
       animations: "disabled",
     });
     await rows

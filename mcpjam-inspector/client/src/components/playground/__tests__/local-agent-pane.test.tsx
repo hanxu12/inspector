@@ -323,6 +323,9 @@ describe("LocalAgentPane", () => {
     fireEvent.click(screen.getAllByTestId("trace-row")[0]);
     expect(screen.getByTestId("trace-detail-input")).toHaveTextContent("List files");
     expect(screen.getByTestId("trace-detail-output")).toHaveTextContent("Here are the files.");
+    fireEvent.mouseEnter(screen.getAllByTestId("trace-row")[0]);
+    expect(screen.getByTestId("trace-row-hover-start")).toHaveTextContent(new Date(1010).toLocaleString());
+    expect(screen.getByTestId("trace-row-hover-end")).toHaveTextContent(new Date(1100).toLocaleString());
   });
 
   it("forwards selected MCP servers, offers slash command autocomplete, and reconnects stopped sessions", async () => {

@@ -1,5 +1,6 @@
 import { projectChatTraceRanges } from "./projected-trace-ranges";
 import { TracePayloadHeader } from "./trace-payload-header";
+import { traceTimeZone } from "./trace-time-zone";
 import { PluginWorkspaceEvents } from "@/components/plugin-workspace/PluginWorkspaceEvents";
 import {
   useCallback,
@@ -3115,6 +3116,8 @@ function HoveredRowInspector({
   rowKey: string;
 }) {
   if (typeof document === "undefined") return null;
+  const startTimeZone = traceTimeZone(info.rowStartTimestamp);
+  const endTimeZone = traceTimeZone(info.rowEndTimestamp);
   const CARD_WIDTH_PX = 304;
   const EDGE_PADDING = 12;
   const GAP_PX = 8;
@@ -3172,6 +3175,12 @@ function HoveredRowInspector({
             <div className="text-xs font-semibold text-popover-foreground">
               Time
             </div>
+            {startTimeZone ? (
+              <div data-testid="trace-row-hover-timezone" className="text-[11px] text-popover-foreground/70">
+                {startTimeZone}
+                {endTimeZone && endTimeZone !== startTimeZone ? ` → ${endTimeZone}` : ""}
+              </div>
+            ) : null}
             <div className="space-y-1 text-xs">
               <div className="flex min-w-0 items-baseline justify-between gap-3">
                 <span className="shrink-0 text-popover-foreground/70">

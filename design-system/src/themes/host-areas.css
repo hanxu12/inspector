@@ -1,16 +1,18 @@
 /* Areas that imitate a host (`.app-theme-scope`) under a skin.
-   Specs: mcpjam-inspector/docs/pixel-theme-design.md and
-   graphite-theme-design.md.
+   Specs: mcpjam-inspector/docs/pixel-theme-design.md,
+   graphite-theme-design.md and ledger-theme-design.md.
 
    A skin sets its tokens on the page root, and a host area keeps the host's
-   look. Pixel is light only and Graphite is dark only; each block lists both.
-   pixel-theme.test.ts and graphite-theme.test.ts keep the values here in step
-   with Default. */
+   look. Pixel and Ledger are light only and Graphite is dark only; each block
+   lists all three.
+   The skins' theme tests keep the values here in step with Default. */
 
 /* The Playground's outer shell carries the host's font and shadows inline, with
    MCPJam's chrome between it and the chat. The chrome's skin values would hide
    them, so pass them down under names the chrome does not touch. */
 :root[data-theme-preset="pixel"]:not(.dark)
+  .app-theme-scope:not([data-mcpjam-chrome]):has(> [data-mcpjam-chrome]),
+:root[data-theme-preset="ledger"]:not(.dark)
   .app-theme-scope:not([data-mcpjam-chrome]):has(> [data-mcpjam-chrome]),
 :root[data-theme-preset="graphite"].dark
   .app-theme-scope:not([data-mcpjam-chrome]):has(> [data-mcpjam-chrome]) {
@@ -27,6 +29,8 @@
    light :root values. A dark host area is left alone: `.dark` on the same element already declares all of
    these, so it shows Default dark. */
 :root[data-theme-preset="pixel"]:not(.dark)
+  .app-theme-scope:not(.dark, [data-mcpjam-chrome]),
+:root[data-theme-preset="ledger"]:not(.dark)
   .app-theme-scope:not(.dark, [data-mcpjam-chrome]),
 :root[data-theme-preset="graphite"].dark
   .app-theme-scope:not(.dark, [data-mcpjam-chrome]) {
@@ -104,6 +108,8 @@
 @layer base {
   :root[data-theme-preset="pixel"]:not(.dark)
     .app-theme-scope:not([data-mcpjam-chrome]),
+  :root[data-theme-preset="ledger"]:not(.dark)
+    .app-theme-scope:not([data-mcpjam-chrome]),
   :root[data-theme-preset="graphite"].dark
     .app-theme-scope:not([data-mcpjam-chrome]) {
     font-family:
@@ -124,6 +130,8 @@
     color: var(--foreground);
   }
   :root[data-theme-preset="pixel"]:not(.dark)
+    [data-mcpjam-chrome]:not(.dark, .dark *),
+  :root[data-theme-preset="ledger"]:not(.dark)
     [data-mcpjam-chrome]:not(.dark, .dark *),
   :root[data-theme-preset="graphite"].dark
     [data-mcpjam-chrome]:not(

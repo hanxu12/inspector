@@ -47,6 +47,7 @@ describe("Graphite theme preset", () => {
       ".theme-preview-light",
       ".theme-preview-dark",
       ".theme-preview-pixel",
+      ".theme-preview-ledger",
     ]);
   });
 
@@ -115,6 +116,17 @@ describe("Graphite theme preset", () => {
     const leaking = Object.keys(tokens()).filter((name) => !(name in scope));
     expect(Object.keys(parseBlock(css, LIGHT_HOST)).sort()).toEqual(
       leaking.sort(),
+    );
+  });
+
+  it("lands the view tab rule on its bar's line whatever the bar's padding", () => {
+    const css = read("../themes/graphite-shapes.css").replace(/\s+/g, " ");
+    const tabs = '[data-slot="trace-view-tabs"][data-layout="fullWidth"]';
+    expect(css).toContain(`:has(> ${tabs}) { padding-bottom: 0; }`);
+    expect(css).toMatch(
+      new RegExp(
+        `${tabs.replace(/[[\]]/g, "\\$&")} {[^}]*margin-bottom: -1px;`,
+      ),
     );
   });
 });

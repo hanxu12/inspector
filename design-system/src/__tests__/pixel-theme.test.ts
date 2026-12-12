@@ -43,6 +43,7 @@ describe("Pixel theme preset", () => {
       ".dark",
       ".theme-preview-light",
       ".theme-preview-graphite",
+      ".theme-preview-ledger",
     ]);
     // Only a compare pane's frame is styled outside the scope.
     const outside = css

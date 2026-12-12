@@ -73,11 +73,12 @@ export function ThemePreview({ mode }: { mode: "light" | "dark" | "system" }) {
   );
 }
 
-// The class that carries each skin's tokens: Pixel's light ones, Graphite's
-// dark ones. A skin with no entry previews as Default light.
+// The class that carries each skin's tokens: Pixel's and Ledger's light ones,
+// Graphite's dark ones. A skin with no entry previews as Default light.
 const SKIN_PREVIEW_SCOPES: Partial<Record<ThemePreset, string>> = {
   pixel: "theme-preview-pixel",
   graphite: "theme-preview-graphite",
+  ledger: "theme-preview-ledger",
 };
 
 export function SkinPreview({ preset }: { preset: ThemePreset }) {

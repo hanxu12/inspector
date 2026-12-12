@@ -19,11 +19,11 @@ describe("SkinPicker", () => {
     prefs.setThemePreset.mockClear();
   });
 
-  it("offers Default, Pixel and Graphite only", () => {
+  it("offers Default, Pixel, Graphite and Ledger only", () => {
     render(<SkinPicker />);
     expect(
       screen.getAllByRole("radio").map((radio) => radio.getAttribute("value")),
-    ).toEqual(["default", "pixel", "graphite"]);
+    ).toEqual(["default", "pixel", "graphite", "ledger"]);
   });
 
   it("checks the stored skin", () => {
@@ -43,8 +43,15 @@ describe("SkinPicker", () => {
   it("says Pixel is light only", () => {
     render(<SkinPicker />);
     expect(
-      screen.getByText("Light mode only. Dark mode uses Default."),
-    ).toBeInTheDocument();
+      screen.getByRole("radio", { name: "Pixel" }),
+    ).toHaveAccessibleDescription("Light mode only. Dark mode uses Default.");
+  });
+
+  it("says Ledger is light only", () => {
+    render(<SkinPicker />);
+    expect(
+      screen.getByRole("radio", { name: "Ledger" }),
+    ).toHaveAccessibleDescription("Light mode only. Dark mode uses Default.");
   });
 
   it("says Graphite is dark only", () => {
@@ -71,6 +78,7 @@ describe("SkinPicker", () => {
     expect(
       card("Graphite")?.querySelector(".theme-preview-graphite"),
     ).toBeTruthy();
+    expect(card("Ledger")?.querySelector(".theme-preview-ledger")).toBeTruthy();
   });
 
   // Graphite repaints dark parts of the page, but the Dark card shows Default.

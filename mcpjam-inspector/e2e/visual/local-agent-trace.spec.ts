@@ -10,6 +10,7 @@ for (const theme of ["light", "dark"] as const) {
     context,
   }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const sessionId = "visual-codex";
     const events = [
       { type: "user_message", text: "what is your name?", offset: 0 },
@@ -185,6 +186,33 @@ for (const theme of ["light", "dark"] as const) {
     await page.screenshot({
       path: join(directory, `tool-${theme}.png`),
       animations: "disabled",
+    });
+    await page.getByRole("button", { name: "Copy input", exact: true }).click();
+    expect(
+      JSON.parse(await page.evaluate(() => navigator.clipboard.readText())),
+    ).toEqual({ path: "package.json" });
+    await page
+      .getByRole("button", { name: "Copy output", exact: true })
+      .click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      '{"name":"@mcpjam/inspector"}',
+    );
+    await rows
+      .filter({ hasText: "what is your name?" })
+      .getByTestId("trace-row-label-button")
+      .click();
+    await page.getByRole("button", { name: "Copy input", exact: true }).click();
+    expect(
+      JSON.parse(await page.evaluate(() => navigator.clipboard.readText())),
+    ).toEqual([{ role: "user", content: "what is your name?" }]);
+    await page
+      .getByRole("button", { name: "Copy output", exact: true })
+      .click();
+    expect(
+      JSON.parse(await page.evaluate(() => navigator.clipboard.readText())),
+    ).toEqual({
+      role: "assistant",
+      content: [{ type: "text", text: "I’m Codex." }],
     });
     expect(failures).toEqual([]);
   });

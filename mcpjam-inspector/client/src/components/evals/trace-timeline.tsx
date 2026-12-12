@@ -1,4 +1,5 @@
 import { projectChatTraceRanges } from "./projected-trace-ranges";
+import { TracePayloadHeader } from "./trace-payload-header";
 import { PluginWorkspaceEvents } from "@/components/plugin-workspace/PluginWorkspaceEvents";
 import {
   useCallback,
@@ -1868,9 +1869,7 @@ function TimelineDetailPane({
       ) : row.kind === "span" ? (
         <div className="space-y-4">
           <div className="space-y-2" data-testid="trace-detail-input">
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              Input
-            </div>
+            <TracePayloadHeader label="Input" value={tabInputValue} />
             <PayloadPreview value={tabInputValue ?? undefined} />
           </div>
           <div
@@ -1882,9 +1881,7 @@ function TimelineDetailPane({
                 : "",
             )}
           >
-            <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              Output
-            </div>
+            <TracePayloadHeader label="Output" value={tabOutputValue} />
             <PayloadPreview value={tabOutputValue ?? undefined} />
             {toolErrorExcerpt ? (
               <pre className="max-h-40 overflow-auto rounded-md border border-destructive/50 bg-destructive/50 p-3 text-xs whitespace-pre-wrap break-words text-foreground">

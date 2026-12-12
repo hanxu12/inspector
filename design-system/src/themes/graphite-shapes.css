@@ -176,10 +176,13 @@
     box-shadow: inset 0 -2px var(--foreground);
   }
   /* Chat / Trace / Raw sit at the left at one width, and the rule lands on
-     the bar's bottom line. */
+     the bar's bottom line, whatever padding the bar gives them. */
+  :has(> [data-slot="trace-view-tabs"][data-layout="fullWidth"]) {
+    padding-bottom: 0;
+  }
   [data-slot="trace-view-tabs"][data-layout="fullWidth"] {
     justify-content: flex-start;
-    margin-bottom: -11px;
+    margin-bottom: -1px;
   }
   [data-slot="trace-view-tabs"][data-layout="fullWidth"] > button {
     flex: 0 1 112px;

@@ -1451,11 +1451,8 @@ describe("TraceTimeline detail pane", () => {
 
     await user.click(getTraceRowLabelButtonContaining("Agent:"));
     const pane = screen.getByTestId("trace-detail-pane");
-    const inputSection = within(pane)
-      .getByText("Input")
-      .closest("div")?.parentElement;
-    expect(inputSection).toBeTruthy();
-    expect(within(inputSection!).getByText("None")).toBeInTheDocument();
+    const inputSection = within(pane).getByTestId("trace-detail-input");
+    expect(within(inputSection).getByText("None")).toBeInTheDocument();
   });
 
   it("LLM span INPUT includes tool results and prior assistant tool calls when range is only the final assistant", async () => {

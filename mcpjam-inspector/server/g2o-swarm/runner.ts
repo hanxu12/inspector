@@ -12,13 +12,71 @@ import { DEFAULT_MODEL, modelSetupProblem } from "./llm.js";
 import { nextPersonaTurn, personaFor } from "./persona.js";
 import { buildReport, summarize } from "./report.js";
 import { behaviorTags, classifySession, groundTruthOutcome, primaryBehavior } from "./signals.js";
-import { saveRun } from "./store.js";
+import { listRuns, loadRun, saveRun } from "./store.js";
 import type { Suite, SuiteSession } from "./suite.js";
 import { getSuite } from "./suites.js";
 import { logger } from "../utils/logger.js";
 import type { RunConfig, RunRecord, SessionRecord } from "./types.js";
 
-const active = new Map<string, { stop: boolean }>();
+type RunHandle = { stop: boolean; controller: AbortController };
+
+const active = new Map<string, RunHandle>();
+
+const INTERRUPTED = "The inspector server stopped while this run was in progress.";
+/** How long a reset after a stop or failure may take before the run gives up on it. */
+const RESET_AFTER_FAILURE_MS = 120_000;
+
+/** Rejects once the run is stopped, so a call that hangs cannot hold the run open. */
+function untilStopped<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new Error("Stopped."));
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(new Error("Stopped."));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error: unknown) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000}s.`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+/** Marks a saved run that no live process owns as stopped. */
+function markInterrupted(id: string): boolean {
+  const run = loadRun(id);
+  if (!run || run.status !== "running") return false;
+  run.status = "stopped";
+  run.phase = "Stopped";
+  run.error = INTERRUPTED;
+  saveRun(run);
+  return true;
+}
+
+let recovered = false;
+
+/**
+ * Runs saved as running when this server started belong to a process that is
+ * gone (a restart mid-run); marks them stopped. Only the first call does work.
+ */
+export function recoverInterruptedRuns(): void {
+  if (recovered) return;
+  recovered = true;
+  for (const run of listRuns()) {
+    if (run.status === "running" && !active.has(run.id)) markInterrupted(run.id);
+  }
+}
 
 export function readiness(suite: Suite): { ready: boolean; reasons: string[] } {
   const reasons = [...suite.readiness()];
@@ -64,16 +122,18 @@ export function startRun(partial: Partial<RunConfig>): RunRecord {
     leftovers: [],
   };
   saveRun(run);
-  const handle = { stop: false };
+  const handle: RunHandle = { stop: false, controller: new AbortController() };
   active.set(run.id, handle);
   void execute(run, suite, handle).finally(() => active.delete(run.id));
   return run;
 }
 
+/** Stops a live run at once, or marks a run left over from an earlier server as stopped. */
 export function stopRun(id: string): boolean {
   const handle = active.get(id);
-  if (!handle) return false;
+  if (!handle) return markInterrupted(id);
   handle.stop = true;
+  handle.controller.abort();
   return true;
 }
 
@@ -88,10 +148,11 @@ type SessionContext = {
   tools: ToolSet;
   config: RunConfig;
   save: () => void;
+  signal: AbortSignal;
 };
 
 async function runSession(session: SessionRecord, opening: string, ctx: SessionContext): Promise<void> {
-  const { suite, env, tools, config, save } = ctx;
+  const { suite, env, tools, config, save, signal } = ctx;
   const startedAt = Date.now();
   session.status = "running";
   session.messages.push({ role: "user", text: opening, at: Date.now() });
@@ -105,6 +166,7 @@ async function runSession(session: SessionRecord, opening: string, ctx: SessionC
         tools,
         history,
         maxSteps: config.maxAgentSteps,
+        abortSignal: signal,
       });
       session.toolCalls.push(...agent.toolCalls);
       session.usage.inputTokens += agent.usage.inputTokens;
@@ -155,16 +217,18 @@ async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<v
   );
 }
 
-async function execute(run: RunRecord, suite: Suite, handle: { stop: boolean }): Promise<void> {
+async function execute(run: RunRecord, suite: Suite, handle: RunHandle): Promise<void> {
   const save = () => saveRun(run);
+  const signal = handle.controller.signal;
+  const step = <T>(promise: Promise<T>) => untilStopped(promise, signal);
   let env: SuiteSession | null = null;
   try {
-    env = await suite.open();
-    const tools = await env.tools();
+    env = await step(suite.open());
+    const tools = await step(env.tools());
     run.phase = "Checking the environment matches its initial state";
     save();
-    await env.prepare();
-    const ctx: SessionContext = { suite, env, tools, config: run.config, save };
+    await step(env.prepare());
+    const ctx: SessionContext = { suite, env, tools, config: run.config, save, signal };
 
     let personaIndex = 0;
     for (let trial = 1; trial <= run.config.trials; trial++) {
@@ -190,13 +254,15 @@ async function execute(run: RunRecord, suite: Suite, handle: { stop: boolean }):
           return session;
         });
         save();
-        await Promise.all(sessions.map((s) => runSession(s, suite.openingMessage(suite.task(s.goalId)!), ctx)));
+        await step(
+          Promise.all(sessions.map((s) => runSession(s, suite.openingMessage(suite.task(s.goalId)!), ctx))),
+        );
         run.phase = `${run.phase}: verifying and resetting`;
         save();
         // A session that errored before touching any tool never attempted the
         // goal; grading its end state would count no-op goals as passes.
         const graded = sessions.filter((s) => !(s.status === "errored" && s.toolCalls.length === 0));
-        const { verifications, unattributed } = await env.verifyWave(
+        const { verifications, unattributed } = await step(env.verifyWave(
           graded.map((s) => ({
             task: suite.task(s.goalId)!,
             wroteKeys: new Set(s.toolCalls.flatMap((c) => c.wroteKeys)),
@@ -206,19 +272,20 @@ async function execute(run: RunRecord, suite: Suite, handle: { stop: boolean }):
               .join("\n\n"),
           })),
           { judgeModel: run.config.judgeModel },
-        );
+        ));
         graded.forEach((s, i) => {
           s.verification = verifications[i];
         });
         if (unattributed.length) run.unattributed.push({ wave: w + 1, trial, keys: unattributed });
-        await resetEnvironment(env, run);
+        await step(resetEnvironment(env, run));
         save();
       }
     }
 
     run.phase = "Labelling sessions and running the judge";
     save();
-    await mapLimit(run.sessions, 3, async (s) => {
+    await step(mapLimit(run.sessions, 3, async (s) => {
+      if (signal.aborted) return;
       const task = suite.task(s.goalId)!;
       const tags = behaviorTags(s);
       s.signals = {
@@ -244,12 +311,12 @@ async function execute(run: RunRecord, suite: Suite, handle: { stop: boolean }):
         });
       }
       save();
-    });
+    }));
 
     run.phase = "Writing the report";
     save();
     const report = buildReport(run);
-    run.report = { ...report, summary: await summarize(run.config.judgeModel, report) };
+    run.report = { ...report, summary: await step(summarize(run.config.judgeModel, report)) };
     run.status = "done";
     run.phase = "Done";
   } catch (error) {
@@ -257,8 +324,9 @@ async function execute(run: RunRecord, suite: Suite, handle: { stop: boolean }):
     run.error = error instanceof Error ? error.message : String(error);
     run.phase = run.status === "stopped" ? "Stopped" : "Failed";
     if (env) {
+      save();
       try {
-        await resetEnvironment(env, run);
+        await withTimeout(resetEnvironment(env, run), RESET_AFTER_FAILURE_MS, "Resetting the environment");
       } catch (resetError) {
         run.error += ` Reset after the failure also failed: ${
           resetError instanceof Error ? resetError.message : String(resetError)

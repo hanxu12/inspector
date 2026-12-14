@@ -31,6 +31,8 @@ export async function runAgentTurn(args: {
   tools: ToolSet;
   history: ModelMessage[];
   maxSteps: number;
+  /** Aborts the model call and its tool loop when the run is stopped. */
+  abortSignal?: AbortSignal;
 }): Promise<AgentTurn> {
   const startedAt = Date.now();
   const result = await generateText({
@@ -40,6 +42,7 @@ export async function runAgentTurn(args: {
     tools: args.tools,
     stopWhen: stepCountIs(args.maxSteps),
     maxOutputTokens: outputBudget(2000),
+    abortSignal: args.abortSignal,
   });
   const toolCalls: ToolCallRecord[] = [];
   for (const step of result.steps) {

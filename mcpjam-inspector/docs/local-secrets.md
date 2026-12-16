@@ -257,6 +257,52 @@ Reset problems are logged as `[g2o-restore]` and do not fail the iteration.
 Issues a reset could not remove are listed in the log; delete them by hand.
 Set `G2O_EVAL_RESTORE=0` to turn this off. Local inspector only.
 
+## Run on an Ubuntu machine
+
+To run MCPJam on a server, or in a local Ubuntu VM that you later move to
+one, use `scripts/server-setup.sh` on Ubuntu 24.04 with no desktop. It
+prepares the machine; `scripts/bootstrap-local.sh` then runs MCPJam as above.
+Give the machine at least 4 GB of memory and 20 GB of disk; on less memory
+the script adds a swap file, but `npm install` is slow.
+
+1. Log in as a normal user with sudo (not root), then:
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/hanxu12/inspector/main/mcpjam-inspector/scripts/server-setup.sh
+   bash server-setup.sh install
+   ```
+   It installs git, tmux, Node and uv, clones the repo to
+   `~/workplace/inspector` and runs `npm install` (10 to 20 minutes on a
+   small machine). It is safe to run again.
+2. Copy the `eval.env` block from the credentials doc to
+   `~/.mcpjam/eval.env` (`chmod 600` it). Do not copy `~/.mcpjam/tokens/`
+   from another machine: refresh tokens rotate, so each machine signs in
+   for itself.
+3. Sign in once, in the foreground. On a server, first forward the sign-in
+   callback from your laptop and keep it open:
+   ```bash
+   ssh -N -L 33418:localhost:33418 <user>@<server>   # on your laptop
+   ```
+   Then on the machine:
+   ```bash
+   cd ~/workplace/inspector/mcpjam-inspector && bash scripts/bootstrap-local.sh
+   ```
+   Open each printed sign-in link in your laptop's browser (Google, Notion,
+   Slack). When MCPJam is up, press Ctrl+C.
+4. Start it in the background and get the link:
+   ```bash
+   bash ~/server-setup.sh start
+   bash ~/server-setup.sh link
+   ```
+   On a server, forward the page to your laptop with
+   `ssh -N -L 5173:localhost:5173 <user>@<server>` and open the link there.
+   In an OrbStack VM on a Mac, `localhost` already reaches the VM, so open
+   the link directly and skip both tunnels.
+
+The link carries the session token: anyone with it can use every
+credential in `eval.env`. To see the logs, run `tmux attach -t mcpjam` and
+leave with Ctrl+B then D; Ctrl+C there stops MCPJam. After `git pull`, run
+`tmux kill-server`, `npm install` at the repo root, and `start` again.
+
 ## Keep tokens fresh
 
 Sign-in tokens expire. Before a run, or in a second terminal during
@@ -280,7 +326,7 @@ token expires; `check` sends an initialize request to every server.
 | `Port 33418 is in use` | Another sign-in is still waiting; stop it and run again. |
 | Google sign-in blocked | Your account is not a test user of the Google app; ask the owner. |
 | Sheets, Gmail or Calendar tools fail with a scope error | Run `npm run eval:setup -- --only google`. |
-| arXiv or DuckDuckGo fails to start | Install uv (`brew install uv`), then reconnect. |
+| arXiv or DuckDuckGo fails to start | Install uv (`brew install uv`, or `bash scripts/server-setup.sh install` on Ubuntu), then reconnect. If uv was installed after MCPJam started, restart MCPJam so it sees the new PATH. |
 | DuckDuckGo returns empty or rate-limit errors | DuckDuckGo has no official API and throttles heavy use. Its limits are the `--search-rpm` and `--fetch-rpm` arguments in `eval-servers.json` (per server process); lower them, and run fewer sessions in parallel. |
 | PubMed refuses the connection | It is hosted by Anthropic for Claude clients. Replace its URL in `eval-servers.json` with another PubMed server, such as `https://pubmed.caseyjhand.com/mcp`. |
 | Slack returns 401 | The token did not come from the Slack sign-in. Rerun `npm run eval:setup -- --only slack`. |

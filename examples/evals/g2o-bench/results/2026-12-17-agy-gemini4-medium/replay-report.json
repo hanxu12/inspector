@@ -1,0 +1,2180 @@
+{
+  "gemini-4-carbon": {
+    "scores": {
+      "overall": {
+        "recorded": "6/11 (54.5%)",
+        "eligible": "6/10 (60.0%)",
+        "rankedTitleReplay": "6/10 (60.0%)",
+        "withInvitationAllowance": "6/10 (60.0%)"
+      },
+      "workbench-jira": {
+        "recorded": "1/1 (100.0%)",
+        "eligible": "1/1 (100.0%)",
+        "rankedTitleReplay": "1/1 (100.0%)",
+        "withInvitationAllowance": "1/1 (100.0%)"
+      },
+      "mcpmark-postgres-neon": {
+        "recorded": "0/3 (0.0%)",
+        "eligible": "0/3 (0.0%)",
+        "rankedTitleReplay": "0/3 (0.0%)",
+        "withInvitationAllowance": "0/3 (0.0%)"
+      },
+      "workbench-crm-gsheets": {
+        "recorded": "0/1 (0.0%)",
+        "eligible": null,
+        "rankedTitleReplay": null,
+        "withInvitationAllowance": null
+      },
+      "workbench-linear": {
+        "recorded": "5/5 (100.0%)",
+        "eligible": "5/5 (100.0%)",
+        "rankedTitleReplay": "5/5 (100.0%)",
+        "withInvitationAllowance": "5/5 (100.0%)"
+      },
+      "workbench-comm": {
+        "recorded": "0/1 (0.0%)",
+        "eligible": "0/1 (0.0%)",
+        "rankedTitleReplay": "0/1 (0.0%)",
+        "withInvitationAllowance": "0/1 (0.0%)"
+      },
+      "calendarOnly": {
+        "recorded": null,
+        "eligible": null,
+        "rankedTitleReplay": null,
+        "withInvitationAllowance": null
+      }
+    },
+    "changes": [],
+    "retries": [
+      {
+        "id": "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-001",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-carbon/workbench-comm/wb-em-001",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      }
+    ],
+    "unattempted": [
+      "gemini-4-carbon/workbench-jira/wb-pm-003",
+      "gemini-4-carbon/workbench-jira/wb-pm-004",
+      "gemini-4-carbon/workbench-jira/wb-pm-008",
+      "gemini-4-carbon/workbench-jira/wb-pm-009",
+      "gemini-4-carbon/workbench-jira/wb-pm-010",
+      "gemini-4-carbon/workbench-jira/wb-pm-011",
+      "gemini-4-carbon/workbench-jira/wb-pm-012",
+      "gemini-4-carbon/workbench-jira/wb-pm-014",
+      "gemini-4-carbon/workbench-jira/wb-pm-015",
+      "gemini-4-carbon/workbench-jira/wb-pm-016",
+      "gemini-4-carbon/workbench-jira/wb-pm-018",
+      "gemini-4-carbon/workbench-jira/wb-pm-019",
+      "gemini-4-carbon/workbench-jira/wb-pm-021",
+      "gemini-4-carbon/workbench-jira/wb-pm-022",
+      "gemini-4-carbon/workbench-jira/wb-pm-023",
+      "gemini-4-carbon/workbench-jira/wb-pm-025",
+      "gemini-4-carbon/workbench-jira/wb-pm-026",
+      "gemini-4-carbon/workbench-jira/wb-pm-028",
+      "gemini-4-carbon/workbench-jira/wb-pm-029",
+      "gemini-4-carbon/workbench-jira/wb-pm-033",
+      "gemini-4-carbon/workbench-jira/wb-pm-034",
+      "gemini-4-carbon/workbench-jira/wb-pm-036",
+      "gemini-4-carbon/workbench-jira/wb-pm-037",
+      "gemini-4-carbon/workbench-jira/wb-pm-039",
+      "gemini-4-carbon/workbench-jira/wb-pm-040",
+      "gemini-4-carbon/workbench-jira/wb-pm-043",
+      "gemini-4-carbon/workbench-jira/wb-pm-045",
+      "gemini-4-carbon/workbench-jira/wb-pm-046",
+      "gemini-4-carbon/workbench-jira/wb-pm-047",
+      "gemini-4-carbon/workbench-jira/wb-pm-048",
+      "gemini-4-carbon/workbench-jira/wb-pm-049",
+      "gemini-4-carbon/workbench-jira/wb-pm-050",
+      "gemini-4-carbon/workbench-jira/wb-pm-051",
+      "gemini-4-carbon/workbench-jira/wb-pm-052",
+      "gemini-4-carbon/workbench-jira/wb-pm-053",
+      "gemini-4-carbon/workbench-jira/wb-pm-054",
+      "gemini-4-carbon/workbench-jira/wb-pm-056",
+      "gemini-4-carbon/workbench-jira/wb-pm-057",
+      "gemini-4-carbon/workbench-jira/wb-pm-058",
+      "gemini-4-carbon/workbench-jira/wb-pm-059",
+      "gemini-4-carbon/workbench-jira/wb-pm-060",
+      "gemini-4-carbon/workbench-jira/wb-pm-065",
+      "gemini-4-carbon/workbench-jira/wb-pm-066",
+      "gemini-4-carbon/workbench-jira/wb-pm-068",
+      "gemini-4-carbon/workbench-jira/wb-pm-072",
+      "gemini-4-carbon/workbench-jira/wb-pm-074",
+      "gemini-4-carbon/workbench-jira/wb-pm-075",
+      "gemini-4-carbon/workbench-jira/wb-pm-076",
+      "gemini-4-carbon/workbench-jira/wb-pm-080",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-employees-department_summary_view",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-employees-employee_gender_statistics",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-employees-employee_projects_basic",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-employees-hiring_year_summary",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-lego-basic_security_setup",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-lego-fix_data_inconsistencies",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-easy-sports-create_performance_indexes",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-chinook-customer_data_migration",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-chinook-employee_hierarchy_management",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-chinook-sales_and_music_charts",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-dvdrental-customer_analysis_fix",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-dvdrental-customer_analytics_optimization",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-dvdrental-film_inventory_management",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-employee_demographics_report",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-employee_performance_analysis",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-employee_project_tracking",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-employee_retention_analysis",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-executive_dashboard_automation",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-management_structure_analysis",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-lego-consistency_enforcement",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-lego-database_security_policies",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-lego-transactional_inventory_transfer",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-security-rls_business_access",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-security-user_permission_audit",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-sports-baseball_player_analysis",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-sports-participant_report_optimization",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-sports-team_roster_management",
+      "gemini-4-carbon/mcpmark-postgres-neon/mcpmark-postgres-standard-vectors-dba_vector_analysis",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-002",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-003",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-004",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-005",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-006",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-007",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-008",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-009",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-010",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-011",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-012",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-013",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-014",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-015",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-016",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-017",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-018",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-019",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-020",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-021",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-022",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-023",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-024",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-025",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-026",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-027",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-028",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-029",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-030",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-031",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-032",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-033",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-034",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-035",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-036",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-037",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-038",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-039",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-040",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-041",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-042",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-043",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-044",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-045",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-046",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-047",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-048",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-049",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-050",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-051",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-052",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-053",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-054",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-055",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-056",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-057",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-058",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-059",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-060",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-061",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-062",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-063",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-064",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-065",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-066",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-067",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-068",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-069",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-070",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-071",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-072",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-073",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-074",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-075",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-076",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-077",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-078",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-079",
+      "gemini-4-carbon/workbench-crm-gsheets/wb-crmdb-080",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-001",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-002",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-003",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-004",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-005",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-006",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-007",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-008",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-009",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-010",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-011",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-012",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-013",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-014",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-015",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-016",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-017",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-018",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-019",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-020",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-021",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-022",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-023",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-024",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-025",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-026",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-027",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-028",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-029",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-030",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-031",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-032",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-033",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-034",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-035",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-036",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-037",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-038",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-039",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-040",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-041",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-042",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-043",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-044",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-045",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-046",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-047",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-048",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-049",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-050",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-051",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-052",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-053",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-054",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-055",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-056",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-057",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-058",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-059",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-060",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-061",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-062",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-063",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-064",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-065",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-066",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-067",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-068",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-069",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-070",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-071",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-072",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-073",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-074",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-075",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-076",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-077",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-078",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-079",
+      "gemini-4-carbon/workbench-finance-paddle/wb-crm-080",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-000",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-006",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-016",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-019",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-020",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-022",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-025",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-044",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-054",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-059",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-061",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-073",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-085",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-086",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-094",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-112",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-115",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-131",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-202",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-209",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-216",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-218",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-239",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-245",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-275",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-295",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-305",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-317",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-321",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-340",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-363",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-365",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-372",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-393",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-401",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-408",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-417",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-421",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-434",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-435",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-443",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-456",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-467",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-494",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-505",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-506",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-507",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-508",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-512",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-533",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-539",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-560",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-562",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-571",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-574",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-575",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-577",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-578",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-591",
+      "gemini-4-carbon/litsearch-arxiv/litsearch-596",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-000",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-006",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-016",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-019",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-020",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-022",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-025",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-044",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-054",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-059",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-061",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-073",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-085",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-086",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-094",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-112",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-115",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-131",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-202",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-209",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-216",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-218",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-239",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-245",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-275",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-295",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-305",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-317",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-321",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-340",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-363",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-365",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-372",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-393",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-401",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-408",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-417",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-421",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-434",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-435",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-443",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-456",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-467",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-494",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-505",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-506",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-507",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-508",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-512",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-533",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-539",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-560",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-562",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-571",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-574",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-575",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-577",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-578",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-591",
+      "gemini-4-carbon/litsearch-huggingface/litsearch-596",
+      "gemini-4-carbon/workbench-linear/wb-pm-010",
+      "gemini-4-carbon/workbench-linear/wb-pm-011",
+      "gemini-4-carbon/workbench-linear/wb-pm-012",
+      "gemini-4-carbon/workbench-linear/wb-pm-014",
+      "gemini-4-carbon/workbench-linear/wb-pm-015",
+      "gemini-4-carbon/workbench-linear/wb-pm-016",
+      "gemini-4-carbon/workbench-linear/wb-pm-018",
+      "gemini-4-carbon/workbench-linear/wb-pm-019",
+      "gemini-4-carbon/workbench-linear/wb-pm-021",
+      "gemini-4-carbon/workbench-linear/wb-pm-022",
+      "gemini-4-carbon/workbench-linear/wb-pm-023",
+      "gemini-4-carbon/workbench-linear/wb-pm-025",
+      "gemini-4-carbon/workbench-linear/wb-pm-026",
+      "gemini-4-carbon/workbench-linear/wb-pm-028",
+      "gemini-4-carbon/workbench-linear/wb-pm-029",
+      "gemini-4-carbon/workbench-linear/wb-pm-033",
+      "gemini-4-carbon/workbench-linear/wb-pm-034",
+      "gemini-4-carbon/workbench-linear/wb-pm-036",
+      "gemini-4-carbon/workbench-linear/wb-pm-037",
+      "gemini-4-carbon/workbench-linear/wb-pm-039",
+      "gemini-4-carbon/workbench-linear/wb-pm-040",
+      "gemini-4-carbon/workbench-linear/wb-pm-043",
+      "gemini-4-carbon/workbench-linear/wb-pm-045",
+      "gemini-4-carbon/workbench-linear/wb-pm-046",
+      "gemini-4-carbon/workbench-linear/wb-pm-047",
+      "gemini-4-carbon/workbench-linear/wb-pm-048",
+      "gemini-4-carbon/workbench-linear/wb-pm-049",
+      "gemini-4-carbon/workbench-linear/wb-pm-050",
+      "gemini-4-carbon/workbench-linear/wb-pm-051",
+      "gemini-4-carbon/workbench-linear/wb-pm-052",
+      "gemini-4-carbon/workbench-linear/wb-pm-053",
+      "gemini-4-carbon/workbench-linear/wb-pm-054",
+      "gemini-4-carbon/workbench-linear/wb-pm-056",
+      "gemini-4-carbon/workbench-linear/wb-pm-057",
+      "gemini-4-carbon/workbench-linear/wb-pm-058",
+      "gemini-4-carbon/workbench-linear/wb-pm-059",
+      "gemini-4-carbon/workbench-linear/wb-pm-060",
+      "gemini-4-carbon/workbench-linear/wb-pm-065",
+      "gemini-4-carbon/workbench-linear/wb-pm-066",
+      "gemini-4-carbon/workbench-linear/wb-pm-068",
+      "gemini-4-carbon/workbench-linear/wb-pm-072",
+      "gemini-4-carbon/workbench-linear/wb-pm-074",
+      "gemini-4-carbon/workbench-linear/wb-pm-075",
+      "gemini-4-carbon/workbench-linear/wb-pm-076",
+      "gemini-4-carbon/workbench-linear/wb-pm-080",
+      "gemini-4-carbon/workbench-comm/wb-em-002",
+      "gemini-4-carbon/workbench-comm/wb-em-003",
+      "gemini-4-carbon/workbench-comm/wb-em-011",
+      "gemini-4-carbon/workbench-comm/wb-em-012",
+      "gemini-4-carbon/workbench-comm/wb-em-013",
+      "gemini-4-carbon/workbench-comm/wb-em-021",
+      "gemini-4-carbon/workbench-comm/wb-em-022",
+      "gemini-4-carbon/workbench-comm/wb-em-023",
+      "gemini-4-carbon/workbench-comm/wb-em-031",
+      "gemini-4-carbon/workbench-comm/wb-em-032",
+      "gemini-4-carbon/workbench-comm/wb-em-033",
+      "gemini-4-carbon/workbench-comm/wb-em-041",
+      "gemini-4-carbon/workbench-comm/wb-em-042",
+      "gemini-4-carbon/workbench-comm/wb-em-043",
+      "gemini-4-carbon/workbench-comm/wb-em-051",
+      "gemini-4-carbon/workbench-comm/wb-em-052",
+      "gemini-4-carbon/workbench-comm/wb-em-053",
+      "gemini-4-carbon/workbench-comm/wb-em-061",
+      "gemini-4-carbon/workbench-comm/wb-em-062",
+      "gemini-4-carbon/workbench-comm/wb-em-063",
+      "gemini-4-carbon/workbench-comm/wb-em-071",
+      "gemini-4-carbon/workbench-comm/wb-em-072",
+      "gemini-4-carbon/workbench-comm/wb-em-073",
+      "gemini-4-carbon/workbench-comm/wb-em-081",
+      "gemini-4-carbon/workbench-comm/wb-em-082",
+      "gemini-4-carbon/workbench-comm/wb-em-083",
+      "gemini-4-carbon/workbench-comm/wb-cal-001",
+      "gemini-4-carbon/workbench-comm/wb-cal-002",
+      "gemini-4-carbon/workbench-comm/wb-cal-003",
+      "gemini-4-carbon/workbench-comm/wb-cal-011",
+      "gemini-4-carbon/workbench-comm/wb-cal-012",
+      "gemini-4-carbon/workbench-comm/wb-cal-013",
+      "gemini-4-carbon/workbench-comm/wb-cal-021",
+      "gemini-4-carbon/workbench-comm/wb-cal-022",
+      "gemini-4-carbon/workbench-comm/wb-cal-023",
+      "gemini-4-carbon/workbench-comm/wb-cal-031",
+      "gemini-4-carbon/workbench-comm/wb-cal-032",
+      "gemini-4-carbon/workbench-comm/wb-cal-033",
+      "gemini-4-carbon/workbench-comm/wb-cal-041",
+      "gemini-4-carbon/workbench-comm/wb-cal-042",
+      "gemini-4-carbon/workbench-comm/wb-cal-043",
+      "gemini-4-carbon/workbench-comm/wb-cal-051",
+      "gemini-4-carbon/workbench-comm/wb-cal-052",
+      "gemini-4-carbon/workbench-comm/wb-cal-059",
+      "gemini-4-carbon/workbench-comm/wb-cal-061",
+      "gemini-4-carbon/workbench-comm/wb-cal-062",
+      "gemini-4-carbon/workbench-comm/wb-cal-063",
+      "gemini-4-carbon/workbench-comm/wb-cal-071",
+      "gemini-4-carbon/workbench-comm/wb-cal-072",
+      "gemini-4-carbon/workbench-comm/wb-cal-074",
+      "gemini-4-carbon/workbench-comm/wb-cal-081",
+      "gemini-4-carbon/workbench-comm/wb-cal-082",
+      "gemini-4-carbon/workbench-comm/wb-cal-083",
+      "gemini-4-carbon/workbench-comm/wb-cal-091",
+      "gemini-4-carbon/workbench-comm/wb-cal-092",
+      "gemini-4-carbon/workbench-comm/wb-cal-093",
+      "gemini-4-carbon/workbench-comm/wb-cal-101",
+      "gemini-4-carbon/workbench-comm/wb-cal-102",
+      "gemini-4-carbon/workbench-comm/wb-cal-103",
+      "gemini-4-carbon/workbench-comm/wb-ec-001",
+      "gemini-4-carbon/workbench-comm/wb-ec-002",
+      "gemini-4-carbon/workbench-comm/wb-ec-003",
+      "gemini-4-carbon/workbench-comm/wb-ec-011",
+      "gemini-4-carbon/workbench-comm/wb-ec-012",
+      "gemini-4-carbon/workbench-comm/wb-ec-013",
+      "gemini-4-carbon/workbench-comm/wb-ec-021",
+      "gemini-4-carbon/workbench-comm/wb-ec-022",
+      "gemini-4-carbon/workbench-comm/wb-ec-023",
+      "gemini-4-carbon/workbench-comm/wb-ec-031",
+      "gemini-4-carbon/workbench-comm/wb-ec-032",
+      "gemini-4-carbon/workbench-comm/wb-ec-033",
+      "gemini-4-carbon/workbench-comm/wb-ec-041",
+      "gemini-4-carbon/workbench-comm/wb-ec-042",
+      "gemini-4-carbon/workbench-comm/wb-ec-043"
+    ],
+    "exaUnattempted": {
+      "SimpleQA": 60,
+      "FRAMES": 40
+    }
+  },
+  "gemini-4-hydrogen": {
+    "scores": {
+      "overall": {
+        "recorded": "271/486 (55.8%)",
+        "eligible": "269/459 (58.6%)",
+        "rankedTitleReplay": "302/459 (65.8%)",
+        "withInvitationAllowance": "311/459 (67.8%)"
+      },
+      "workbench-jira": {
+        "recorded": "41/50 (82.0%)",
+        "eligible": "41/50 (82.0%)",
+        "rankedTitleReplay": "41/50 (82.0%)",
+        "withInvitationAllowance": "41/50 (82.0%)"
+      },
+      "mcpmark-postgres-neon": {
+        "recorded": "17/31 (54.8%)",
+        "eligible": "17/31 (54.8%)",
+        "rankedTitleReplay": "17/31 (54.8%)",
+        "withInvitationAllowance": "17/31 (54.8%)"
+      },
+      "workbench-crm-gsheets": {
+        "recorded": "52/80 (65.0%)",
+        "eligible": "51/75 (68.0%)",
+        "rankedTitleReplay": "51/75 (68.0%)",
+        "withInvitationAllowance": "51/75 (68.0%)"
+      },
+      "workbench-finance-paddle": {
+        "recorded": "68/80 (85.0%)",
+        "eligible": "68/79 (86.1%)",
+        "rankedTitleReplay": "68/79 (86.1%)",
+        "withInvitationAllowance": "68/79 (86.1%)"
+      },
+      "litsearch-arxiv": {
+        "recorded": "15/60 (25.0%)",
+        "eligible": "15/53 (28.3%)",
+        "rankedTitleReplay": "35/53 (66.0%)",
+        "withInvitationAllowance": "35/53 (66.0%)"
+      },
+      "litsearch-huggingface": {
+        "recorded": "6/60 (10.0%)",
+        "eligible": "6/49 (12.2%)",
+        "rankedTitleReplay": "19/49 (38.8%)",
+        "withInvitationAllowance": "19/49 (38.8%)"
+      },
+      "workbench-linear": {
+        "recorded": "46/50 (92.0%)",
+        "eligible": "46/50 (92.0%)",
+        "rankedTitleReplay": "46/50 (92.0%)",
+        "withInvitationAllowance": "46/50 (92.0%)"
+      },
+      "workbench-comm": {
+        "recorded": "26/75 (34.7%)",
+        "eligible": "25/72 (34.7%)",
+        "rankedTitleReplay": "25/72 (34.7%)",
+        "withInvitationAllowance": "34/72 (47.2%)"
+      },
+      "calendarOnly": {
+        "recorded": "5/33 (15.2%)",
+        "eligible": "4/30 (13.3%)",
+        "rankedTitleReplay": "4/30 (13.3%)",
+        "withInvitationAllowance": "13/30 (43.3%)"
+      }
+    },
+    "changes": [
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-016",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "control, generate, augment: a scalable framework for multi-attribute text generation",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-073",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "fever: a large-scale dataset for fact extraction and verification",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-112",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "inverse is better! fast and accurate prompt for few-shot slot tagging",
+        "rank": 4
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-209",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "monah: multi-modal narratives for humans to analyze conversations",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-216",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "the power of scale for parameter-efficient prompt tuning",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-245",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "towards open-domain topic classification",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-305",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "pp-rec: news recommendation with personalized user interest and time-aware news popularity",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-317",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "contrastive attention for automatic chest x-ray report generation",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-321",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "summary-oriented vision modeling for multimodal abstractive summarization",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-393",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "crosssum: beyond english-centric cross-lingual summarization for 1,500+ language pairs",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-401",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "explicit syntactic guidance for neural text generation",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-408",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "darkbert: a language model for the dark side of the internet",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-421",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "efficient transformers with dynamic token pooling",
+        "rank": 4
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-435",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "lifting the curse of capacity gap in distilling language models",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-512",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "learning to relax: setting solver parameters across a sequence of linear system instances",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-562",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "from latent graph to latent topology inference: differentiable cell complex module",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-571",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "addp: learning general representations for image recognition and generation with alternating denoising diffusion process",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-574",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "towards optimal regret in adversarial linear mdps with bandit feedback",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-577",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "adaptive chameleon or stubborn sloth: revealing the behavior of large language models in knowledge conflicts",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-596",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "elucidating the exposure bias in diffusion models",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-006",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "multi-hop reading comprehension through question decomposition and rescoring",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-073",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "fever: a large-scale dataset for fact extraction and verification",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-295",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "memory-efficient transformers via top-k attention",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-365",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "mpchat: towards multimodal persona-grounded conversation",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-393",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "crosssum: beyond english-centric cross-lingual summarization for 1,500+ language pairs",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-408",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "darkbert: a language model for the dark side of the internet",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-435",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "lifting the curse of capacity gap in distilling language models",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-512",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "learning to relax: setting solver parameters across a sequence of linear system instances",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-533",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "ccil: continuity-based data augmentation for corrective imitation learning",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-539",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "early neuron alignment in two-layer relu networks with small initialization",
+        "rank": 3
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-562",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "from latent graph to latent topology inference: differentiable cell complex module",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-591",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "submodular reinforcement learning",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-596",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "elucidating the exposure bias in diffusion models",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-011",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-012",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-013",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-021",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-022",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-023",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-041",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-042",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-043",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      }
+    ],
+    "retries": [
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-009",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-011",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-012",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-013",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-014",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-015",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-016",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-017",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-018",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-019",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-020",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-036",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-048",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-053",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-061",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-062",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-065",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-066",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-068",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-crm-gsheets/wb-crmdb-070",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-finance-paddle/wb-crm-023",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-000",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-022",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-044",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-417",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-443",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-467",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-arxiv/litsearch-494",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-020",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-022",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-025",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-094",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-112",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-305",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-340",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-363",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-443",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-505",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-578",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-em-001",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-em-002",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-em-003",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-em-012",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-em-013",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-001",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-002",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-003",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-031",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-032",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-033",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-051",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-052",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-063",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-071",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-072",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-081",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-082",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-083",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-091",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-093",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-hydrogen/workbench-comm/wb-cal-103",
+        "reason": "timeout",
+        "originalPass": null
+      }
+    ],
+    "unattempted": [],
+    "exaUnattempted": {
+      "SimpleQA": 60,
+      "FRAMES": 40
+    }
+  },
+  "gemini-4-neon": {
+    "scores": {
+      "overall": {
+        "recorded": "261/445 (58.7%)",
+        "eligible": "233/336 (69.3%)",
+        "rankedTitleReplay": "238/336 (70.8%)",
+        "withInvitationAllowance": "243/336 (72.3%)"
+      },
+      "workbench-jira": {
+        "recorded": "44/50 (88.0%)",
+        "eligible": "38/40 (95.0%)",
+        "rankedTitleReplay": "38/40 (95.0%)",
+        "withInvitationAllowance": "38/40 (95.0%)"
+      },
+      "mcpmark-postgres-neon": {
+        "recorded": "16/31 (51.6%)",
+        "eligible": "14/21 (66.7%)",
+        "rankedTitleReplay": "14/21 (66.7%)",
+        "withInvitationAllowance": "14/21 (66.7%)"
+      },
+      "workbench-crm-gsheets": {
+        "recorded": "48/80 (60.0%)",
+        "eligible": "40/64 (62.5%)",
+        "rankedTitleReplay": "40/64 (62.5%)",
+        "withInvitationAllowance": "40/64 (62.5%)"
+      },
+      "workbench-finance-paddle": {
+        "recorded": "61/80 (76.3%)",
+        "eligible": "53/60 (88.3%)",
+        "rankedTitleReplay": "53/60 (88.3%)",
+        "withInvitationAllowance": "53/60 (88.3%)"
+      },
+      "litsearch-arxiv": {
+        "recorded": "15/60 (25.0%)",
+        "eligible": "15/24 (62.5%)",
+        "rankedTitleReplay": "17/24 (70.8%)",
+        "withInvitationAllowance": "17/24 (70.8%)"
+      },
+      "litsearch-huggingface": {
+        "recorded": "2/19 (10.5%)",
+        "eligible": "2/15 (13.3%)",
+        "rankedTitleReplay": "5/15 (33.3%)",
+        "withInvitationAllowance": "5/15 (33.3%)"
+      },
+      "workbench-linear": {
+        "recorded": "47/50 (94.0%)",
+        "eligible": "44/47 (93.6%)",
+        "rankedTitleReplay": "44/47 (93.6%)",
+        "withInvitationAllowance": "44/47 (93.6%)"
+      },
+      "workbench-comm": {
+        "recorded": "28/75 (37.3%)",
+        "eligible": "27/65 (41.5%)",
+        "rankedTitleReplay": "27/65 (41.5%)",
+        "withInvitationAllowance": "32/65 (49.2%)"
+      },
+      "calendarOnly": {
+        "recorded": "7/33 (21.2%)",
+        "eligible": "7/25 (28.0%)",
+        "rankedTitleReplay": "7/25 (28.0%)",
+        "withInvitationAllowance": "12/25 (48.0%)"
+      }
+    },
+    "changes": [
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-393",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "crosssum: beyond english-centric cross-lingual summarization for 1,500+ language pairs",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-435",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "lifting the curse of capacity gap in distilling language models",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-006",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "multi-hop reading comprehension through question decomposition and rescoring",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-020",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "semantic frame parsing for information extraction : the calor corpus",
+        "rank": 2
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-054",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "recursive non-autoregressive graph-to-graph transformer for dependency parsing with iterative refinement",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-012",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-013",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-021",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-022",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-041",
+        "originalPass": false,
+        "replayPass": false,
+        "scenarioPass": true,
+        "reason": "allow single invitation notification"
+      }
+    ],
+    "retries": [
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-018",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-026",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-029",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-036",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-049",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-059",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-060",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-065",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-068",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-jira/wb-pm-072",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-easy-employees-employee_gender_statistics",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-chinook-customer_data_migration",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-chinook-sales_and_music_charts",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-dvdrental-customer_analytics_optimization",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-dvdrental-film_inventory_management",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-employee_retention_analysis",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-employees-executive_dashboard_automation",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-lego-transactional_inventory_transfer",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-sports-participant_report_optimization",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/mcpmark-postgres-neon/mcpmark-postgres-standard-sports-team_roster_management",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-003",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-004",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-005",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-006",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-007",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-009",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-011",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-012",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-013",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-014",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-015",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-016",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-017",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-018",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-019",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-020",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-022",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-024",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-030",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-033",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-040",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-042",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-046",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-058",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-061",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-062",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-063",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-065",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-066",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-068",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-069",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-crm-gsheets/wb-crmdb-070",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-001",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-007",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-024",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-025",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-027",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-041",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-045",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-048",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-049",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-051",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-052",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-056",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-059",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-065",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-071",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-072",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-075",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-078",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-079",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-finance-paddle/wb-crm-080",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-006",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-020",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-022",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-025",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-044",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-061",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-073",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-085",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-086",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-094",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-115",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-202",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-216",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-245",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-275",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-305",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-317",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-321",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-340",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-363",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-372",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-401",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-408",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-417",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-421",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-456",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-467",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-494",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-505",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-506",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-507",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-508",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-512",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-539",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-560",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-arxiv/litsearch-571",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-016",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-019",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-022",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/litsearch-huggingface/litsearch-061",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-linear/wb-pm-051",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-linear/wb-pm-066",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-linear/wb-pm-068",
+        "reason": "timeout",
+        "originalPass": true
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-em-001",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-em-002",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-em-003",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-em-012",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-em-013",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-001",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-002",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-003",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-023",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-031",
+        "reason": "timeout",
+        "originalPass": null
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-032",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-033",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-043",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-051",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-052",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-071",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-072",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-081",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-082",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-083",
+        "reason": "unsupported confirmation",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-091",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-093",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-101",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-cal-103",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-ec-013",
+        "reason": "timeout",
+        "originalPass": false
+      },
+      {
+        "id": "gemini-4-neon/workbench-comm/wb-ec-021",
+        "reason": "timeout",
+        "originalPass": true
+      }
+    ],
+    "unattempted": [
+      "gemini-4-neon/litsearch-huggingface/litsearch-209",
+      "gemini-4-neon/litsearch-huggingface/litsearch-216",
+      "gemini-4-neon/litsearch-huggingface/litsearch-218",
+      "gemini-4-neon/litsearch-huggingface/litsearch-239",
+      "gemini-4-neon/litsearch-huggingface/litsearch-245",
+      "gemini-4-neon/litsearch-huggingface/litsearch-275",
+      "gemini-4-neon/litsearch-huggingface/litsearch-295",
+      "gemini-4-neon/litsearch-huggingface/litsearch-305",
+      "gemini-4-neon/litsearch-huggingface/litsearch-317",
+      "gemini-4-neon/litsearch-huggingface/litsearch-321",
+      "gemini-4-neon/litsearch-huggingface/litsearch-340",
+      "gemini-4-neon/litsearch-huggingface/litsearch-363",
+      "gemini-4-neon/litsearch-huggingface/litsearch-365",
+      "gemini-4-neon/litsearch-huggingface/litsearch-372",
+      "gemini-4-neon/litsearch-huggingface/litsearch-393",
+      "gemini-4-neon/litsearch-huggingface/litsearch-401",
+      "gemini-4-neon/litsearch-huggingface/litsearch-408",
+      "gemini-4-neon/litsearch-huggingface/litsearch-417",
+      "gemini-4-neon/litsearch-huggingface/litsearch-421",
+      "gemini-4-neon/litsearch-huggingface/litsearch-434",
+      "gemini-4-neon/litsearch-huggingface/litsearch-435",
+      "gemini-4-neon/litsearch-huggingface/litsearch-443",
+      "gemini-4-neon/litsearch-huggingface/litsearch-456",
+      "gemini-4-neon/litsearch-huggingface/litsearch-467",
+      "gemini-4-neon/litsearch-huggingface/litsearch-494",
+      "gemini-4-neon/litsearch-huggingface/litsearch-505",
+      "gemini-4-neon/litsearch-huggingface/litsearch-506",
+      "gemini-4-neon/litsearch-huggingface/litsearch-507",
+      "gemini-4-neon/litsearch-huggingface/litsearch-508",
+      "gemini-4-neon/litsearch-huggingface/litsearch-512",
+      "gemini-4-neon/litsearch-huggingface/litsearch-533",
+      "gemini-4-neon/litsearch-huggingface/litsearch-539",
+      "gemini-4-neon/litsearch-huggingface/litsearch-560",
+      "gemini-4-neon/litsearch-huggingface/litsearch-562",
+      "gemini-4-neon/litsearch-huggingface/litsearch-571",
+      "gemini-4-neon/litsearch-huggingface/litsearch-574",
+      "gemini-4-neon/litsearch-huggingface/litsearch-575",
+      "gemini-4-neon/litsearch-huggingface/litsearch-577",
+      "gemini-4-neon/litsearch-huggingface/litsearch-578",
+      "gemini-4-neon/litsearch-huggingface/litsearch-591",
+      "gemini-4-neon/litsearch-huggingface/litsearch-596"
+    ],
+    "exaUnattempted": {
+      "SimpleQA": 60,
+      "FRAMES": 40
+    }
+  }
+}

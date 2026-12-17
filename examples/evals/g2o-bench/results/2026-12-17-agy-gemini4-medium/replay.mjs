@@ -23,13 +23,15 @@ function normalize(title) {
 }
 
 export function rankOfTitle(answer, title) {
-  const entries = answer.matchAll(/^\s*(\d+)[.)][ \t]+(.+)$/gm);
+  const entries = answer.matchAll(/^[ \t]*(\d+)[.)][ \t]+(.+)((?:\n[ \t]+-[ \t]+.*)*)/gm);
   let rank = 0;
-  for (const [, number, item] of entries) {
+  for (const [, number, item, details] of entries) {
     if (++rank > 5 || Number(number) !== rank) break;
     const heading = item.match(/^\*\*([^*]+)\*\*|^\[([^\]]+)\]\(/);
     const candidate = heading?.[1] ?? heading?.[2] ?? item;
     if (title && normalize(candidate) === normalize(title)) return rank;
+    const alias = details.match(/\(also titled \*([^*\n]+)\*/i);
+    if (heading && alias && title && normalize(alias[1]) === normalize(title)) return rank;
   }
 }
 

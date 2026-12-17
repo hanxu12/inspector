@@ -544,8 +544,8 @@
       "overall": {
         "recorded": "271/486 (55.8%)",
         "eligible": "269/459 (58.6%)",
-        "rankedTitleReplay": "302/459 (65.8%)",
-        "withInvitationAllowance": "311/459 (67.8%)"
+        "rankedTitleReplay": "303/459 (66.0%)",
+        "withInvitationAllowance": "312/459 (68.0%)"
       },
       "workbench-jira": {
         "recorded": "41/50 (82.0%)",
@@ -580,8 +580,8 @@
       "litsearch-huggingface": {
         "recorded": "6/60 (10.0%)",
         "eligible": "6/49 (12.2%)",
-        "rankedTitleReplay": "19/49 (38.8%)",
-        "withInvitationAllowance": "19/49 (38.8%)"
+        "rankedTitleReplay": "20/49 (40.8%)",
+        "withInvitationAllowance": "20/49 (40.8%)"
       },
       "workbench-linear": {
         "recorded": "46/50 (92.0%)",
@@ -880,6 +880,15 @@
         "scenarioPass": true,
         "reason": "exact ranked title",
         "title": "from latent graph to latent topology inference: differentiable cell complex module",
+        "rank": 1
+      },
+      {
+        "id": "gemini-4-hydrogen/litsearch-huggingface/litsearch-577",
+        "originalPass": false,
+        "replayPass": true,
+        "scenarioPass": true,
+        "reason": "exact ranked title",
+        "title": "adaptive chameleon or stubborn sloth: revealing the behavior of large language models in knowledge conflicts",
         "rank": 1
       },
       {

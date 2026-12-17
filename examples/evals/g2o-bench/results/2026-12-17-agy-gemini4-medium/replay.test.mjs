@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { classify, rankOfTitle } from "./replay.mjs";
 
+test("an explicit alternate title belongs to its ranked entry", () => {
+  const entry = "1. **New title**\n   - Published (also titled *Earlier title*)";
+  assert.equal(rankOfTitle(entry, "Earlier title"), 1);
+  assert.equal(rankOfTitle(entry.replace("also titled", "cites"), "Earlier title"), undefined);
+  assert.equal(rankOfTitle(entry.replace("   -", "-"), "Earlier title"), undefined);
+});
+
 test("only ranked titles in the first five count", () => {
   const list =
     "1. Alpha\n2. Beta\n3. Gamma\n4. Delta\n5. **Multi-Task** — text\n6. Other";

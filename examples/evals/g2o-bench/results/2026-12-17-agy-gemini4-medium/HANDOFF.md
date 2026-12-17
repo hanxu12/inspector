@@ -29,8 +29,15 @@ Lanes use separate servers, so up to 3 workers can run without fixture collision
 
 See `progress-report.md` for the last per-suite table.
 
-- Hydrogen: 486/486 core done, 271 passed (55.8%).
-- Neon: about 431/486 core done; Hugging Face is the only unfinished suite.
+The progress report counts recorded trials, including timeouts. Its percentages use all recorded trials, even when the verifier found a passing state after a timeout.
+
+| Model | Core trials recorded | Timed out | Without timeout | Unattempted core trials |
+|---|---:|---:|---:|---:|
+| Hydrogen | 486/486 | 27 | 459 | 0 |
+| Neon | 445/486 | 109 | 336 | 41 (Hugging Face) |
+
+Hydrogen recorded 271 state passes (55.8% of all recorded core trials).
+
 - Carbon: started (lanes a and c partly done, lane b not started).
 - Exa: 0/300 for all models. Upstream `mcp.exa.ai` returned HTTP 429; set `EXA_API_KEY` in `~/.mcpjam/eval.env` to run it.
 
@@ -46,6 +53,8 @@ See `progress-report.md` for the last per-suite table.
   - `g2o-batch-worker.mjs`, `g2o-build-bundle.mjs`, `g2o-export-traces.mjs`, `pr88-overlay/` (PR #88 D1 env locks and fixes).
 
 ## How to resume
+
+Resuming skips goals already in the manifest, including recorded timeouts. To retry timeouts, use separate run tags and preserve the original manifests and traces. Track retries by model, suite, and goal so they do not count as additional independent trials.
 
 1. Credentials: `~/.mcpjam/eval.env` and `~/.mcpjam/g2o.env` (see `docs/local-secrets.md`), then
    `npm run eval:setup -w @mcpjam/inspector`. Google needs the shared test account.

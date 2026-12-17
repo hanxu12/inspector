@@ -39,8 +39,8 @@ export interface WorkbenchBackend {
   readiness(): string[];
   createManager(): MCPClientManager;
   /**
-   * Replaces the server connection with a fresh one, for servers whose MCP
-   * session stops working partway through a long run. Called before each wave.
+   * Replaces the server connection with a fresh one, so each wave starts on a
+   * new MCP session. Called before each wave.
    */
   reconnect?(manager: MCPClientManager): Promise<void>;
   snapshot(manager: MCPClientManager, world: WorkbenchWorld): Promise<Snapshot>;

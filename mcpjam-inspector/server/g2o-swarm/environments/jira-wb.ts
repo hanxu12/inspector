@@ -69,10 +69,12 @@ function jiraValue(result: unknown): unknown {
 }
 
 /**
- * The Atlassian MCP stops honouring a session after about 20 minutes and then
- * answers every call with this error; a new connection works again.
+ * During long runs the Atlassian MCP refuses calls for a few minutes at a time
+ * with this misleading error. Retrying at once fails again; the refusal clears
+ * on its own, so callers wait and retry on a new connection.
  */
-const EXPIRED_SESSION = /isn't explicitly granted by the user/i;
+const REFUSED = /isn't explicitly granted by the user/i;
+const RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000];
 
 function serverConfig() {
   return { url: ATLASSIAN_MCP_URL, requestInit: { headers: localAuthHeaders(ATLASSIAN_MCP_URL) } };
@@ -89,14 +91,18 @@ async function callJira(
   tool: string,
   args: Record<string, unknown>,
 ): Promise<unknown> {
-  const call = async () => jiraValue(assertToolOk(tool, await manager.executeTool(SERVER_ID, tool, args)));
-  try {
-    return await call();
-  } catch (error) {
-    if (!EXPIRED_SESSION.test(error instanceof Error ? error.message : String(error))) throw error;
-    // The rejected call changed nothing, so it is safe to send again on a fresh session.
-    await reconnect(manager);
-    return call();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return jiraValue(assertToolOk(tool, await manager.executeTool(SERVER_ID, tool, args)));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const delay = RETRY_DELAYS_MS[attempt];
+      if (delay === undefined || !REFUSED.test(message)) throw error;
+      // A refused call changed nothing, so it is safe to send again.
+      logger.warn("[g2o-swarm] Atlassian refused a call; retrying", { tool, attempt: attempt + 1, delayMs: delay });
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      await reconnect(manager);
+    }
   }
 }
 

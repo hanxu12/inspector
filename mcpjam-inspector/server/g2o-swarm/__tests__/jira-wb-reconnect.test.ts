@@ -18,15 +18,32 @@ function fakeManager(results: unknown[]) {
 }
 
 describe("Jira WB connection", () => {
-  it("reconnects and retries once when Atlassian stops honouring the session", async () => {
+  it("waits, reconnects and retries while Atlassian refuses calls", async () => {
+    vi.useFakeTimers();
     const { manager, typed } = fakeManager([
+      text({ message: EXPIRED }, true),
       text({ message: EXPIRED }, true),
       text([{ id: "cloud-1", url: "https://xiumiao19.atlassian.net" }]),
     ]);
-    await expect(jiraWb.restore(typed, [])).resolves.toEqual([]);
-    expect(manager.executeTool).toHaveBeenCalledTimes(2);
+    const restored = jiraWb.restore(typed, []);
+    await vi.advanceTimersByTimeAsync(45_000);
+    await expect(restored).resolves.toEqual([]);
+    vi.useRealTimers();
+    expect(manager.executeTool).toHaveBeenCalledTimes(3);
+    expect(manager.connectToServer).toHaveBeenCalledTimes(2);
     expect(manager.disconnectServer).toHaveBeenCalledWith("jira_wb");
     expect(manager.connectToServer).toHaveBeenCalledWith("jira_wb", expect.objectContaining({ url: expect.stringContaining("mcp.atlassian.com") }));
+  });
+
+  it("gives up after the last retry", async () => {
+    vi.useFakeTimers();
+    const { manager, typed } = fakeManager(Array.from({ length: 5 }, () => text({ message: EXPIRED }, true)));
+    const restored = jiraWb.restore(typed, []);
+    const settled = expect(restored).rejects.toThrow("explicitly granted");
+    await vi.advanceTimersByTimeAsync(225_000);
+    await settled;
+    vi.useRealTimers();
+    expect(manager.executeTool).toHaveBeenCalledTimes(5);
   });
 
   it("does not reconnect for other errors", async () => {

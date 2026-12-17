@@ -54,6 +54,8 @@ Hydrogen recorded 271 state passes (55.8% of all recorded core trials).
 
 ## How to resume
 
+For timeout diagnostics, set `G2O_AGY_TURN_TIMEOUT_SEC=600` and `G2O_TIMEOUT_PER_TASK_SEC=660` in the worker environment and rebuild the runner bundle. The first controls each AGY turn (default 180 seconds). The second sizes the external batch watchdog. The original local supervisor forced 210 seconds per task, so ensure it forwards both overrides. The updated local supervisor defaults to 600/660. Use 180/210 to reproduce the original supervisor settings. Keep diagnostic results in separate run tags and record both budgets. Changing the timeout does not requeue saved errors.
+
 Resuming skips goals already in the manifest, including recorded timeouts. To retry timeouts, use separate run tags and preserve the original manifests and traces. Track retries by model, suite, and goal so they do not count as additional independent trials.
 
 1. Credentials: `~/.mcpjam/eval.env` and `~/.mcpjam/g2o.env` (see `docs/local-secrets.md`), then

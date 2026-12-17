@@ -57,7 +57,13 @@ const BENCH_MCP_SERVER_NAME = "g2o_bench";
 const MAX_HTTP_BODY_BYTES = 4 * 1024 * 1024;
 const PREFLIGHT_TIMEOUT_MS = 30_000;
 const STARTUP_TIMEOUT_MS = 45_000;
-const TURN_TIMEOUT_MS = 180_000;
+function turnTimeoutMs(env: NodeJS.ProcessEnv): number {
+  const seconds = Number(env.G2O_AGY_TURN_TIMEOUT_SEC?.trim() || "180");
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 2_147_483) {
+    throw new Error("G2O_AGY_TURN_TIMEOUT_SEC must be a whole number from 1 to 2147483.");
+  }
+  return seconds * 1000;
+}
 
 export type AntigravitySession = {
   turn(message: string, history: ModelMessage[]): Promise<Pick<AgentTurn, "text" | "usage">>;
@@ -430,6 +436,7 @@ export async function openAntigravitySession(
     connect?: AgentConnectionFactory;
   },
 ): Promise<AntigravitySession> {
+  const timeoutMs = turnTimeoutMs(process.env);
   const tools = await codexTools(args);
   const cwd = await mkdtemp(join(tmpdir(), "g2o-antigravity-"));
   const supervisor = args.connect ? null : new AgentCliSupervisor();
@@ -542,7 +549,7 @@ export async function openAntigravitySession(
     return {
       async turn(message, history) {
         if (exitedError) throw exitedError;
-        const deadline = AbortSignal.any([args.signal, AbortSignal.timeout(TURN_TIMEOUT_MS)]);
+        const deadline = AbortSignal.any([args.signal, AbortSignal.timeout(timeoutMs)]);
         activeTurnText = "";
         activeTurnUsage = { inputTokens: 0, outputTokens: 0 };
         activeTurnError = null;

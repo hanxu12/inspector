@@ -42,11 +42,15 @@ function norm(v: unknown): string {
   return String(v ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+function normalizedSubject(subject: unknown): string {
+  return norm(subject).replace(/^fwd?:\s*/, "fw: ");
+}
+
 function emailCreatedMatches(actual: Partial<CommEmailRow>, exp: Record<string, string>): boolean {
   if (exp["sender/recipient"] && !norm(actual["sender/recipient"]).includes(norm(exp["sender/recipient"]))) {
     return false;
   }
-  if (exp.subject && !norm(actual.subject).includes(norm(exp.subject))) return false;
+  if (exp.subject && !normalizedSubject(actual.subject).includes(normalizedSubject(exp.subject))) return false;
   if (exp.body && !norm(actual.body).includes(norm(exp.body))) return false;
   return true;
 }

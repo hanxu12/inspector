@@ -11,7 +11,7 @@ This file fixes what can be fixed offline, then reruns the rest through the loca
 ## Pick up here
 
 - **Progress lives in PR #159.** Its step log lists what is done. After every step you take, add a PR comment right away with what you ran, the run id and the check result. Never paste a key into the PR.
-- **Done:** the LitSearch regrade (#6), the judge decision (#8), the rerun queue and these commands. No queue item has a scored rerun yet.
+- **Done:** the LitSearch regrade (#6), the Sheets trial-1 decision (#2, no rerun), the judge decision (#8), the rerun queue and these commands. No queue item has a scored rerun yet.
 - **Next:** finish Setup below, then run the queue in order, starting with the arXiv and Hugging Face timeouts. Linear is blocked (see Known blockers).
 - **You need:** `main` once #159 merges (until then, branch `jieshuh2/agy-146-rerun-main`), an `agy` signed in to an account with Antigravity quota for `gemini-4-hydrogen` and `gemini-4-neon` (about 900 trials), a paid Exa key, Neon and Google access as in [carbon-run.md](carbon-run.md).
 
@@ -19,7 +19,7 @@ This file fixes what can be fixed offline, then reruns the rest through the loca
 
 - Judge every answer that needs a semantic grade with `moonshotai/kimi-k3.1-pro` at `reasoning_effort: "high"`, blind to the model.
 - A trial cut off by a local turn limit, a rate limit or another setup failure is rerun, not scored.
-- Rerun a whole cell when its original trials ran on a different harness. Never keep the better of two attempts.
+- Rerun a whole cell when its original trials ran on a different harness. Never keep the better of two attempts. The one exception is Google Sheets trial 1, whose failures were shown to be setup and grading problems: it is reported as excluded, with the Sheets cell shown as 160 trials (see [regrade/sheets-trial1.md](../../../experiment/agy/regrade/sheets-trial1.md)).
 - Keep #146's rows as published. Report reruns in a separate table next to them.
 
 ## Roadmap
@@ -29,7 +29,7 @@ Fixes in priority order, largest expected gain first. Gains are overall percenta
 | # | Fix | How | Trials (H / N) | Est. Hydrogen | Est. Neon | Status |
 |---|---|---|---:|---:|---:|---|
 | 1 | Turn timeouts on arXiv, Hugging Face, Paddle and Linear | Rerun | 32 / 153 | +1.4 | +8.5 | Queued |
-| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Rerun the cell | 80 / 80 | +2.0 | +3.3 | Queued |
+| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Offline: report trial 1 as excluded, no rerun | 0 | **+0.8 (done)** | **+1.5 (done)** | [regrade/sheets-trial1.md](../../../experiment/agy/regrade/sheets-trial1.md) |
 | 3 | Exa rate limits (plus 1 / 8 Linear and Jira service errors) | Rerun | 86 / 280 | +1.0 | +4.2 | Queued |
 | 4 | PostgreSQL on an unscoped Neon connection | Rerun all three trials | 42 / 42 | +0.3 to +0.7 | +0.4 to +1.1 | Queued |
 | 5 | Calendar trial 1: an automatic invitation email was graded as collateral | Rerun the cell | 9 / 9 | +0.7 | +0.6 | Queued |
@@ -38,16 +38,16 @@ Fixes in priority order, largest expected gain first. Gains are overall percenta
 | 8 | SimpleQA and FRAMES judge | None: #146 already used `kimi-k3.1-pro` | 0 | 0 | 0 | Done |
 | 9 | #146 README: turn limits per trial, and the PostgreSQL project | Docs | 0 | 0 | 0 | Open |
 
-Expected cells after the reruns, against GPT-6.3 Astra. Cells show scored/planned trials and pass rates, as in the GPT tables. "Now" is #146 as published, with the LitSearch regrade applied. A target assumes every planned trial is scored once its setup problem is fixed.
+Expected cells after the reruns, against GPT-6.3 Astra. Cells show scored/planned trials and pass rates, as in the GPT tables. "Now" is #146 as published, with the LitSearch regrade applied. A target assumes every planned trial is scored once its setup problem is fixed, except Sheets, where trial 1 is excluded (80 of 240 trials per model).
 
 | Subset | MCP server | GPT-6.3 Astra | Hydrogen now | Hydrogen rerun target | Neon now | Neon rerun target | Fixes |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Overall** | **All servers** | **1,401/1,458 · 87.1%** | **1,372/1,458 · 78.1%** | **1,458/1,458 · 83.5%–83.9%** | **1,178/1,458 · 70.6%** | **1,458/1,458 · 85.5%–86.1%** |  |
+| **Overall** | **All servers** | **1,401/1,458 · 87.1%** | **1,372/1,458 · 78.1%** | **1,378/1,458 · 82.7%–83.0%** | **1,178/1,458 · 70.6%** | **1,378/1,458 · 84.8%–85.3%** |  |
 | LitSearch | arXiv | 174/180 · 75.9% | 180/180 · 57.8% | 180/180 · 64.4% | 180/180 · 29.4% | 180/180 · 64.4% | 1, 6 |
 | LitSearch | Hugging Face | 179/180 · 53.1% | 180/180 · 30.6% | 180/180 · 34.4% | 180/180 · 47.2% | 180/180 · 56.1% | 1, 6 |
 | WorkBench Issues | Linear WB | 145/150 · 89.0% | 149/150 · 91.3% | 150/150 · 91.3% | 143/150 · 87.4% | 150/150 · 89.3% | 1, 3 |
 | WorkBench Issues | Jira | 128/129 · 94.5% | 129/129 · 87.6% | 129/129 · 91.5% | 128/129 · 85.2% | 129/129 · 90.7% | 7, 3 |
-| WorkBench CRM | Google Sheets | 240/240 · 99.6% | 240/240 · 86.7% | 240/240 · 98.3% | 240/240 · 82.5% | 240/240 · 98.8% | 2 |
+| WorkBench CRM | Google Sheets | 240/240 · 99.6% | 240/240 · 86.7% | 160/240 · 98.1% | 240/240 · 82.5% | 160/240 · 98.8% | 2 |
 | WorkBench CRM | Paddle | 210/210 · 97.1% | 210/210 · 96.7% | 210/210 · 96.7% | 210/210 · 90.5% | 210/210 · 99.0% | 1 |
 | WorkBench Calendar | Google Calendar | 27/27 · 100.0% | 27/27 · 66.7% | 27/27 · 100.0% | 27/27 · 74.1% | 27/27 · 100.0% | 5 |
 | SimpleQA | Exa | 142/180 · 97.2% | 135/180 · 99.3% | 180/180 · 99.4% | 22/180 · 100.0% | 180/180 · 97.2% | 3 |
@@ -61,7 +61,7 @@ How the targets are estimated:
 - PostgreSQL is a range, from the model's own trial 2–3 rate up to Astra's.
 - Most of Neon's Exa gain comes from scoring 158 SimpleQA and 114 FRAMES trials that #146 lost to rate limits.
 
-The rerun list is [rerun-queue.json](../../../experiment/agy/rerun-queue.json): goal ids per model, suite, trial and reason, 292 Hydrogen and 607 Neon trials. Its `kept` table is each published cell minus the original outcome of every queued trial. Kept plus queued is 1,458 per model.
+The rerun list is [rerun-queue.json](../../../experiment/agy/rerun-queue.json): goal ids per model, suite, trial and reason, 212 Hydrogen and 527 Neon trials. Its `kept` table is each published cell minus the original outcome of every queued trial. Kept plus queued is 1,378 per model, the 1,458 planned minus Sheets trial 1.
 
 ## Antigravity setup
 
@@ -98,7 +98,7 @@ rerun() { # rerun <model> <suite> <trial> <reason> <goal ...>; one queue item as
     -d @- "$API/api/mcp/g2o-swarm/runs" | jq -r '.id // error(.error)' |
   while read -r id; do printf '%s\t%s\t%s\t%s\t%s\n' "$model" "$suite" "$trial" "$reason" "$id" | tee -a $C/runs.tsv; done
 }
-# Queue items in priority order: timeouts, Sheets trial 1, service errors, PostgreSQL, Calendar trial 1, Jira trial 1.
+# Queue items in priority order: timeouts, service errors, PostgreSQL, Calendar trial 1, Jira trial 1.
 items() {
   jq -c 'def pri: if .reason == "turn timeout" then 1 elif .suite == "workbench-crm-gsheets" then 2
       elif .reason == "service error" then 3 elif .reason == "unscoped Neon connection" then 4
@@ -112,7 +112,7 @@ run_item() { # run_item <n>: start queue item n
 }
 ```
 
-`queue` prints 34 numbered items with their trial counts. Start them one at a time with `run_item 1`, `run_item 2`, and so on. Only one run goes at a time per app instance. A run is finished when `jq -r .status ~/.mcpjam/g2o-swarm/runs/<id>.json` prints `done`.
+`queue` prints 32 numbered items with their trial counts. Start them one at a time with `run_item 1`, `run_item 2`, and so on. Only one run goes at a time per app instance. A run is finished when `jq -r .status ~/.mcpjam/g2o-swarm/runs/<id>.json` prints `done`.
 
 While a run is going, the watch check from [carbon-run.md](carbon-run.md) prints any setup failure (auth, rate limit, confirmation, Neon scope, tool timeout, harness, stalled). Stop the run at the first line, fix the cause, then rerun the labeled goals with the same model, suite, trial and reason.
 
@@ -135,7 +135,7 @@ while IFS=$'\t' read -r model suite trial reason id; do
     'include "carbon-triage"; .sessions[] | select(.status == "done" or .status == "errored") | row($s; $t; $p) + {model: $m}' \
     ~/.mcpjam/g2o-swarm/runs/"$id".json
 done < $C/runs.tsv | jq -sc 'group_by([.model, .suite, .goalId, .trial])[] | (map(select(.setup == null)) | last) // last' > $C/reruns.jsonl
-jq -se 'group_by(.model) | map({(.[0].model): length}) | add == {"gemini-4-hydrogen": 292, "gemini-4-neon": 607}' $C/reruns.jsonl
+jq -se 'group_by(.model) | map({(.[0].model): length}) | add == {"gemini-4-hydrogen": 212, "gemini-4-neon": 527}' $C/reruns.jsonl
 ```
 
 Each cell is the kept count plus the rerun. Every kept trial ran under 180 s, so the 180-second column adds them too:

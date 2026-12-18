@@ -16,7 +16,7 @@ vi.mock("../llm.js", async (importOriginal) => {
 });
 
 import g2oSwarmRoutes from "../../routes/mcp/g2o-swarm.js";
-import { modelSetupProblem, outputBudget, parseJsonObject } from "../llm.js";
+import { modelSetupProblem, outputBudget, parseJsonObject, routesToOpenAI } from "../llm.js";
 import { buildPersonaSystemPrompt, nextPersonaTurn, personaFor } from "../persona.js";
 import { listRuns, loadRun, saveRun } from "../store.js";
 
@@ -77,6 +77,7 @@ describe("store, llm helpers, persona, and g2o-swarm HTTP routes", () => {
     delete process.env.G2O_SWARM_BASE_URL;
     delete process.env.G2O_SWARM_API_KEY;
     delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.OPENAI_API_KEY;
     delete process.env.GEMINI_API_KEY;
     delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
     const prevAgyBin = process.env.G2O_AGY_BIN;
@@ -111,6 +112,14 @@ describe("store, llm helpers, persona, and g2o-swarm HTTP routes", () => {
     } finally {
       delete process.env.ANTHROPIC_API_KEY;
     }
+    // GPT ids go to OpenAI when its key is set; open-weight gpt-oss stays on the endpoint.
+    expect(routesToOpenAI("gpt-5.4")).toBe(false);
+    process.env.OPENAI_API_KEY = "openai-test-key";
+    expect(routesToOpenAI("gpt-5.4")).toBe(true);
+    expect(routesToOpenAI("openai/gpt-5.4-mini")).toBe(true);
+    expect(routesToOpenAI("o4-mini")).toBe(true);
+    expect(routesToOpenAI("openai/gpt-oss-120b")).toBe(false);
+    expect(routesToOpenAI("moonshotai/kimi-k3.1-pro")).toBe(false);
   });
 
   it("enforces strict no-op decline rule and safe blank fallback in persona", async () => {
@@ -213,5 +222,56 @@ describe("store, llm helpers, persona, and g2o-swarm HTTP routes", () => {
       body: JSON.stringify({ suite: "workbench-linear", goalIds: ["wb-pm-021"] }),
     });
     expect(startRes.status).toBe(400);
+  });
+  it("merges runs of the same models into one labelled run, newest graded session first", async () => {
+    askJsonMock.mockResolvedValue({ value: { summary: "merged" }, inputTokens: 0, outputTokens: 0 });
+    const session = (goalId: string, graded: boolean, tag: string) => ({
+      id: `${goalId}-t1`,
+      goalId,
+      templateId: "t",
+      wave: 1,
+      trial: 1,
+      persona: personaFor(0),
+      status: "done" as const,
+      messages: [{ role: "user" as const, text: tag, at: 1 }],
+      toolCalls: [],
+      usage: { inputTokens: 0, outputTokens: 0 },
+      latencyMs: 1,
+      ...(graded
+        ? { verification: { pass: true, missingOrWrong: [], collateral: [], changed: {}, created: [] } }
+        : {}),
+    });
+    const cutShort = { ...makeRun("run_cut", 100), status: "errored" as const };
+    cutShort.config.goalIds = ["wb-pm-021", "wb-pm-033"];
+    cutShort.sessions = [session("wb-pm-021", true, "first"), session("wb-pm-033", false, "ungraded")];
+    const rest = makeRun("run_rest", 200);
+    rest.config.goalIds = ["wb-pm-033"];
+    rest.sessions = [session("wb-pm-033", true, "second")];
+    const otherModel = makeRun("run_other", 300);
+    otherModel.config.agentModel = "other";
+    saveRun(cutShort);
+    saveRun(rest);
+    saveRun(otherModel);
+    const app = new Hono().route("/", g2oSwarmRoutes);
+    const post = (ids: string[]) =>
+      app.request("/runs/merge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+
+    expect((await post(["run_cut", "run_other"])).status).toBe(400);
+    const res = await post(["run_cut", "run_rest"]);
+    expect(res.status).toBe(202);
+    const { id } = (await res.json()) as { id: string };
+    await vi.waitFor(() => expect(loadRun(id)?.status).toBe("done"));
+    const merged = loadRun(id)!;
+    expect(merged.mergedFrom).toEqual(["run_cut", "run_rest"]);
+    expect(merged.config.goalIds).toEqual(["wb-pm-021", "wb-pm-033"]);
+    expect(merged.sessions.map((s) => [s.goalId, s.messages[0].text])).toEqual([
+      ["wb-pm-021", "first"],
+      ["wb-pm-033", "second"],
+    ]);
+    expect(merged.report?.metrics.sessions).toBe(2);
   });
 });

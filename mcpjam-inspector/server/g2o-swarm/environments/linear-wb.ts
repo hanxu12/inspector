@@ -15,6 +15,7 @@ import {
   toolResultValue,
 } from "../mcp-util.js";
 import type { SnapRow, Snapshot, WorkbenchBackend } from "./workbench-backend.js";
+import { logger } from "../../utils/logger.js";
 
 const LINEAR_MCP_URL = "https://mcp.linear.app/mcp";
 /**
@@ -76,6 +77,42 @@ function toSnapRow(issue: Record<string, unknown>): SnapRow {
   };
 }
 
+/**
+ * Linear answers 429 once a run has spent its hourly request budget (each wave
+ * takes two full snapshots). The budget refills over time, so wait and retry.
+ */
+const RATE_LIMITED = /\b429\b|rate limit/i;
+const RATE_LIMIT_DELAYS_MS = [30_000, 60_000, 120_000, 240_000, 480_000];
+
+function isRateLimited(value: unknown): boolean {
+  return RATE_LIMITED.test(value instanceof Error ? value.message : JSON.stringify(value) ?? "");
+}
+
+async function callLinear(
+  manager: MCPClientManager,
+  tool: string,
+  args: Record<string, unknown>,
+): Promise<unknown> {
+  for (let attempt = 0; ; attempt++) {
+    let failure: unknown;
+    try {
+      const result = await manager.executeTool(SERVER_ID, tool, args);
+      if (!(result as { isError?: boolean } | null)?.isError || !isRateLimited(result)) return result;
+      failure = result;
+    } catch (error) {
+      if (!isRateLimited(error)) throw error;
+      failure = error;
+    }
+    const delay = RATE_LIMIT_DELAYS_MS[attempt];
+    if (delay === undefined) {
+      if (failure instanceof Error) throw failure;
+      return failure;
+    }
+    logger.warn("[g2o-swarm] Linear rate limit; retrying", { tool, attempt: attempt + 1, delayMs: delay });
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
 async function snapshot(
   manager: MCPClientManager,
   world: WorkbenchWorld,
@@ -90,7 +127,7 @@ async function snapshot(
     };
     if (cursor) args.cursor = cursor;
     const value = toolResultValue(
-      await manager.executeTool(SERVER_ID, "list_issues", args),
+      await callLinear(manager, "list_issues", args),
     ) as Record<string, unknown>;
     const items = (value?.issues ?? value?.nodes ?? []) as Record<
       string,
@@ -152,7 +189,7 @@ export const linearWb: WorkbenchBackend = {
     const failed: string[] = [];
     for (const { key, row } of rows) {
       try {
-        const result = await manager.executeTool(SERVER_ID, "save_issue", {
+        const result = await callLinear(manager, "save_issue", {
           id: key,
           title: row.task_name,
           description: `WorkBench ID: ${row.task_id} | Assignee: ${row.assigned_to_email}`,

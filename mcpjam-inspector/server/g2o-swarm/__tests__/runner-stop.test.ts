@@ -56,7 +56,7 @@ async function waitForStatus(id: string, status: RunRecord["status"]): Promise<R
 describe("stopping a run", () => {
   it("stops a run stuck connecting and lets a new run start", async () => {
     const run = startRun({ suite: "hang", goalIds: ["g1"] });
-    expect(() => startRun({ suite: "hang", goalIds: ["g1"] })).toThrow(/already in progress/);
+    expect(() => startRun({ suite: "hang", goalIds: ["g1"] })).toThrow(/already using/);
     expect(stopRun(run.id)).toBe(true);
     const stopped = await waitForStatus(run.id, "stopped");
     expect(stopped.phase).toBe("Stopped");

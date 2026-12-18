@@ -4,7 +4,8 @@
  * - `G2O_SWARM_BASE_URL` + `G2O_SWARM_API_KEY`: any OpenAI-compatible endpoint
  *   (DeepSeek, OpenRouter, a gateway, ...), with `G2O_SWARM_MODEL` naming its model.
  * - `GEMINI_API_KEY` (or `GOOGLE_GENERATIVE_AI_API_KEY`): Google Gemini directly.
- * - `ANTHROPIC_API_KEY`: Anthropic directly.
+ * - `ANTHROPIC_API_KEY`: Anthropic directly; Claude model ids use it even beside an endpoint.
+ * - `OPENAI_API_KEY`: OpenAI directly for GPT and o-series model ids, even beside an endpoint.
  * - otherwise local `agy` CLI (pure local Antigravity × Gemini mode, no API key needed).
  */
 import { createAnthropic } from "@ai-sdk/anthropic";
@@ -41,6 +42,7 @@ export function hasApiModelKey(): boolean {
   return Boolean(
     compatibleEndpoint() ||
       process.env.ANTHROPIC_API_KEY?.trim() ||
+      process.env.OPENAI_API_KEY?.trim() ||
       geminiApiKey(),
   );
 }
@@ -52,6 +54,7 @@ export function isLocalAntigravityLlmMode(
   if (
     (env.G2O_SWARM_BASE_URL?.trim() && env.G2O_SWARM_API_KEY?.trim()) ||
     env.ANTHROPIC_API_KEY?.trim() ||
+    env.OPENAI_API_KEY?.trim() ||
     env.GEMINI_API_KEY?.trim() ||
     env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()
   ) {
@@ -78,7 +81,7 @@ export function modelSetupProblem(): string | null {
   if (hasApiModelKey() || isLocalAntigravityLlmMode()) {
     return null;
   }
-  return "Set ANTHROPIC_API_KEY, GEMINI_API_KEY, or G2O_SWARM_BASE_URL + G2O_SWARM_API_KEY, or install the local Antigravity CLI (agy).";
+  return "Set ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, or G2O_SWARM_BASE_URL + G2O_SWARM_API_KEY, or install the local Antigravity CLI (agy).";
 }
 
 /**
@@ -88,6 +91,7 @@ export function modelSetupProblem(): string | null {
  */
 export function outputBudget(tokens: number, model?: string): number {
   if (model && routesToAnthropic(model)) return tokens;
+  if (model && routesToOpenAI(model)) return Math.max(tokens, 8192);
   const usingGeminiOnly =
     !compatibleEndpoint() &&
     !process.env.ANTHROPIC_API_KEY?.trim() &&
@@ -100,12 +104,24 @@ export function routesToAnthropic(id: string): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY?.trim()) && /^(anthropic\/)?claude-/i.test(id.trim());
 }
 
+/**
+ * GPT and o-series ids go to OpenAI whenever its key is set. Open-weight
+ * `gpt-oss` models stay on the compatible endpoint that serves them.
+ */
+export function routesToOpenAI(id: string): boolean {
+  const model = id.trim().replace(/^openai\//i, "");
+  return Boolean(process.env.OPENAI_API_KEY?.trim()) && /^(gpt-|o\d)/i.test(model) && !/^gpt-oss/i.test(model);
+}
+
 export function modelFor(id: string) {
   if (id.startsWith(CLAUDE_CODE_PREFIX)) {
     throw new Error("A claude-code/ model can play the simulated user, not the agent or the judge.");
   }
   if (routesToAnthropic(id)) {
     return createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY!.trim() })(id.trim().replace(/^anthropic\//i, ""));
+  }
+  if (routesToOpenAI(id)) {
+    return createOpenAI({ apiKey: process.env.OPENAI_API_KEY!.trim() }).chat(id.trim().replace(/^openai\//i, ""));
   }
   const endpoint = compatibleEndpoint();
   if (endpoint) return createOpenAI(endpoint).chat(id);

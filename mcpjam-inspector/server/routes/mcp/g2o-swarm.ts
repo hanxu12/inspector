@@ -15,6 +15,7 @@ import {
   defaultConfig,
   readiness,
   recoverInterruptedRuns,
+  mergeRuns,
   rejudgeRun,
   startRun,
   stopRun,
@@ -178,6 +179,17 @@ g2oSwarm.post("/runs/:id/flow", async (c) => {
       llmLabelLimit: Number.isInteger(body.llmLabelLimit) ? body.llmLabelLimit : undefined,
     });
     return c.json({ status }, 202);
+  } catch (error) {
+    return c.json({ error: message(error) }, 400);
+  }
+});
+
+/** Combines runs of the same models into one run, then labels and judges it. */
+g2oSwarm.post("/runs/merge", async (c) => {
+  const body = (await c.req.json().catch(() => ({}))) as { ids?: unknown };
+  try {
+    const ids = Array.isArray(body.ids) ? body.ids.filter((id): id is string => typeof id === "string") : [];
+    return c.json({ id: mergeRuns(ids).id }, 202);
   } catch (error) {
     return c.json({ error: message(error) }, 400);
   }

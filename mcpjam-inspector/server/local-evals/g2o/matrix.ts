@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { z } from "zod/v4";
 import { benchDir } from "../../g2o-swarm/datasets/workbench.js";
 import { listSuites } from "../../g2o-swarm/suites.js";
+import { tinyfish } from "./tinyfish.js";
 import type { Suite } from "../../g2o-swarm/suite.js";
 import type { G2OTask } from "../../g2o-swarm/types.js";
 
@@ -25,7 +26,7 @@ const defaults = [
   "workbench-crm-gsheets",
   "workbench-finance-stripe",
   "litsearch-arxiv",
-  "web-search-exa",
+  tinyfish.info.id,
   "authored-excalidraw",
 ];
 
@@ -99,13 +100,31 @@ export function routeTasks(options: {
   const { split, allServers, prefer, dataset, goals, server } = options;
   if (allServers && prefer.length)
     throw new Error("Use --prefer only for one server per goal.");
-  const rows = assignments().filter(
-    ({ entry }) =>
-      (split === "all" || entry.split === split) &&
-      (!dataset || entry.benchmark.toLowerCase() === dataset.toLowerCase()) &&
-      (!server || entry.server === server) &&
-      (!goals.size || goals.has(entry.goal_id)),
-  );
+  // Validate the published matrix before substituting the web provider. Its
+  // task IDs stay reproducible and earlier Exa runs retain their own identity.
+  const rows = assignments()
+    .map((row): Assignment => {
+      if (row.suite.info.id !== "web-search-exa") return row;
+      const { goal_id } = row.entry;
+      const task = tinyfish.task(goal_id);
+      if (!task) throw new Error("Missing TinyFish goal: " + goal_id);
+      return {
+        suite: tinyfish,
+        task,
+        entry: {
+          ...row.entry,
+          server: "tinyfish",
+          task_id: goal_id + "@tinyfish",
+        },
+      };
+    })
+    .filter(
+      ({ entry }) =>
+        (split === "all" || entry.split === split) &&
+        (!dataset || entry.benchmark.toLowerCase() === dataset.toLowerCase()) &&
+        (!server || entry.server === server) &&
+        (!goals.size || goals.has(entry.goal_id)),
+    );
   if (
     !rows.length ||
     (goals.size &&

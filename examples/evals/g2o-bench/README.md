@@ -25,6 +25,8 @@ tasks in the main split, plus 50 goals in `extended` and 16 in `authored`.
 | Visual | g2o-authored | authored | 8 | 16 | Excalidraw, draw.io |
 | Cloud | g2o-authored | authored | 8 | 8 | Cloudflare |
 
+The table describes the published dataset. Local Evaluate routes the Exa entries for SimpleQA and FRAMES to TinyFish. Swarm and the source files retain their original server names.
+
 **dataset_v1** (121 goals, 221 tasks: the first three rows) is unchanged.
 `data/dataset_v<N>/` holds the merged index: `goals.jsonl` has one row per goal
 (with `servers` and `split` in v2), and `tasks.jsonl` has one row per goal × server.
@@ -43,16 +45,31 @@ Run these commands from the repository root. The first two only inspect the plan
 
 ```sh
 npm run g2o:eval -w @mcpjam/inspector -- --list
-npm run g2o:eval -w @mcpjam/inspector -- --suite web-search-exa --dataset FRAMES --trials 3 --dry-run
+npm run g2o:eval -w @mcpjam/inspector -- --suite web-search-tinyfish --dataset FRAMES --trials 3 --dry-run
 npm run g2o:eval -w @mcpjam/inspector -- --suite litsearch-arxiv --harness codex --model gpt-6.1-sol --limit 1
 ```
 
-- Choose a suite marked `ready`. This indicates a CLI adapter exists. Verify the client, model and server locally. Each goal gets one fixed request per fresh session, with no simulated follow-up. Codex defaults to medium effort. Other harnesses keep their own defaults. Set `--effort` only if the adapter supports `reasoning_effort`.
+- Choose a suite marked `supported`. This indicates a CLI adapter exists. Verify the client, model and server locally. Each goal gets one fixed request per fresh session, with no simulated follow-up. Codex defaults to medium effort. Other harnesses keep their own defaults. Set `--effort` only if the adapter supports `reasoning_effort`.
 - Use `--goal ID` repeatedly to select goals, or `--limit N` for the first N. The default runs every eligible goal once. Set `--trials 3` for three independent attempts each.
 - LitSearch checks every reference title in the first five recommendations. PubMedQA checks PMID and decision. Web answers use exact matching. For unresolved literature or web answers, `--judge-model MODEL` invokes a separate local Codex judge at medium effort. Pin the same judge across clients. Unresolved cases stay pending without a judge. Service errors and pending reviews stay out of the pass rate.
 - Reserve a dedicated WorkBench project before using `--allow-writes`. Configure `G2O_LINEAR_WB_API_KEY` in `~/.mcpjam/g2o.env` for Linear or set up the Atlassian credential for Jira. The CLI serializes trials, verifies the end state, and resets the fixture. The lock only covers this CLI on this machine. Coordinate across machines and other runners. Jira creation tasks are excluded because the server cannot fully undo them. Audit history may remain.
 - Results default to `~/.mcpjam/g2o-evaluate/<timestamp>/`. Set `--out DIR` for a new directory outside the repository. Keep it private. `summary.json` contains the benchmark grades. Each attempt has a receipt and, when the client returned a turn, a trace with tool evidence. `runs/` contains native Evaluate records. Their tool checks alone cannot determine benchmark accuracy. Agent usage and optional judge usage are reported separately.
 - Repeat the same plan with `--out DIR --resume` to skip scored and pending trials. Ctrl-C drains the active trial and reset. Check failed trials before retrying. An unconfirmed write reset requires inspecting the environment before a new batch. Exit codes are 0 for a completed evaluation (which may include wrong answers), 1 for interruption or infrastructure failure, and 2 for pending reviews.
+
+### Run SimpleQA and FRAMES with TinyFish
+
+Set `TINYFISH_API_KEY` in your shell or `~/.mcpjam/eval.env`. Each teammate uses their own key. The runner connects to TinyFish directly and exposes only `search` and `fetch_content` through the `g2o_tinyfish` relay. A separate TinyFish installation in Codex is optional.
+
+The first command checks local setup offline. The second runs one question per dataset with a model available to your harness.
+
+```sh
+npm run g2o:eval -w @mcpjam/inspector -- --suite web-search-tinyfish --harness codex --check
+npm run g2o:eval -w @mcpjam/inspector -- --suite web-search-tinyfish --harness codex --model gpt-6.1-sol --goal simpleqa-3131 --goal frames-536
+```
+
+Replace both `--goal` options with `--trials 3` for 300 sessions per model (60 SimpleQA and 40 FRAMES questions, three times each). Add `--dataset SimpleQA` or `--dataset FRAMES` to run only one subset. Use a fresh output directory per model and provider. Existing Exa runs keep their original identity.
+
+The default `main` plan uses TinyFish for both datasets. For a separate Tavily comparison, use `--suite web-search-tavily`. There is no automatic fallback to Exa.
 
 ## Sources
 

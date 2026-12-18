@@ -5,7 +5,7 @@ import {
   AgentCliIdSchema,
   AGENT_CLI_IDS,
 } from "../../../shared/agent-session-protocol.js";
-import { getSuite, listSuites } from "../../g2o-swarm/suites.js";
+import { evaluateSuite, evaluateSuites } from "./tinyfish.js";
 import type { G2OTask } from "../../g2o-swarm/types.js";
 
 export const help = `Local G2O-Bench on MCPJam Evaluate. One fixed request per fresh session.
@@ -39,7 +39,7 @@ function count(value: string | undefined, label: string, max: number) {
 }
 
 export function inventory() {
-  return listSuites().map((suite) => {
+  return evaluateSuites().map((suite) => {
     const tasks = suite.tasks();
     return {
       suite: suite.info.id,
@@ -123,7 +123,7 @@ export function parsePlan(args: string[]) {
   const out = v.out
     ? resolve(process.env.INIT_CWD || process.cwd(), v.out)
     : undefined;
-  function batch(suite: ReturnType<typeof getSuite>, tasks: G2OTask[]) {
+  function batch(suite: ReturnType<typeof evaluateSuite>, tasks: G2OTask[]) {
     const writable = !["litsearch", "web-search", "pubmedqa"].includes(
       suite.info.dataset.id,
     );
@@ -163,7 +163,7 @@ export function parsePlan(args: string[]) {
         goals: selected,
       }),
     );
-    const groups = new Map<ReturnType<typeof getSuite>, G2OTask[]>();
+    const groups = new Map<ReturnType<typeof evaluateSuite>, G2OTask[]>();
     for (const { suite, task } of rows) {
       if (!groups.has(suite)) groups.set(suite, []);
       groups.get(suite)?.push(task);
@@ -187,7 +187,7 @@ export function parsePlan(args: string[]) {
     throw new Error(
       "Choose --suite main, extended, authored or all for server selection.",
     );
-  const suite = getSuite(split);
+  const suite = evaluateSuite(split);
   const all = suite.tasks();
   if (new Set(all.map((t) => t.goal_id)).size !== all.length)
     throw new Error("Duplicate goal in suite.");

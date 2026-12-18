@@ -55,7 +55,7 @@ describe("G2O Evaluate CLI", () => {
     ] as const) {
       const p = parsePlan([
         "--suite",
-        "web-search-exa",
+        "web-search-tinyfish",
         "--dataset",
         dataset.toLowerCase(),
         "--dry-run",

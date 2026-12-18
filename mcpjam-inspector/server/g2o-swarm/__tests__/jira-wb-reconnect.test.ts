@@ -35,6 +35,20 @@ describe("Jira WB connection", () => {
     expect(manager.connectToServer).toHaveBeenCalledWith("jira_wb", expect.objectContaining({ url: expect.stringContaining("mcp.atlassian.com") }));
   });
 
+  it("retries a call that timed out", async () => {
+    vi.useFakeTimers();
+    const executeTool = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("Request timed out"))
+      .mockResolvedValueOnce(text([{ id: "cloud-1", url: "https://xiumiao19.atlassian.net" }]));
+    const manager = { executeTool, disconnectServer: vi.fn(), connectToServer: vi.fn() };
+    const restored = jiraWb.restore(manager as unknown as MCPClientManager, []);
+    await vi.advanceTimersByTimeAsync(15_000);
+    await expect(restored).resolves.toEqual([]);
+    vi.useRealTimers();
+    expect(executeTool).toHaveBeenCalledTimes(2);
+  });
+
   it("gives up after the last retry", async () => {
     vi.useFakeTimers();
     const { manager, typed } = fakeManager(Array.from({ length: 5 }, () => text({ message: EXPIRED }, true)));

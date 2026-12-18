@@ -151,6 +151,24 @@ describe("G2O Antigravity MCP bridge and permissions", () => {
 });
 
 describe("G2O Antigravity preflight and session", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it.each(["0", "-1", "1.5", "bad", "2147484"])("rejects invalid turn timeout %s before startup", async (value) => {
+    vi.stubEnv("G2O_AGY_TURN_TIMEOUT_SEC", value);
+    await expect(openAntigravitySession({
+      model: "gemini-4-hydrogen",
+      systemPrompt: "Test",
+      tools: makeEchoTool(),
+      writtenKeys: () => [],
+      calls: [],
+      maxSteps: 1,
+      signal: new AbortController().signal,
+    })).rejects.toThrow("G2O_AGY_TURN_TIMEOUT_SEC");
+  });
+
   it("fails preflight when agy is missing, model probe returns empty, or model is unlisted", async () => {
     const signal = new AbortController().signal;
     await expect(
@@ -198,7 +216,10 @@ describe("G2O Antigravity preflight and session", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("opens one ACP session, configures Gemini + thought_level, filters permissions, and executes MCP tools", async () => {
+  it.each([
+    { seconds: undefined, expectedMs: 180_000 },
+    { seconds: "600", expectedMs: 600_000 },
+  ])("runs the ACP session and MCP tools with a $expectedMs ms turn budget", async ({ seconds, expectedMs }) => {
     const calls: ToolCallRecord[] = [];
     const configs: Array<[string, string | boolean]> = [];
     const decisions: Array<[string, AgentApprovalOutcome]> = [];
@@ -315,6 +336,8 @@ describe("G2O Antigravity preflight and session", () => {
       };
     };
 
+    vi.stubEnv("G2O_AGY_TURN_TIMEOUT_SEC", seconds);
+    const timeout = vi.spyOn(AbortSignal, "timeout");
     const session = await openAntigravitySession({
       model: "gemini-4-hydrogen",
       thoughtLevel: "medium",
@@ -337,6 +360,7 @@ describe("G2O Antigravity preflight and session", () => {
       ]);
 
       const first = await session.turn("Add 4 and 6.", []);
+      expect(timeout).toHaveBeenCalledWith(expectedMs);
       expect(first).toEqual({
         text: "The sum is 10.",
         usage: { inputTokens: 100, outputTokens: 20 },

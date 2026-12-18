@@ -317,6 +317,8 @@ export type RunRecord = {
   config: RunConfig;
   /** Set on a re-score: the run whose sessions were judged again. */
   rescoredFrom?: string;
+  /** Set on a merge: the runs whose graded sessions this combines, in order. */
+  mergedFrom?: string[];
   waves: string[][];
   sessions: SessionRecord[];
   /** Changes nobody's tool calls explain, per wave. */

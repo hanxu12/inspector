@@ -280,7 +280,7 @@ describe("G2O agent selection", () => {
     const run = startRun(config);
     await vi.waitFor(() => expect(openCodexSession).toHaveBeenCalled());
     expect(stopRun(run.id)).toBe(true);
-    expect(() => startRun(config)).toThrow("already in progress");
+    expect(() => startRun(config)).toThrow("already using");
     await vi.waitFor(() => expect(run.status).toBe("stopped"));
     expect(close).toHaveBeenCalledBefore(reset);
     expect(nextPersonaTurn).not.toHaveBeenCalled();

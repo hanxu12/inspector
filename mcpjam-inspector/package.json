@@ -73,6 +73,7 @@
     "preg2o:eval": "npm run telemetry:catalogs && npm run bundle:codex-appserver-bridge && node scripts/build-sdk-if-stale.mjs",
     "g2o:eval": "tsx --tsconfig server/tsconfig.json scripts/g2o-eval.ts",
     "g2o:flow": "tsx --tsconfig server/tsconfig.json scripts/g2o-flow.ts",
+    "g2o:swarm-case": "tsx --tsconfig server/tsconfig.json scripts/g2o-swarm-case.ts",
     "production-traffic:migrate": "tsx --tsconfig server/tsconfig.json server/services/production-traffic/migrate-cli.ts",
     "production-traffic:smoke": "node scripts/production-traffic/smoke.mjs",
     "dev:client": "vite --config client/vite.config.ts",

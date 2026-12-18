@@ -30,6 +30,8 @@ import { logger } from "../utils/logger.js";
 import type { RunConfig, RunRecord, SessionRecord } from "./types.js";
 
 const active = new Map<string, AbortController>();
+/** Environment each live run holds, so runs on different environments can overlap. */
+const activeEnvironments = new Map<string, string>();
 
 const INTERRUPTED = "The inspector server stopped while this run was in progress.";
 /** How long a reset after a stop or failure may take before the run gives up on it. */
@@ -172,7 +174,10 @@ export function startRun(partial: Partial<RunConfig>): RunRecord {
   const check = readiness(suite, config);
   if (!check.ready) throw new Error(check.reasons.join(" "));
   // A stopped run blocks until its reset finishes (bounded below), so two runs never share the environment.
-  if (active.size) throw new Error("A G2O swarm run is already in progress.");
+  const environment = suite.info.environment;
+  if ([...activeEnvironments.values()].includes(environment.id)) {
+    throw new Error(`A G2O swarm run is already using ${environment.label}.`);
+  }
   if (!config.goalIds.length) throw new Error("Pick at least one goal.");
   const run: RunRecord = {
     id: newRunId(),
@@ -189,10 +194,12 @@ export function startRun(partial: Partial<RunConfig>): RunRecord {
   saveRun(run);
   const handle = new AbortController();
   active.set(run.id, handle);
+  activeEnvironments.set(run.id, environment.id);
   // Evaluate iterations on the same environment wait until this run resets it.
-  void withEnvironmentHeld(suite.info.environment.id, () => execute(run, suite, handle.signal)).finally(() =>
-    active.delete(run.id),
-  );
+  void withEnvironmentHeld(environment.id, () => execute(run, suite, handle.signal)).finally(() => {
+    active.delete(run.id);
+    activeEnvironments.delete(run.id);
+  });
   return run;
 }
 
@@ -210,7 +217,6 @@ export function rejudgeRun(id: string, judgeModel: string): RunRecord {
   if (source.status !== "done") throw new Error("Only a finished run can be re-scored.");
   const model = judgeModel.trim();
   if (!model) throw new Error("Enter a judge model.");
-  if (active.size) throw new Error("A G2O swarm run is already in progress.");
   const suite = getSuite(source.config.suite);
   const copy: RunRecord = structuredClone(source);
   const { skipJudgeAndClassifier: _skip, ...config } = copy.config;
@@ -231,6 +237,53 @@ export function rejudgeRun(id: string, judgeModel: string): RunRecord {
   const handle = new AbortController();
   active.set(run.id, handle);
   void rescore(run, suite, handle.signal).finally(() => active.delete(run.id));
+  return run;
+}
+
+/**
+ * Combines runs of one suite and set of models into a single run, then labels
+ * and judges it: for each goal and trial, the session graded last wins. Used to
+ * finish a run that a server-side failure cut short, by running only the goals
+ * it did not grade and merging the two.
+ */
+export function mergeRuns(ids: string[]): RunRecord {
+  const sources = ids.map((id) => {
+    const run = loadRun(id);
+    if (!run) throw new Error(`Run ${id} not found.`);
+    return run;
+  });
+  if (sources.length < 2) throw new Error("Pick at least two runs to merge.");
+  const [first] = sources;
+  const same = (run: RunRecord) =>
+    run.config.suite === first.config.suite &&
+    (run.config.harness ?? "direct") === (first.config.harness ?? "direct") &&
+    run.config.agentModel === first.config.agentModel &&
+    run.config.personaModel === first.config.personaModel;
+  if (!sources.every(same)) throw new Error("Only runs of the same suite, harness and models can be merged.");
+  const bySlot = new Map<string, SessionRecord>();
+  for (const run of sources) {
+    for (const session of run.sessions) {
+      if (session.verification) bySlot.set(`${session.goalId}#${session.trial}`, structuredClone(session));
+    }
+  }
+  const goalIds = [...new Set(sources.flatMap((run) => run.config.goalIds))];
+  const run: RunRecord = {
+    id: newRunId(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    status: "running",
+    phase: `Merging ${sources.length} runs`,
+    config: { ...structuredClone(first.config), goalIds },
+    mergedFrom: sources.map((source) => source.id),
+    waves: sources.flatMap((source) => source.waves),
+    sessions: [...bySlot.values()].map(({ judge: _judge, signals: _signals, ...session }) => session),
+    unattributed: sources.flatMap((source) => source.unattributed),
+    leftovers: [...new Set(sources.flatMap((source) => source.leftovers))],
+  };
+  saveRun(run);
+  const handle = new AbortController();
+  active.set(run.id, handle);
+  void rescore(run, getSuite(first.config.suite), handle.signal).finally(() => active.delete(run.id));
   return run;
 }
 

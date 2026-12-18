@@ -70,10 +70,12 @@ function jiraValue(result: unknown): unknown {
 
 /**
  * During long runs the Atlassian MCP refuses calls for a few minutes at a time
- * with this misleading error. Retrying at once fails again; the refusal clears
- * on its own, so callers wait and retry on a new connection.
+ * with a misleading "isn't explicitly granted" error, or stops answering until
+ * the request times out. Both clear on their own, so callers wait and retry on
+ * a new connection. Every call made here reads or sets fields to fixed values,
+ * so sending one again after a timeout is safe.
  */
-const REFUSED = /isn't explicitly granted by the user/i;
+const REFUSED = /isn't explicitly granted by the user|request timed out/i;
 const RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000];
 
 function serverConfig() {
@@ -98,7 +100,6 @@ async function callJira(
       const message = error instanceof Error ? error.message : String(error);
       const delay = RETRY_DELAYS_MS[attempt];
       if (delay === undefined || !REFUSED.test(message)) throw error;
-      // A refused call changed nothing, so it is safe to send again.
       logger.warn("[g2o-swarm] Atlassian refused a call; retrying", { tool, attempt: attempt + 1, delayMs: delay });
       await new Promise((resolve) => setTimeout(resolve, delay));
       await reconnect(manager);

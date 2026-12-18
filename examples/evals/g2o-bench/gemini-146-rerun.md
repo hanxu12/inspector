@@ -6,14 +6,14 @@
 - Exa rate limits left Neon with 22 SimpleQA and 6 FRAMES trials.
 - PostgreSQL ran on an unscoped Neon connection.
 
-This file fixes what can be fixed offline, then reruns the rest through the Antigravity harness on a remote Gemini key. Every step ends with a check. Stop at the first check that fails.
+This file fixes what can be fixed offline, then reruns the rest through the local Antigravity harness with its built-in Gemini models, as #146 ran. Every step ends with a check. Stop at the first check that fails.
 
 ## Pick up here
 
-- **Progress lives in PR #158.** Its step log lists what is done. After every step you take, add a PR comment right away with what you ran, the run id and the check result. Never paste a key into the PR.
-- **Done:** the LitSearch regrade (#6), the judge decision (#8), the gateway adapter, the rerun queue and these commands.
-- **Next:** finish Setup below, then run queue items 1–34 in order. Item 1 is the first unchecked step in the PR log.
-- **You need:** this branch (`jieshuh2/agy-146-rerun`, stacked on #156), the gateway key from the repo owner, a paid Exa key, Neon and Google access as in [carbon-run.md](carbon-run.md), and about 900 trials of quota.
+- **Progress lives in PR #159.** Its step log lists what is done. After every step you take, add a PR comment right away with what you ran, the run id and the check result. Never paste a key into the PR.
+- **Done:** the LitSearch regrade (#6), the judge decision (#8), the rerun queue and these commands. No queue item has a scored rerun yet.
+- **Next:** finish Setup below, then run the queue in order, starting with the arXiv and Hugging Face timeouts. Linear is blocked (see Known blockers).
+- **You need:** `main` once #159 merges (until then, branch `jieshuh2/agy-146-rerun-main`), an `agy` signed in to an account with Antigravity quota for `gemini-4-hydrogen` and `gemini-4-neon` (about 900 trials), a paid Exa key, Neon and Google access as in [carbon-run.md](carbon-run.md).
 
 ## Rules
 
@@ -22,7 +22,9 @@ This file fixes what can be fixed offline, then reruns the rest through the Anti
 - Rerun a whole cell when its original trials ran on a different harness. Never keep the better of two attempts.
 - Keep #146's rows as published. Report reruns in a separate table next to them.
 
-## Priority list
+## Roadmap
+
+Fixes in priority order, largest expected gain first. Gains are overall percentage points.
 
 | # | Fix | How | Trials (H / N) | Est. Hydrogen | Est. Neon | Status |
 |---|---|---|---:|---:|---:|---|
@@ -36,38 +38,46 @@ This file fixes what can be fixed offline, then reruns the rest through the Anti
 | 8 | SimpleQA and FRAMES judge | None: #146 already used `kimi-k3.1-pro` | 0 | 0 | 0 | Done |
 | 9 | #146 README: turn limits per trial, and the PostgreSQL project | Docs | 0 | 0 | 0 | Open |
 
-Estimates assume reruns pass at the rate the same model shows in that cell without timeouts, except LitSearch timeouts, which use the 3 of 5 pass rate from the API pilot. Most of Neon's +4.2 on Exa comes from adding trials to near-empty cells.
+Expected cells after the reruns, against GPT-6.3 Astra. Cells show scored/planned trials and pass rates, as in the GPT tables. "Now" is #146 as published, with the LitSearch regrade applied. A target assumes every planned trial is scored once its setup problem is fixed.
 
-| | Hydrogen | Neon | GPT-6.3 Astra |
-|---|---:|---:|---:|
-| Published (#146) | 1,065/1,372 · 77.6% | 821/1,178 · 69.7% | 1,401/1,458 · 87.1% |
-| With the LitSearch regrade (#6) | 1,071/1,372 · 78.1% | 832/1,178 · 70.6% | |
-| Estimate after all reruns | ~83.3–83.7% | ~85.3–85.9% | |
+| Subset | MCP server | GPT-6.3 Astra | Hydrogen now | Hydrogen rerun target | Neon now | Neon rerun target | Fixes |
+|---|---|---:|---:|---:|---:|---:|---|
+| **Overall** | **All servers** | **1,401/1,458 · 87.1%** | **1,372/1,458 · 78.1%** | **1,458/1,458 · 83.5%–83.9%** | **1,178/1,458 · 70.6%** | **1,458/1,458 · 85.5%–86.1%** |  |
+| LitSearch | arXiv | 174/180 · 75.9% | 180/180 · 57.8% | 180/180 · 64.4% | 180/180 · 29.4% | 180/180 · 64.4% | 1, 6 |
+| LitSearch | Hugging Face | 179/180 · 53.1% | 180/180 · 30.6% | 180/180 · 34.4% | 180/180 · 47.2% | 180/180 · 56.1% | 1, 6 |
+| WorkBench Issues | Linear WB | 145/150 · 89.0% | 149/150 · 91.3% | 150/150 · 91.3% | 143/150 · 87.4% | 150/150 · 89.3% | 1, 3 |
+| WorkBench Issues | Jira | 128/129 · 94.5% | 129/129 · 87.6% | 129/129 · 91.5% | 128/129 · 85.2% | 129/129 · 90.7% | 7, 3 |
+| WorkBench CRM | Google Sheets | 240/240 · 99.6% | 240/240 · 86.7% | 240/240 · 98.3% | 240/240 · 82.5% | 240/240 · 98.8% | 2 |
+| WorkBench CRM | Paddle | 210/210 · 97.1% | 210/210 · 96.7% | 210/210 · 96.7% | 210/210 · 90.5% | 210/210 · 99.0% | 1 |
+| WorkBench Calendar | Google Calendar | 27/27 · 100.0% | 27/27 · 66.7% | 27/27 · 100.0% | 27/27 · 74.1% | 27/27 · 100.0% | 5 |
+| SimpleQA | Exa | 142/180 · 97.2% | 135/180 · 99.3% | 180/180 · 99.4% | 22/180 · 100.0% | 180/180 · 97.2% | 3 |
+| FRAMES | Exa | 115/120 · 85.2% | 80/120 · 88.8% | 120/120 · 89.2% | 6/120 · 83.3% | 120/120 · 85.0% | 3 |
+| MCPMark PostgreSQL | Neon | 41/42 · 90.2% | 42/42 · 69.0% | 42/42 · 78.6%–90.5% | 42/42 · 59.5% | 42/42 · 71.4%–90.5% | 4 |
+
+How the targets are estimated:
+- A rerun passes at the rate the same model shows in that cell on trials that did not time out.
+- LitSearch timeouts pass at 3 in 5, the rate from the API pilot.
+- Trial-1 cells take the model's trial 2–3 rate.
+- PostgreSQL is a range, from the model's own trial 2–3 rate up to Astra's.
+- Most of Neon's Exa gain comes from scoring 158 SimpleQA and 114 FRAMES trials that #146 lost to rate limits.
 
 The rerun list is [rerun-queue.json](../../../experiment/agy/rerun-queue.json): goal ids per model, suite, trial and reason, 292 Hydrogen and 607 Neon trials. Its `kept` table is each published cell minus the original outcome of every queued trial. Kept plus queued is 1,458 per model.
 
-## Remote Gemini through Antigravity
+## Antigravity setup
 
-[agy-gemini-gateway.mjs](../../../mcpjam-inspector/scripts/agy-gemini-gateway.mjs) runs the real `agy acp` and sends its model calls to an OpenAI-compatible Gemini gateway. The prompts, tools and permission handling stay Antigravity's; only the model transport changes. The CLI sees a one-time local token, never the gateway key.
+Reruns use the same harness as #146: the local Antigravity CLI (`agy`), signed in with an account that has Antigravity quota, and its built-in `gemini-4-hydrogen` and `gemini-4-neon` models. No API key or proxy is involved, and `G2O_AGY_BIN` stays unset.
 
-1. Create `~/.mcpjam/gemini-api.env` with mode 600. Use a placeholder in shared notes, never the real key:
+1. `agy` is on `PATH`, signed in, and offers `gemini-4-hydrogen` and `gemini-4-neon` at the `medium` thought level.
+2. Start the app: `npm run dev:worktree -w @mcpjam/inspector -- <N>`. Set `API` and `TOKEN` from the printed access link, as in [carbon-run.md](carbon-run.md).
+3. Every suite you are about to run reports ready (`[]`), with the status loop in [carbon-run.md](carbon-run.md).
+4. `rerun` below sends `thoughtLevel: "medium"`. The swarm refuses a level the CLI does not offer, so a wrong level fails at once instead of running another one. After the first run, `jq -e '.config.thoughtLevel == "medium"' ~/.mcpjam/g2o-swarm/runs/<id>.json` passes.
+5. One app instance runs one swarm run at a time (a second POST answers "A G2O swarm run is already in progress"). To run two lanes, start a second instance on another `<N>`, give each its own `API`, `TOKEN` and `runs.tsv` suffix, and merge the files before scoring. Two lanes fit in 8 GB of RAM; check `memory_pressure` before adding a third.
 
-   ```sh
-   G2O_GEMINI_BASE_URL=https://gemini.hanxu.dev/v1
-   G2O_GEMINI_API_KEY=<gateway key>
-   G2O_GEMINI_REASONING_EFFORT=medium
-   ```
+### Known blockers (Dec 18 trial)
 
-2. Pin the level here. In this API-key mode `agy` offers only low and high thought levels, and a bare model id runs at low. The swarm now refuses a thought level that is not offered, so leave `thoughtLevel` unset on reruns.
-3. Check the wrapper: `node --test mcpjam-inspector/scripts/__tests__/agy-gemini-gateway.test.mjs` passes.
-4. Start the app with the wrapper as the CLI: `G2O_AGY_BIN=$PWD/mcpjam-inspector/scripts/agy-gemini-gateway.mjs npm run dev:worktree -w @mcpjam/inspector -- <N>`. Set `API` and `TOKEN` from the printed access link, as in [carbon-run.md](carbon-run.md).
-5. Each gateway call is logged to `~/.mcpjam/agy-gemini-gateway/requests.jsonl` as model, level and status, without content. After the first run, this prints only `medium`:
-
-   ```sh
-   jq -r 'select(.model | startswith("gemini-4-")) | .effort' ~/.mcpjam/agy-gemini-gateway/requests.jsonl | sort -u
-   ```
-
-   `agy` also asks for `gemini-3.1-flash-lite` for its own housekeeping. The gateway answers 400 within seconds and the turn continues.
+- **Linear WB:** the run stops at preflight with "Linear WB shows 0 of 271 fixture issues". The `G2O_LINEAR_WB_API_KEY` workspace needs the WorkBench fixture seeded before Linear items run.
+- **Dependencies:** a partial `node_modules` (missing `.d.ts` files for `ai` and `ajv`) breaks the SDK build that `dev:worktree` runs. Fix it with a clean `npm install --legacy-peer-deps`.
+- **Time:** `litsearch-054` (Hydrogen arXiv trial 3) finished in 199 s, past #146's 180 s limit. At 4–5 minutes per goal, the 164 arXiv and Hugging Face goals take about 11–13 hours in one lane, 6–7 in two.
 
 Turn and tool limits come from #156: 1,200 s per turn and 300 s per MCP request. #146 ran at 180 s (240 s on PostgreSQL), so report passes within 180 s next to each rerun cell. `maxAgentSteps` stays at #146's 20, and 25 on PostgreSQL.
 
@@ -82,7 +92,7 @@ rerun() { # rerun <model> <suite> <trial> <reason> <goal ...>; one queue item as
   local model=$1 suite=$2 trial=$3 reason=$4; shift 4
   local steps=20; [ "$suite" = mcpmark-postgres-neon ] && steps=25
   printf '%s\n' "$@" | jq -R . | jq -sc . | jq -c --arg s "$suite" --arg m "$model" --argjson n "$steps" \
-    '{suite:$s, goalIds:., trials:1, harness:"antigravity", agentModel:$m,
+    '{suite:$s, goalIds:., trials:1, harness:"antigravity", agentModel:$m, thoughtLevel:"medium",
       maxPersonaTurns:0, maxAgentSteps:$n, skipJudgeAndClassifier:true}' |
   curl -s -H "X-MCP-Session-Auth: Bearer $TOKEN" -H 'Content-Type: application/json' \
     -d @- "$API/api/mcp/g2o-swarm/runs" | jq -r '.id // error(.error)' |
@@ -102,11 +112,11 @@ run_item() { # run_item <n>: start queue item n
 }
 ```
 
-`queue` prints 34 numbered items with their trial counts. Start them one at a time with `run_item 1`, `run_item 2`, and so on. Only one run goes at a time. A run is finished when `jq -r .status ~/.mcpjam/g2o-swarm/runs/<id>.json` prints `done`.
+`queue` prints 34 numbered items with their trial counts. Start them one at a time with `run_item 1`, `run_item 2`, and so on. Only one run goes at a time per app instance. A run is finished when `jq -r .status ~/.mcpjam/g2o-swarm/runs/<id>.json` prints `done`.
 
 While a run is going, the watch check from [carbon-run.md](carbon-run.md) prints any setup failure (auth, rate limit, confirmation, Neon scope, tool timeout, harness, stalled). Stop the run at the first line, fix the cause, then rerun the labeled goals with the same model, suite, trial and reason.
 
-After each run, post its result to PR #158 as one line:
+After each run, post its result to PR #159 as one line:
 
 ```sh
 jq -r --arg item "<n>" '"Item \($item) · \(.config.agentModel) · \(.config.suite) · run \(.id) · \(.status) · " +

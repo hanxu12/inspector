@@ -235,16 +235,16 @@ describe("MCPMark suites (Notion, GitHub, Neon/Supabase PostgreSQL)", () => {
 
 describe("MCPMark Neon project scope", () => {
   it("pins the agent URL to NEON_PROJECT_ID and rejects a different projectId", () => {
-    expect(neonMcpProjectUrl("https://mcp.neon.tech/mcp", "gentle-tooth-76832556")).toBe(
-      "https://mcp.neon.tech/mcp?projectId=gentle-tooth-76832556",
+    expect(neonMcpProjectUrl("https://mcp.neon.tech/mcp", "calm-river-00000001")).toBe(
+      "https://mcp.neon.tech/mcp?projectId=calm-river-00000001",
     );
     expect(
-      neonMcpProjectUrl("https://mcp.neon.tech/mcp?readonly=true", "gentle-tooth-76832556"),
-    ).toBe("https://mcp.neon.tech/mcp?projectId=gentle-tooth-76832556");
+      neonMcpProjectUrl("https://mcp.neon.tech/mcp?readonly=true", "calm-river-00000001"),
+    ).toBe("https://mcp.neon.tech/mcp?projectId=calm-river-00000001");
     expect(() =>
       neonMcpProjectUrl(
-        "https://mcp.neon.tech/mcp?projectId=delicate-forest-72133450",
-        "gentle-tooth-76832556",
+        "https://mcp.neon.tech/mcp?projectId=quiet-field-00000002",
+        "calm-river-00000001",
       ),
     ).toThrow(/does not match NEON_PROJECT_ID/);
   });
@@ -265,7 +265,7 @@ describe("MCPMark Neon project scope", () => {
       expect(mcpmarkNeonBackend.readiness().some((problem) => problem.includes("Set NEON_PROJECT_ID"))).toBe(
         true,
       );
-      process.env.NEON_PROJECT_ID = "gentle-tooth-76832556";
+      process.env.NEON_PROJECT_ID = "calm-river-00000001";
       expect(mcpmarkNeonBackend.readiness().some((problem) => problem.includes("NEON_PROJECT_ID"))).toBe(
         false,
       );

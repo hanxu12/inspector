@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { demoEnvironment } from "../start-demo.mjs";
+import { demoEnvironment, fixedDemoOrigins } from "../start-demo.mjs";
 
 const app = "https://app-test.trycloudflare.com";
 const sandbox = "https://sandbox-test.trycloudflare.com";
@@ -39,4 +39,24 @@ test("rejects malformed, wildcard and shared origins", () => {
     assert.throws(() => demoEnvironment(app, invalid, {}));
   }
   assert.throws(() => demoEnvironment(app, app, {}));
+});
+test("a fixed domain gets a sibling sandbox host", () => {
+  const { app: fixedApp, sandbox: fixedSandbox } = fixedDemoOrigins(" Inspector.hanxu.dev ");
+  assert.equal(fixedApp, "https://inspector.hanxu.dev");
+  assert.equal(fixedSandbox, "https://inspector-sandbox.hanxu.dev");
+  assert.equal(
+    fixedDemoOrigins("inspector.hanxu.dev", "apps.hanxu.dev").sandbox,
+    "https://apps.hanxu.dev",
+  );
+  const env = demoEnvironment(fixedApp, fixedSandbox, {}, true, { fixed: true });
+  assert.equal(env.MCPJAM_PUBLIC_ORIGIN, fixedApp);
+  assert.equal(env.MCPJAM_DEMO_FIXED_ORIGIN, fixedApp);
+  assert.equal(env.MCPJAM_ALLOWED_HOSTS, "inspector.hanxu.dev");
+  assert.equal(env.MCPJAM_LOCAL_SANDBOX_ORIGIN, fixedSandbox);
+  assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_FIXED_ORIGIN, undefined);
+  for (const bad of ["", "hanxu", "*.hanxu.dev", "inspector.hanxu.dev/x", "http://x.dev"])
+    assert.throws(() => fixedDemoOrigins(bad));
+  assert.throws(() => demoEnvironment(fixedApp, fixedApp, {}, false, { fixed: true }));
+  // Without the fixed flag, only Quick Tunnel origins are accepted.
+  assert.throws(() => demoEnvironment(fixedApp, fixedSandbox, {}));
 });

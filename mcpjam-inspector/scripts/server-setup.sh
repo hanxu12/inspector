@@ -51,5 +51,22 @@ case "$*" in
     shift 2
     exec node "$app/scripts/start-demo.mjs" "$@"
     ;;
-  *) echo "Usage: bash $app/scripts/server-setup.sh install | start --quick [--agents]" >&2; exit 2 ;;
+  "start --domain "*)
+    # A named Cloudflare tunnel, run as its own service, must send the domain
+    # and its sandbox host to http://127.0.0.1:${MCPJAM_DEMO_PORT:-6280}.
+    [[ $# -eq 3 || ( $# -eq 4 && $4 == --agents ) ]] || {
+      echo "Usage: bash $app/scripts/server-setup.sh start --domain <host> [--agents]" >&2
+      exit 2
+    }
+    export PATH="$HOME/.local/share/inspector-uv/bin:$PATH"
+    [[ $(node -v) == "v$version" && $EUID != 0 ]] || {
+      echo "Use the non-root account that ran install." >&2
+      exit 1
+    }
+    command -v uvx >/dev/null || { echo "Missing uvx. Run install first." >&2; exit 1; }
+    export MCPJAM_DEMO_DOMAIN="$3"
+    shift 3
+    exec node "$app/scripts/start-demo.mjs" "$@"
+    ;;
+  *) echo "Usage: bash $app/scripts/server-setup.sh install | start --quick [--agents] | start --domain <host> [--agents]" >&2; exit 2 ;;
 esac

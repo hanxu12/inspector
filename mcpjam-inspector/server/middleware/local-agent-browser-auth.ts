@@ -4,6 +4,18 @@ import { validateToken } from "../services/session-token.js";
 import { isLocalhostRequest } from "../utils/localhost-check.js";
 import { isAllowedRequestOrigin } from "./origin-validation.js";
 
+// A Quick Tunnel origin, or the fixed domain the launcher was started with
+// (`MCPJAM_DEMO_FIXED_ORIGIN`, set only by `start-demo --domain`).
+function isDemoTunnelOrigin(origin: string): boolean {
+  if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin)) return true;
+  const fixed = process.env.MCPJAM_DEMO_FIXED_ORIGIN;
+  return (
+    fixed !== undefined &&
+    origin === fixed &&
+    /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(fixed)
+  );
+}
+
 // The launcher issues a new private link on every start. A general host
 // allowlist or a forwarded loopback address must never opt a host into ACP.
 function isDemoAgentOrigin(c: Context, origin: string): boolean {
@@ -11,7 +23,7 @@ function isDemoAgentOrigin(c: Context, origin: string): boolean {
     process.env.MCPJAM_LOCAL_DEMO !== "true" ||
     process.env.MCPJAM_DEMO_AGENTS !== "true" ||
     origin !== process.env.MCPJAM_PUBLIC_ORIGIN ||
-    !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin) ||
+    !isDemoTunnelOrigin(origin) ||
     origin === process.env.MCPJAM_LOCAL_SANDBOX_ORIGIN
   ) return false;
   const host = new URL(origin).host;

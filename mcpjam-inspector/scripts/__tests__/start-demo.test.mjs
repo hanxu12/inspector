@@ -60,3 +60,10 @@ test("a fixed domain gets a sibling sandbox host", () => {
   // Without the fixed flag, only Quick Tunnel origins are accepted.
   assert.throws(() => demoEnvironment(fixedApp, fixedSandbox, {}));
 });
+test("a public demo is opt-in", () => {
+  assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_PUBLIC, "false");
+  assert.equal(
+    demoEnvironment(app, sandbox, {}, true, { publicDemo: true }).MCPJAM_DEMO_PUBLIC,
+    "true",
+  );
+});

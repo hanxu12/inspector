@@ -42,7 +42,7 @@ export function demoEnvironment(
   sandbox,
   configData,
   agents = false,
-  { fixed = false } = {},
+  { fixed = false, publicDemo = false } = {},
 ) {
   for (const origin of [app, sandbox]) {
     const valid = fixed
@@ -61,6 +61,8 @@ export function demoEnvironment(
     VITE_MCPJAM_HOSTED_MODE: "false",
     MCPJAM_LOCAL_DEMO: "true",
     MCPJAM_DEMO_AGENTS: String(agents),
+    // Hands the session token to every visitor of the app origin.
+    MCPJAM_DEMO_PUBLIC: String(publicDemo),
     // Lets the server treat this fixed domain like a Quick Tunnel origin.
     ...(fixed ? { MCPJAM_DEMO_FIXED_ORIGIN: app } : {}),
     DO_NOT_TRACK: "1",
@@ -110,6 +112,13 @@ function probe(origin, token) {
 
 async function main() {
   const agents = process.argv.includes("--agents");
+  const publicDemo = process.argv.includes("--public");
+  if (publicDemo) {
+    console.warn(
+      "Public demo. Anyone who opens the address can use every configured credential" +
+        (agents ? " and run agents as your OS account with its quota." : "."),
+    );
+  }
   if (agents) {
     console.warn("Private ACP demo: link holders can run agents as your OS account and use its quota. Share only with trusted operators.");
   }
@@ -198,6 +207,7 @@ async function main() {
       ...process.env,
       ...demoEnvironment(app, sandbox, configData, agents, {
         fixed: Boolean(fixed),
+        publicDemo,
       }),
     };
     start(process.execPath, ["dist/server/index.js"], {
@@ -210,7 +220,7 @@ async function main() {
     });
     while (!(await probe(app))) await delay(400, undefined, { signal });
     if (
-      (await probe(app)) !== 401 ||
+      (await probe(app)) !== (publicDemo ? 200 : 401) ||
       (await probe(app, token)) !== 200 ||
       (await probe(sandbox)) !== 404
     )
@@ -224,7 +234,9 @@ async function main() {
     clearTimeout(timer);
     ready = true;
     console.log(
-      "Private demo link (Ctrl+C to stop): " + app + "/#token=" + token,
+      publicDemo
+        ? "Public demo, no link needed (Ctrl+C to stop): " + app
+        : "Private demo link (Ctrl+C to stop): " + app + "/#token=" + token,
     );
   }
   try {

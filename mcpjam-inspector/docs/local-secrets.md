@@ -434,6 +434,22 @@ host and `MCPJAM_DEMO_PORT` for another local port. If you add Cloudflare
 Access, protect the app hostname only: MCP App frames load the sandbox
 hostname without a sign-in page.
 
+### A public demo
+
+`--public` removes the access link: the server hands the session token to any
+browser that opens the demo's own HTTPS address, so visitors open
+`https://inspector.example.dev` and start using it. Combine it with a fixed
+domain or a Quick Tunnel, and with `--agents` if visitors should run agents:
+
+```bash
+bash mcpjam-inspector/scripts/server-setup.sh start --domain inspector.example.dev --agents --public
+```
+
+Anyone who finds the address then uses every configured credential and, with
+`--agents`, runs agents with the host account's files, commands and quota.
+Use a dedicated account, disposable credentials and read-only fixtures, and
+stop the launcher, or start it again without `--public`, after the demo.
+
 ### Temporary access to installed ACP agents
 
 Only use this option with trusted operators. A link holder can

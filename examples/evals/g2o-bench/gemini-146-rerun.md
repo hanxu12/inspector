@@ -11,8 +11,8 @@ This file fixes what can be fixed offline, then reruns the rest through the loca
 ## Pick up here
 
 - **Progress lives in PR #159.** Its step log lists what is done. After every step you take, add a PR comment right away with what you ran, the run id and the check result. Never paste a key into the PR.
-- **Done (Dec 19):** Fix 2 (#172), Fix 3 (#168), the LitSearch regrade (#6), the judge decision (#8), and Fix 1 except Neon items 8, 12 and 13. Item 14 (Neon Linear) is in [rerun-fix1-item14](../../../experiment/agy/rerun-fix1-item14/). Current scores: Hydrogen 1,180/1,458 · 80.9%, Neon 1,166/1,458 · 80.0%; see [rerun-status.md](../../../experiment/agy/rerun-status.md).
-- **Next:** Fix 4 (PostgreSQL, items 25–30), Fix 7 (Jira trial 1, items 33–34) and Fix 5 (Calendar, items 31–32, blocked on the Gmail scope). Read Local setup notes before starting.
+- **Done:** the LitSearch regrade (#6), the judge decision (#8), the rerun queue and these commands. No queue item has a scored rerun yet.
+- **Next:** finish Setup below, then run the queue in order, starting with the arXiv and Hugging Face timeouts. Linear is blocked (see Known blockers).
 - **You need:** `main` once #159 merges (until then, branch `jieshuh2/agy-146-rerun-main`), an `agy` signed in to an account with Antigravity quota for `gemini-4-hydrogen` and `gemini-4-neon` (about 900 trials), a paid Exa key, Neon and Google access as in [carbon-run.md](carbon-run.md).
 
 ## Rules
@@ -28,9 +28,9 @@ Fixes in priority order, largest expected gain first. Gains are overall percenta
 
 | # | Fix | How | Trials (H / N) | Est. Hydrogen | Est. Neon | Status |
 |---|---|---|---:|---:|---:|---|
-| 1 | Turn timeouts on arXiv, Hugging Face, Paddle and Linear | Rerun | 32 / 153 | +1.4 | +8.5 | Mostly done; Neon items 8, 12, 13 running |
-| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Rerun the cell | 80 / 80 | +2.0 | +3.3 | Done (#172) |
-| 3 | Exa rate limits (plus 1 / 8 Linear and Jira service errors) | Rerun | 86 / 280 | +1.0 | +4.2 | Done (#168) |
+| 1 | Turn timeouts on arXiv, Hugging Face, Paddle and Linear | Rerun | 32 / 153 | +1.4 | +8.5 | Queued |
+| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Rerun the cell | 80 / 80 | +2.0 | +3.3 | Queued |
+| 3 | Exa rate limits (plus 1 / 8 Linear and Jira service errors) | Rerun | 86 / 280 | +1.0 | +4.2 | Queued |
 | 4 | PostgreSQL on an unscoped Neon connection | Rerun all three trials | 42 / 42 | +0.3 to +0.7 | +0.4 to +1.1 | Queued |
 | 5 | Calendar trial 1: an automatic invitation email was graded as collateral | Rerun the cell | 9 / 9 | +0.7 | +0.6 | Queued |
 | 6 | LitSearch answers the exact title check cannot settle | Judge offline | 0 | **+0.4 (done)** | **+0.9 (done)** | [regrade/litsearch-kimi.jsonl](../../../experiment/agy/regrade/litsearch-kimi.jsonl) |

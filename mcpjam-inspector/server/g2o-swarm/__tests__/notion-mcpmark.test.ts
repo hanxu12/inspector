@@ -34,6 +34,10 @@ vi.mock("@mcpjam/sdk", () => ({
       return text({ status: "started" });
     }
     async disconnectAllServers() {}
+    // BenchMcpClientManager wires auto-confirm and connects each server in its constructor.
+    setElicitationCallback() {}
+    setMrtrInputCollector() {}
+    async connectToServer() {}
   },
 }));
 vi.mock("../mcp-util.js", async (importOriginal) => ({

@@ -36,3 +36,7 @@ evaluators/dist/
 
 # Generated sandbox bootstrap, embedded in the Inspector build.
 mcpjam-inspector/server/utils/harness/copilot-cli/generated/
+
+# Python bytecode from examples/evals scripts (seed_env.py and friends)
+__pycache__/
+*.pyc

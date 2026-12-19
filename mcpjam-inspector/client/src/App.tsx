@@ -154,6 +154,10 @@ import {
   useSidebar,
 } from "./components/ui/sidebar";
 import { SidebarAutoCollapse } from "./components/sidebar/sidebar-auto-collapse";
+import {
+  WelcomeNameGate,
+  useWelcomeNameGateOpen,
+} from "./components/welcome/WelcomeNameGate";
 import { AgentSidePanelMount } from "./components/mcpjam-agent/AgentSidePanelMount";
 import { AppChromePanel } from "@/components/app-chrome-panel";
 import {
@@ -6117,6 +6121,13 @@ export default function App() {
     !isLoginInitiationRoute &&
     !isAccessRequestRoute &&
     !hasHostTemplateVerifyParam;
+  // The welcome page stays off the sign-in and access-request routes, which a
+  // signed-out visitor must get straight through. First-run onboarding waits
+  // for it to take a guest's name.
+  const welcomeNameGateAllowed =
+    !isLoginInitiationRoute && !isAccessRequestRoute;
+  const welcomeNameGateOpen =
+    useWelcomeNameGateOpen() && welcomeNameGateAllowed;
   const shouldShowFirstRunOverlay =
     shouldKeepFirstRunOverlayOpen ||
     (shouldRouteToFirstRunOnboarding &&
@@ -7052,8 +7063,9 @@ export default function App() {
                   </FeedbackReporterProvider>
                 )}
               </HostedShellGate>
+              {welcomeNameGateAllowed ? <WelcomeNameGate /> : null}
               <FirstRunOnboardingOverlay
-                open={shouldShowFirstRunOverlay}
+                open={shouldShowFirstRunOverlay && !welcomeNameGateOpen}
                 skipWelcome={skipFirstRunWelcome}
                 connectionState={firstRunConnectionState}
                 recoveryServerDraft={firstRunRecoveryServerDraft}

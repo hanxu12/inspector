@@ -621,6 +621,8 @@ describe("App hosted OAuth callback handling", () => {
         completedAt: Date.now(),
       }),
     );
+    // A returning guest: the welcome page has already taken their name.
+    localStorage.setItem("mcpjam-guest-display-name-v1", "Test Guest");
     sessionStorage.clear();
     vi.stubGlobal("__APP_VERSION__", "test");
     window.history.replaceState({}, "", "/oauth/callback?code=oauth-code");
@@ -908,6 +910,7 @@ describe("App hosted OAuth callback handling", () => {
     clearHostedOAuthPendingState();
     clearScenarioSession();
     localStorage.clear();
+    localStorage.setItem("mcpjam-guest-display-name-v1", "Test Guest");
     sessionStorage.clear();
     window.history.replaceState({}, "", "/oauth-flow");
     mockOAuthFlowTabState.shouldThrow = true;
@@ -3808,6 +3811,26 @@ describe("App hosted OAuth callback handling", () => {
     expect(screen.queryByTestId("playground-tab")).not.toBeInTheDocument();
   });
 
+  it("does not ask for a guest name on the sign-in or access-request routes", async () => {
+    for (const path of ["/login", "/access-requests/req_1"]) {
+      clearHostedOAuthPendingState();
+      clearScenarioSession();
+      localStorage.removeItem("mcpjam-guest-display-name-v1");
+      window.history.replaceState({}, "", path);
+      mockConvexAuthState.isAuthenticated = true;
+      mockWorkOsAuthState.user = null;
+      mockHostedShellGateState.value = "ready";
+      mockFreshGuestUser();
+
+      const { unmount } = render(<App />);
+      await waitFor(() => {
+        expect(screen.getByTestId("mcp-sidebar")).toBeInTheDocument();
+      });
+      expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
   it("leaves an owner opening a request email on the request instead of Home", async () => {
     // Same first-run-eligible guest, as a signed-out owner opening the
     // approve link from a request email in a fresh browser. Without the
@@ -5184,6 +5207,34 @@ describe("App hosted OAuth callback handling", () => {
       expect.objectContaining({ announcementsEnabled: true }),
     );
     expect(sonnerToast.custom).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks a nameless guest's name before first-run onboarding opens", async () => {
+    clearHostedOAuthPendingState();
+    clearScenarioSession();
+    mockUnseenOnboardingState();
+    localStorage.removeItem("mcpjam-guest-display-name-v1");
+    window.history.replaceState({}, "", "/");
+    mockHandleOAuthCallback.mockReset();
+    mockConvexAuthState.isAuthenticated = true;
+    mockWorkOsAuthState.user = null;
+    mockHostedShellGateState.value = "ready";
+    mockFreshGuestUser();
+
+    render(<App />);
+
+    const nameInput = await screen.findByLabelText("Your name");
+    expect(
+      screen.queryByRole("button", { name: "Get started" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(nameInput, { target: { value: "Isa Hu" } });
+    fireEvent.submit(nameInput.closest("form")!);
+
+    expect(
+      await screen.findByRole("button", { name: "Get started" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
   });
 
   it("dismisses first-run onboarding when a guest skips it", async () => {

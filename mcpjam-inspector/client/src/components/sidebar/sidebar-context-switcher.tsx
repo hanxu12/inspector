@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LogIn,
+  LogOut,
   Plus,
   Settings,
 } from "lucide-react";
@@ -44,6 +45,11 @@ import { OrgIconBadge, ProjectIconBadge } from "./context-icon-badges";
 import { CreateOrganizationDialog } from "@/components/organization/CreateOrganizationDialog";
 import { CreateProjectDialog } from "@/components/project/CreateProjectDialog";
 import { captureAppSignInReturnPath } from "@/lib/app-signin-return-path";
+import {
+  guestInitials,
+  clearGuestDisplayName,
+  useGuestDisplayName,
+} from "@/lib/guest-display-name";
 
 interface SidebarContextSwitcherProps {
   activeProjectId: string;
@@ -104,6 +110,10 @@ export function SidebarContextSwitcher({
     { isAuthenticated },
   );
   const showSignInChip = !user;
+  // The welcome page's name stands in for the organization, for guests only:
+  // a signed-in user's context is their real organization.
+  const { name: storedGuestName } = useGuestDisplayName();
+  const guestName = user ? null : storedGuestName;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState<"projects" | "organizations">("projects");
@@ -245,15 +255,27 @@ export function SidebarContextSwitcher({
       data-state={menuOpen ? "open" : "closed"}
       className="h-10 p-1.5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
     >
-      <OrgIconBadge org={activeOrg} size={8} />
+      {guestName ? (
+        <Avatar className="size-8 rounded-lg">
+          <AvatarFallback className="rounded-lg bg-muted text-muted-foreground text-sm font-medium">
+            {guestInitials(guestName)}
+          </AvatarFallback>
+        </Avatar>
+      ) : (
+        <OrgIconBadge org={activeOrg} size={8} />
+      )}
       {/* Organization first and bold, project beneath it: the org is the
           broader context, and reading them the other way round made the
           heading change every time you switched project inside one org. */}
       <div className="grid flex-1 text-left text-xs leading-tight group-data-[collapsible=icon]:hidden min-w-0">
-        <span className="truncate font-semibold">{organizationName}</span>
-        <span className="truncate text-xs text-muted-foreground">
-          {projectName}
+        <span className="truncate font-semibold">
+          {guestName ?? organizationName}
         </span>
+        {guestName ? null : (
+          <span className="truncate text-xs text-muted-foreground">
+            {projectName}
+          </span>
+        )}
       </div>
       <ChevronDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
     </SidebarMenuButton>
@@ -299,6 +321,27 @@ export function SidebarContextSwitcher({
         </span>
       </button>
     );
+
+  // A named guest has no projects to pick: the menu is the account's.
+  const guestView = (
+    <div className="p-1.5">
+      <button
+        type="button"
+        onClick={() => {
+          clearGuestDisplayName();
+          setMenuOpen(false);
+        }}
+        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-accent transition-colors"
+      >
+        <div className="flex items-center justify-center size-6 rounded-md bg-muted text-muted-foreground shrink-0">
+          <LogOut className="size-3.5" />
+        </div>
+        <span className="flex-1 min-w-0 text-[13px] font-medium truncate">
+          Sign out
+        </span>
+      </button>
+    </div>
+  );
 
   const projectsView = (
     <>
@@ -518,7 +561,11 @@ export function SidebarContextSwitcher({
               align="start"
               sideOffset={4}
             >
-              {view === "organizations" ? organizationsView : projectsView}
+              {guestName
+                ? guestView
+                : view === "organizations"
+                  ? organizationsView
+                  : projectsView}
             </DropdownMenuContent>
           </DropdownMenu>
         </SidebarMenuItem>

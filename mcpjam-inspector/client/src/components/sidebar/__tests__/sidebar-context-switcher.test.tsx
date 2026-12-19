@@ -160,6 +160,10 @@ vi.mock("@/components/project/CreateProjectDialog", () => ({
 }));
 
 import { SidebarContextSwitcher } from "../sidebar-context-switcher";
+import {
+  readGuestDisplayName,
+  saveGuestDisplayName,
+} from "@/lib/guest-display-name";
 
 const orgs = [
   {
@@ -223,6 +227,7 @@ function openOrgList() {
 describe("SidebarContextSwitcher", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     mockUseConvexAuth.mockReturnValue({
       isAuthenticated: true,
       isLoading: false,
@@ -1159,5 +1164,78 @@ describe("SidebarContextSwitcher", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId("org-sign-in-button"));
     expect(signIn).toHaveBeenCalled();
+  });
+
+  describe("guest with a welcome name", () => {
+    function renderGuest() {
+      mockUseAuth.mockReturnValue({ user: null, signIn: vi.fn() });
+      mockUseConvexAuth.mockReturnValue({
+        isAuthenticated: false,
+        isLoading: false,
+      });
+      mockUseOrganizationQueries.mockReturnValue({
+        sortedOrganizations: [],
+        isLoading: false,
+        createdCount: 0,
+        canCreateOrganization: true,
+      });
+      return render(
+        <SidebarContextSwitcher
+          activeProjectId="p1"
+          projects={{ p1: { ...projects.p1, organizationId: undefined } }}
+          onSwitchProject={vi.fn()}
+          onCreateProject={vi.fn(async () => "")}
+          onDeleteProject={vi.fn()}
+        />,
+      );
+    }
+
+    it("the trigger shows the name and its initials, without the project", () => {
+      saveGuestDisplayName("Isa Hu");
+      renderGuest();
+      const trigger = screen.getByRole("button", {
+        name: /^Switch project:/,
+      });
+      expect(within(trigger).getByText("Isa Hu")).toBeInTheDocument();
+      expect(within(trigger).getByText("IH")).toBeInTheDocument();
+      expect(within(trigger).queryByText("Inspector")).not.toBeInTheDocument();
+      expect(
+        within(trigger).queryByText("No organization"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("the menu holds only Sign out, which clears the name", () => {
+      saveGuestDisplayName("Isa Hu");
+      renderGuest();
+      openMainDropdown();
+      expect(screen.queryByTestId("org-sign-in-button")).not.toBeInTheDocument();
+      expect(screen.queryByText("Inspector")).not.toBeInTheDocument();
+      expect(screen.queryByText("Create project")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
+      expect(readGuestDisplayName()).toBeNull();
+      expect(screen.queryByText("Sign out")).not.toBeInTheDocument();
+    });
+
+    it("a long name still gets a two-letter avatar", () => {
+      saveGuestDisplayName("Isabella Alexandra Montgomery");
+      renderGuest();
+      expect(screen.getByText("IM")).toBeInTheDocument();
+    });
+
+    it("a signed-in user keeps the organization even with a stored guest name", () => {
+      saveGuestDisplayName("Isa Hu");
+      render(
+        <SidebarContextSwitcher
+          activeProjectId="p1"
+          activeOrganizationId="org_a"
+          projects={projects}
+          onSwitchProject={vi.fn()}
+          onCreateProject={vi.fn(async () => "")}
+          onDeleteProject={vi.fn()}
+        />,
+      );
+      expect(screen.getByText("Acme")).toBeInTheDocument();
+      expect(screen.queryByText("Isa Hu")).not.toBeInTheDocument();
+    });
   });
 });

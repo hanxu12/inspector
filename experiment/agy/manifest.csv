@@ -1,5 +1,5 @@
 benchmark,server,model,path,sha256,trials,scored,passed,turn_timeouts,usage_reported_trials,input_tokens,output_tokens,median_latency_ms,avg_tool_calls,cost_usd
-frames,exa,gemini-4-hydrogen,experiment/agy/frames/exa/gemini-4-hydrogen.jsonl,6ce8bb09c8190b52d53f217f3df5b56ecb627f911972fd00f5ded4ef6d0553d2,120,80,71,0,120,3322559,169368,11024,2.59,6.2541
+frames,exa,gemini-4-hydrogen,experiment/agy/frames/exa/gemini-4-hydrogen.jsonl,2ee96bdfaf40438ffa3c35a35237f5d9e31736123d2601e088a4ae2e53568ced,120,80,71,0,120,3322559,169368,11024,2.59,6.2541
 frames,exa,gemini-4-neon,experiment/agy/frames/exa/gemini-4-neon.jsonl,ef280dc9fb009ad5d514c5005fdc7c1beaed28ac6b3cf832f1a7618badd8a8bd,120,6,5,0,120,2702513,279288,25784,1.67,12.2969
 litsearch,arxiv,gemini-4-hydrogen,experiment/agy/litsearch/arxiv/gemini-4-hydrogen.jsonl,431937112daa8090b521530b63531d894de559e1388e2cfb17ea1124d9d36f44,120,120,67,13,107,6497163,456989,79906,11.47,13.1732
 litsearch,arxiv,gemini-4-neon,experiment/agy/litsearch/arxiv/gemini-4-neon.jsonl,3acf31d9f8ef456aba3ed3a2b4b3dadf4e088239a9375203c0d8b30c65fe1a08,120,120,36,69,51,3035283,222989,180002,9.76,12.4507
@@ -7,7 +7,7 @@ litsearch,huggingface,gemini-4-hydrogen,experiment/agy/litsearch/huggingface/gem
 litsearch,huggingface,gemini-4-neon,experiment/agy/litsearch/huggingface/gemini-4-neon.jsonl,ee95db155fb4ee4147bc35767125ef2318cc57c480ba21a6833aab2d602b4635,161,161,71,23,138,11698687,786295,96309,8.78,46.8905
 mcpmark,neon,gemini-4-hydrogen,experiment/agy/mcpmark/neon/gemini-4-hydrogen.jsonl,cc177760f25fe2da8504029a4f941c182840b7911bf8d25173465b189b447ccb,28,28,22,0,28,1351414,217109,61388,14.79,3.6554
 mcpmark,neon,gemini-4-neon,experiment/agy/mcpmark/neon/gemini-4-neon.jsonl,14fcc323d1536f55c2666c0b0d2f9bafc28486347c245f2a6d5fd25c83ab8aa4,28,28,20,0,28,1381874,241668,107015,16.96,7.7706
-simpleqa,exa,gemini-4-hydrogen,experiment/agy/simpleqa/exa/gemini-4-hydrogen.jsonl,14b860769a5d29855526c72a2ff5bd9dfde0550b4883f06c27981c50155053b8,180,135,134,0,180,4309806,139453,8280,1.2,7.5106
+simpleqa,exa,gemini-4-hydrogen,experiment/agy/simpleqa/exa/gemini-4-hydrogen.jsonl,6c31a87023ba7b075b61d892b0abe97be8f9985c06580b79adf00238830c5e3f,180,135,134,0,180,4309806,139453,8280,1.2,7.5106
 simpleqa,exa,gemini-4-neon,experiment/agy/simpleqa/exa/gemini-4-neon.jsonl,78cd0f9a7d89b37245dbf79f785a8312f55cd114fd9c0902a5b26e2a86942a03,180,22,22,0,180,4052682,278289,13892,1.23,16.3324
 workbench,gcalendar,gemini-4-hydrogen,experiment/agy/workbench/gcalendar/gemini-4-hydrogen.jsonl,0dea0a12255100121f94cd7f052812e4af9a9348a354b9e2045f3709cb9a7cd7,18,18,18,0,18,566661,30766,18365,4,1.0807
 workbench,gcalendar,gemini-4-neon,experiment/agy/workbench/gcalendar/gemini-4-neon.jsonl,fbe551fc779a2bded4d21ebde67433d6df902aebb27e5a4edf7198f25a68dfe5,18,18,18,0,18,487882,28611,27746,3.83,1.8928

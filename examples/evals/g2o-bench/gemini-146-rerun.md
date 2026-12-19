@@ -11,8 +11,8 @@ This file fixes what can be fixed offline, then reruns the rest through the loca
 ## Pick up here
 
 - **Progress lives in PR #159.** Its step log lists what is done. After every step you take, add a PR comment right away with what you ran, the run id and the check result. Never paste a key into the PR.
-- **Done:** the LitSearch regrade (#6), the judge decision (#8), the rerun queue and these commands. No queue item has a scored rerun yet.
-- **Next:** finish Setup below, then run the queue in order, starting with the arXiv and Hugging Face timeouts. Linear is blocked (see Known blockers).
+- **Done (Dec 19):** Fix 2 (#172), Fix 3 (#168), the LitSearch regrade (#6), the judge decision (#8), and Fix 1 except Neon items 8, 12 and 13. Item 14 (Neon Linear) is in [rerun-fix1-item14](../../../experiment/agy/rerun-fix1-item14/). Current scores: Hydrogen 1,180/1,458 · 80.9%, Neon 1,166/1,458 · 80.0%; see [rerun-status.md](../../../experiment/agy/rerun-status.md).
+- **Next:** Fix 4 (PostgreSQL, items 25–30), Fix 7 (Jira trial 1, items 33–34) and Fix 5 (Calendar, items 31–32, blocked on the Gmail scope). Read Local setup notes before starting.
 - **You need:** `main` once #159 merges (until then, branch `jieshuh2/agy-146-rerun-main`), an `agy` signed in to an account with Antigravity quota for `gemini-4-hydrogen` and `gemini-4-neon` (about 900 trials), a paid Exa key, Neon and Google access as in [carbon-run.md](carbon-run.md).
 
 ## Rules
@@ -28,9 +28,9 @@ Fixes in priority order, largest expected gain first. Gains are overall percenta
 
 | # | Fix | How | Trials (H / N) | Est. Hydrogen | Est. Neon | Status |
 |---|---|---|---:|---:|---:|---|
-| 1 | Turn timeouts on arXiv, Hugging Face, Paddle and Linear | Rerun | 32 / 153 | +1.4 | +8.5 | Queued |
-| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Rerun the cell | 80 / 80 | +2.0 | +3.3 | Queued |
-| 3 | Exa rate limits (plus 1 / 8 Linear and Jira service errors) | Rerun | 86 / 280 | +1.0 | +4.2 | Queued |
+| 1 | Turn timeouts on arXiv, Hugging Face, Paddle and Linear | Rerun | 32 / 153 | +1.4 | +8.5 | Mostly done; Neon items 8, 12, 13 running |
+| 2 | Sheets trial 1: older harness, confirmation-blocked writes and timeouts | Rerun the cell | 80 / 80 | +2.0 | +3.3 | Done (#172) |
+| 3 | Exa rate limits (plus 1 / 8 Linear and Jira service errors) | Rerun | 86 / 280 | +1.0 | +4.2 | Done (#168) |
 | 4 | PostgreSQL on an unscoped Neon connection | Rerun all three trials | 42 / 42 | +0.3 to +0.7 | +0.4 to +1.1 | Queued |
 | 5 | Calendar trial 1: an automatic invitation email was graded as collateral | Rerun the cell | 9 / 9 | +0.7 | +0.6 | Queued |
 | 6 | LitSearch answers the exact title check cannot settle | Judge offline | 0 | **+0.4 (done)** | **+0.9 (done)** | [regrade/litsearch-kimi.jsonl](../../../experiment/agy/regrade/litsearch-kimi.jsonl) |
@@ -75,9 +75,19 @@ Reruns use the same harness as #146: the local Antigravity CLI (`agy`), signed i
 
 ### Known blockers (Dec 18 trial)
 
-- **Linear WB:** the run stops at preflight with "Linear WB shows 0 of 271 fixture issues". The `G2O_LINEAR_WB_API_KEY` workspace needs the WorkBench fixture seeded before Linear items run.
+- **Linear WB (resolved Dec 19):** "Linear WB shows 0 of 271 fixture issues" meant the key opened another workspace. The fixture is already in `g2o-workbench`; use a key from that workspace and export it into the app's environment (see Local setup notes).
 - **Dependencies:** a partial `node_modules` (missing `.d.ts` files for `ai` and `ajv`) breaks the SDK build that `dev:worktree` runs. Fix it with a clean `npm install --legacy-peer-deps`.
 - **Time:** `litsearch-054` (Hydrogen arXiv trial 3) finished in 199 s, past #146's 180 s limit. At 4–5 minutes per goal, the 164 arXiv and Hugging Face goals take about 11–13 hours in one lane, 6–7 in two.
+
+### Local setup notes (Dec 19)
+
+- **Start command:** use `npm run dev:eval`, not `dev:worktree`, for suites that read Google credentials (Calendar, Gmail, Sheets). Otherwise their status asks for `dev:eval`. Its server listens on 6274, and the session token is in `~/.mcpjam/inspector/6274.json` (`jq -r .token`), because the access link is not printed.
+- **Keys go in the app's environment:** the server reads `G2O_LINEAR_WB_API_KEY`, `PYTHON` and `MCPMARK_DIR` from its own environment, not from `~/.mcpjam/eval.env`. Export them in the shell that starts `dev:eval`, then check with `ps eww $(lsof -tiTCP:6274 -sTCP:LISTEN) | grep -c G2O_LINEAR_WB_API_KEY`.
+- **Linear key check:** `{ organization { urlKey } }` on `https://api.linear.app/graphql` returns `g2o-workbench`, and the G2O team has 271 issues with a `WorkBench ID` line.
+- **PostgreSQL:** set `MCPMARK_DIR` to an eval-sys/mcpmark checkout, and `PYTHON` to a Python with `psycopg2`. Put `psql` and `pg_restore` on `PATH`. On macOS 14, Homebrew cannot build `libpq` without the Command Line Tools; conda-forge's `postgresql` package works. `NEON_PROJECT_ID` must own the host in `NEON_DATABASE_URL`: `GET /api/v2/projects/$NEON_PROJECT_ID/endpoints` lists it.
+- **Calendar:** the `workbench-comm` reset runs `seed_env.py --apply gmail gcalendar --prune`, which needs the Gmail `gmail.modify` scope. Without it, the run fails before any goal starts (runs `g2o_mxtwrnf8_1fb5ea` and `g2o_mxtxzx7z_c7055e`, 0 scored).
+- **Stale instances:** an earlier `dev:eval` or `tsx watch` can keep port 6274 without your environment. Stop every `dev-eval.mjs` and `tsx watch --tsconfig server` process from the checkout before restarting.
+- **Disk:** each app start downloads a Chrome headless shell (about 560 MB). Keep at least 2.5 GB free.
 
 Turn and tool limits come from #156: 1,200 s per turn and 300 s per MCP request. #146 ran at 180 s (240 s on PostgreSQL), so report passes within 180 s next to each rerun cell. `maxAgentSteps` stays at #146's 20, and 25 on PostgreSQL.
 

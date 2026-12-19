@@ -34,10 +34,10 @@ describe("Carbon trace storage", () => {
   it("redacts Postgres passwords but keeps user, host and database", () => {
     expect(
       redactConnectionPasswords(
-        '{"uri":"postgresql://neondb_owner:s3cret@ep-winter-credit-beug0zhz.neon.tech/neondb?sslmode=require"}',
+        '{"uri":"postgresql://neondb_owner:s3cret@ep-example-host-00000000.neon.tech/neondb?sslmode=require"}',
       ),
     ).toBe(
-      '{"uri":"postgresql://neondb_owner:<redacted>@ep-winter-credit-beug0zhz.neon.tech/neondb?sslmode=require"}',
+      '{"uri":"postgresql://neondb_owner:<redacted>@ep-example-host-00000000.neon.tech/neondb?sslmode=require"}',
     );
   });
 

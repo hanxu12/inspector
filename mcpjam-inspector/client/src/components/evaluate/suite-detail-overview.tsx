@@ -116,6 +116,10 @@ import { targetKeyLabel } from "@/lib/eval-target-key";
 import { isLocalEvalRunId } from "./local-evals/local-evals-api";
 import { isLocalEvalSuiteId } from "./local-evals/use-local-eval-suites";
 import { useSuiteLocalRuns } from "./local-evals/use-local-eval-hooks";
+import { useLatestLocalRuns } from "./local-evals/use-latest-local-runs";
+import { LocalCaseClientTable } from "./local-evals/LocalCaseClientTable";
+import { useRunPicks } from "./local-evals/use-run-picks";
+import { LocalRunPickBar } from "./local-evals/LocalRunPickBar";
 
 export const SUITE_EMPTY_CASES_TITLE = "No cases yet";
 export const SUITE_EMPTY_CASES_DESCRIPTION =
@@ -168,6 +172,7 @@ export function SuiteDetailOverview({
   onImportCases,
   onDeleteTestCasesBatch,
   onRunClick,
+  onCompareRuns,
   onTestCaseClick,
   onDeleteRun,
   canDeleteRun,
@@ -223,6 +228,8 @@ export function SuiteDetailOverview({
    */
   onDeleteTestCasesBatch?: (testCaseIds: string[]) => Promise<void>;
   onRunClick: (runId: string) => void;
+  /** Opens two local runs side by side; absent hides the pick boxes. */
+  onCompareRuns?: (aRunId: string, bRunId: string) => void;
   onTestCaseClick: (testCaseId: string) => void;
   /**
    * Adds a delete button to each run history row the caller may delete. A
@@ -528,6 +535,12 @@ export function SuiteDetailOverview({
   );
 
   const testCaseRows = useMemo(() => buildSuiteTestCaseRows(cases), [cases]);
+  // Cloud suites can hold local runs too; they keep their own page.
+  const isLocalSuite = isLocalEvalSuiteId(suite._id);
+  const latestLocal = useLatestLocalRuns(isLocalSuite ? localRuns : []);
+  const runPicks = useRunPicks();
+  const canPickRuns =
+    isLocalSuite && Boolean(onCompareRuns) && localRuns.length > 1;
 
   const isEnvironmentSuite = (suite.environmentIds?.length ?? 0) > 0;
   // An environment suite's servers are its environments' (a group, or pinned
@@ -1016,8 +1029,15 @@ export function SuiteDetailOverview({
             </div>
           ) : (
             <div className="@container/run-history overflow-x-auto bg-card">
+              {canPickRuns && onCompareRuns ? (
+                <LocalRunPickBar
+                  picked={runPicks.picked}
+                  onCompare={onCompareRuns}
+                />
+              ) : null}
               <RunHistoryTable aria-label="Suite run history">
                 <EvaluateHistoryHeader
+                  pickable={canPickRuns}
                   showActions={showActions}
                   showAccounts={showAccounts}
                   hints={runsHealth && SUITE_COLUMN_HINTS}
@@ -1081,6 +1101,16 @@ export function SuiteDetailOverview({
                             : undefined
                         }
                         onOpen={() => onRunClick(representative._id)}
+                        pick={
+                          canPickRuns && isLocalEvalRunId(representative._id)
+                            ? {
+                                checked: runPicks.picked.includes(representative._id),
+                                disabled: representative.status === "running",
+                                label: `Select run ${representative.name ?? "Local"} to compare`,
+                                onToggle: () => runPicks.toggle(representative._id),
+                              }
+                            : undefined
+                        }
                       />
                     );
                   })}
@@ -1208,6 +1238,17 @@ export function SuiteDetailOverview({
               </DropdownMenu>
             ) : null}
           </div>
+          {latestLocal.error ? (
+            <p role="alert" className="px-4 py-2 text-sm text-destructive">
+              Couldn't load results by client. {latestLocal.error}
+            </p>
+          ) : latestLocal.runs?.length ? (
+            <LocalCaseClientTable
+              cases={testCaseRows}
+              runs={latestLocal.runs}
+              onOpenRun={onRunClick}
+            />
+          ) : null}
           <ul className="divide-y divide-border/40">
             {testCaseRows.map((row) => (
               <li

@@ -2878,9 +2878,10 @@ export function PlaygroundMain({
   const [selectedCompareLaneId, setSelectedCompareLaneId] = useState<
     string | null
   >(null);
-  // Local mode: Compare shows every agent that is on, Focus shows one.
+  const showViewToggle =
+    localAgentsOnly || (HOSTED_MODE && (isMultiHostMode || isMultiModelMode));
   const playgroundView = usePlaygroundView({
-    localAgentsOnly,
+    enabled: showViewToggle,
     active: localAgents.active,
     selectedLaneId: selectedCompareLaneId,
     setSelectedLaneId: setSelectedCompareLaneId,
@@ -2903,7 +2904,7 @@ export function PlaygroundMain({
           label: entry.label,
         })),
     selectedCompareLaneId,
-    { sendToAll: localAgentsOnly && !focusView },
+    { sendToAll: showViewToggle ? !focusView : undefined },
   );
   const sendTargetIds = sendScope.targets.map((target) => target.id);
   // Only the recipients of this send may block it. An inactive hosted pane's
@@ -6991,7 +6992,7 @@ export function PlaygroundMain({
           onBroadcastChange: sendScope.setBroadcast,
           count: sendScope.count,
           sendLabel: sendScope.sendLabel,
-          ...(localAgentsOnly && { fixed: true }),
+          ...(showViewToggle && { fixed: true }),
         }
       : undefined,
     hideExecutionControls: isMultiHostMode,
@@ -7903,9 +7904,9 @@ export function PlaygroundMain({
             // client chip (see `clientSelector` in `sharedChatInputProps`), so
             // the header carries no host picker.
             trailing={
-              localAgentsOnly || effectiveHasMessages ? (
+              showViewToggle || effectiveHasMessages ? (
                 <>
-                {localAgentsOnly ? (
+                {showViewToggle ? (
                   <PlaygroundViewToggle
                   view={playgroundView.view}
                   onViewChange={playgroundView.setView}
@@ -8083,7 +8084,8 @@ export function PlaygroundMain({
                   selectedLaneId={selectedCompareLaneId}
                   emptyState={localAgentsOnly ? "Turn on an agent above to start." : undefined}
                   onReorderLanes={localAgentsOnly ? localAgents.reorder : undefined}
-                  showSelection={!localAgentsOnly}
+                  showSelection={!showViewToggle}
+                  showSoloTabs={!localAgentsOnly}
                   solo={focusView}
                   onSelectLane={setSelectedCompareLaneId}
                   onCloseLane={isMultiHostMode ? closeLane : undefined}

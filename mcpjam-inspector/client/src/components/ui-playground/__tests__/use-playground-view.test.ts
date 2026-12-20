@@ -9,7 +9,7 @@ function setup(selected: string | null, active = [codex, copilot]) {
   const setSelected = vi.fn();
   const hook = renderHook(() =>
     usePlaygroundView({
-      localAgentsOnly: true,
+      enabled: true,
       active,
       selectedLaneId: selected,
       setSelectedLaneId: setSelected,
@@ -40,10 +40,10 @@ describe("usePlaygroundView", () => {
     expect(hook.result.current.focusedLaneId).toBe("local:codex");
   });
 
-  it("is never Focus outside local mode", () => {
+  it("leaves Focus when the view toggle is unavailable", () => {
     const hook = renderHook(() =>
       usePlaygroundView({
-        localAgentsOnly: false,
+        enabled: false,
         active: [codex],
         selectedLaneId: null,
         setSelectedLaneId: vi.fn(),

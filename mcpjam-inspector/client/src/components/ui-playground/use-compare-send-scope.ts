@@ -32,7 +32,7 @@ export function useCompareSendScope(
 ) {
   const [choice, setChoice] = useState({ conversationId, broadcast: false });
   const broadcast =
-    options.sendToAll === true ||
+    options.sendToAll ??
     (choice.conversationId === conversationId && choice.broadcast);
   const targets = compareSendTargets(lanes, selectedId, broadcast);
   return {

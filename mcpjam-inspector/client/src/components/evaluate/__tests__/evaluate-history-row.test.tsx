@@ -266,4 +266,85 @@ describe("Evaluate history rows", () => {
       within(headerRow).getAllByRole("columnheader").length,
     );
   });
+
+  it("offers a pick box that does not open the row", async () => {
+    const onOpen = vi.fn();
+    const onToggle = vi.fn();
+    render(
+      <table>
+        <tbody>
+          <EvaluateHistoryRow
+            rows={[row()]}
+            details={new Map()}
+            historyRows={new Map()}
+            onOpen={onOpen}
+            pick={{
+              checked: false,
+              disabled: false,
+              label: "Select run L1 to compare",
+              onToggle,
+            }}
+          />
+        </tbody>
+      </table>,
+    );
+    await userEvent.click(
+      screen.getByRole("checkbox", { name: "Select run L1 to compare" }),
+    );
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it("keeps the pick column in line for a row that cannot be picked", () => {
+    const { container } = render(
+      <table>
+        <tbody>
+          <EvaluateHistoryRow
+            rows={[row()]}
+            details={new Map()}
+            historyRows={new Map()}
+            pickable
+          />
+          <EvaluateHistoryRowSkeleton pickable />
+        </tbody>
+      </table>,
+    );
+    // The skeleton row is aria-hidden, so read the rows from the DOM.
+    const [plain, skeleton] = container.querySelectorAll("tr");
+    const pickedCells = render(
+      <table>
+        <tbody>
+          <EvaluateHistoryRow
+            rows={[row()]}
+            details={new Map()}
+            historyRows={new Map()}
+            pick={{
+              checked: false,
+              disabled: false,
+              label: "Select run L1 to compare",
+              onToggle: vi.fn(),
+            }}
+          />
+        </tbody>
+      </table>,
+    ).container.querySelectorAll("td").length;
+    expect(plain.querySelectorAll("td")).toHaveLength(pickedCells);
+    expect(skeleton.querySelectorAll("td")).toHaveLength(pickedCells);
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(1);
+  });
+
+  it("has no pick box without a pick", () => {
+    render(
+      <table>
+        <tbody>
+          <EvaluateHistoryRow
+            rows={[row()]}
+            details={new Map()}
+            historyRows={new Map()}
+          />
+        </tbody>
+      </table>,
+    );
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
 });

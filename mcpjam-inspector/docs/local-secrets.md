@@ -408,6 +408,48 @@ and widget, a local Evaluate suite and a Swarms report. Use read-only fixtures.
 [Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
 do not support server-sent events. Check streaming before a presentation.
 
+### A fixed domain
+
+To serve the demo on your own domain, such as `inspector.example.dev`, create
+a named tunnel in Cloudflare Zero Trust (Networks, Tunnels) in the account
+that holds the domain, and run its connector on the machine. Add two
+published application routes, both to `http://127.0.0.1:6280`:
+
+- `inspector.example.dev`, the app;
+- `inspector-sandbox.example.dev`, the separate origin for MCP Apps.
+
+If the machine already runs another `cloudflared` service, do not run
+`cloudflared service install` again, which replaces it: add the routes to that
+tunnel, or run your connector with `cloudflared tunnel run --token ...` in its
+own session. Then start Inspector with the domain instead of `--quick`:
+
+```bash
+bash mcpjam-inspector/scripts/server-setup.sh start --domain inspector.example.dev [--agents]
+```
+
+The link is `https://inspector.example.dev/#token=...`; the token still
+rotates on every start. `--agents` admits this exact domain as it does a
+Quick Tunnel origin. Set `MCPJAM_DEMO_SANDBOX_DOMAIN` for another sandbox
+host and `MCPJAM_DEMO_PORT` for another local port. If you add Cloudflare
+Access, protect the app hostname only: MCP App frames load the sandbox
+hostname without a sign-in page.
+
+### A public demo
+
+`--public` removes the access link: the server hands the session token to any
+browser that opens the demo's own HTTPS address, so visitors open
+`https://inspector.example.dev` and start using it. Combine it with a fixed
+domain or a Quick Tunnel, and with `--agents` if visitors should run agents:
+
+```bash
+bash mcpjam-inspector/scripts/server-setup.sh start --domain inspector.example.dev --agents --public
+```
+
+Anyone who finds the address then uses every configured credential and, with
+`--agents`, runs agents with the host account's files, commands and quota.
+Use a dedicated account, disposable credentials and read-only fixtures, and
+stop the launcher, or start it again without `--public`, after the demo.
+
 ### Temporary access to installed ACP agents
 
 Only use this option with trusted operators. A link holder can

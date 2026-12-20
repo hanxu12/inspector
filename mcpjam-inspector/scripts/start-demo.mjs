@@ -16,10 +16,44 @@ const root = resolve(import.meta.dirname, "..");
 const host = "127.0.0.1";
 const port = 6274;
 
-export function demoEnvironment(app, sandbox, configData, agents = false) {
+const QUICK_ORIGIN = /^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+/**
+ * The app and sandbox origins for a fixed domain served by a named
+ * Cloudflare tunnel: `inspector.example.dev` puts MCP Apps on
+ * `inspector-sandbox.example.dev` unless another sandbox host is given.
+ */
+export function fixedDemoOrigins(domain, sandboxDomain) {
+  const appHost = String(domain ?? "").trim().toLowerCase();
+  if (!HOSTNAME.test(appHost)) throw new Error("Expected a domain name");
+  const dot = appHost.indexOf(".");
+  const sandboxHost = String(
+    sandboxDomain || appHost.slice(0, dot) + "-sandbox" + appHost.slice(dot),
+  )
+    .trim()
+    .toLowerCase();
+  if (!HOSTNAME.test(sandboxHost)) throw new Error("Expected a sandbox domain name");
+  return { app: "https://" + appHost, sandbox: "https://" + sandboxHost };
+}
+
+export function demoEnvironment(
+  app,
+  sandbox,
+  configData,
+  agents = false,
+  { fixed = false, publicDemo = false } = {},
+) {
   for (const origin of [app, sandbox]) {
-    if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin))
-      throw new Error("Expected an HTTPS Quick Tunnel origin");
+    const valid = fixed
+      ? typeof origin === "string" &&
+        origin.startsWith("https://") &&
+        HOSTNAME.test(origin.slice("https://".length))
+      : QUICK_ORIGIN.test(origin);
+    if (!valid)
+      throw new Error(
+        fixed ? "Expected an HTTPS domain origin" : "Expected an HTTPS Quick Tunnel origin",
+      );
   }
   if (app === sandbox) throw new Error("Use separate app and sandbox hosts");
   return {
@@ -27,6 +61,10 @@ export function demoEnvironment(app, sandbox, configData, agents = false) {
     VITE_MCPJAM_HOSTED_MODE: "false",
     MCPJAM_LOCAL_DEMO: "true",
     MCPJAM_DEMO_AGENTS: String(agents),
+    // Hands the session token to every visitor of the app origin.
+    MCPJAM_DEMO_PUBLIC: String(publicDemo),
+    // Lets the server treat this fixed domain like a Quick Tunnel origin.
+    ...(fixed ? { MCPJAM_DEMO_FIXED_ORIGIN: app } : {}),
     DO_NOT_TRACK: "1",
     MCPJAM_FEATURE_FLAGS: JSON.stringify(DEMO_FEATURE_FLAGS),
     MCPJAM_FEATURE_FLAGS_FILE: "",
@@ -74,6 +112,13 @@ function probe(origin, token) {
 
 async function main() {
   const agents = process.argv.includes("--agents");
+  const publicDemo = process.argv.includes("--public");
+  if (publicDemo) {
+    console.warn(
+      "Public demo. Anyone who opens the address can use every configured credential" +
+        (agents ? " and run agents as your OS account with its quota." : "."),
+    );
+  }
   if (agents) {
     console.warn("Private ACP demo: link holders can run agents as your OS account and use its quota. Share only with trusted operators.");
   }
@@ -105,6 +150,16 @@ async function main() {
     });
     return child;
   }
+
+  // A fixed domain is served by a named tunnel that runs as its own service
+  // and forwards both hostnames to the bridge port; no Quick Tunnels start.
+  const fixed = process.env.MCPJAM_DEMO_DOMAIN
+    ? fixedDemoOrigins(
+        process.env.MCPJAM_DEMO_DOMAIN,
+        process.env.MCPJAM_DEMO_SANDBOX_DOMAIN,
+      )
+    : null;
+  const bridgePort = fixed ? Number(process.env.MCPJAM_DEMO_PORT || 6280) : 0;
 
   // Hold an ephemeral listener closed to traffic until Inspector proves
   // ownership. A busy 6274 must never expose an unrelated local service.
@@ -139,16 +194,21 @@ async function main() {
     120000,
   );
   async function run() {
-    bridge.listen(0, host);
+    bridge.listen(bridgePort, host);
     await once(bridge, "listening");
     if (await probe("http://localhost")) throw new Error("Port 6274 is in use");
-    const [app, sandbox] = await Promise.all([tunnel(), tunnel()]);
+    const [app, sandbox] = fixed
+      ? [fixed.app, fixed.sandbox]
+      : await Promise.all([tunnel(), tunnel()]);
     const token = randomBytes(32).toString("hex");
     const g2o = join(homedir(), ".mcpjam/g2o.env");
     if (existsSync(g2o)) process.loadEnvFile(g2o);
     const env = {
       ...process.env,
-      ...demoEnvironment(app, sandbox, configData, agents),
+      ...demoEnvironment(app, sandbox, configData, agents, {
+        fixed: Boolean(fixed),
+        publicDemo,
+      }),
     };
     start(process.execPath, ["dist/server/index.js"], {
       stdio: "inherit",
@@ -160,7 +220,7 @@ async function main() {
     });
     while (!(await probe(app))) await delay(400, undefined, { signal });
     if (
-      (await probe(app)) !== 401 ||
+      (await probe(app)) !== (publicDemo ? 200 : 401) ||
       (await probe(app, token)) !== 200 ||
       (await probe(sandbox)) !== 404
     )
@@ -174,7 +234,9 @@ async function main() {
     clearTimeout(timer);
     ready = true;
     console.log(
-      "Private demo link (Ctrl+C to stop): " + app + "/#token=" + token,
+      publicDemo
+        ? "Public demo, no link needed (Ctrl+C to stop): " + app
+        : "Private demo link (Ctrl+C to stop): " + app + "/#token=" + token,
     );
   }
   try {

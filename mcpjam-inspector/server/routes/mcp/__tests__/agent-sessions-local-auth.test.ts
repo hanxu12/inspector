@@ -224,4 +224,31 @@ describe("private demo agent access", () => {
       vi.unstubAllEnvs();
     }
   });
+
+  it("admits a fixed demo domain only when the launcher named it", async () => {
+    const fixedHost = "inspector.example.dev";
+    const fixedBase = "https://" + fixedHost;
+    const fixed = {
+      base: fixedBase,
+      host: fixedHost,
+      headers: { origin: fixedBase, "x-forwarded-proto": "https" },
+    };
+    const agents = "agent-sessions/agents";
+    vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
+    vi.stubEnv("MCPJAM_DEMO_AGENTS", "true");
+    vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", fixedBase);
+    vi.stubEnv("ALLOWED_ORIGINS", fixedBase);
+    try {
+      expect((await request(agents, fixed)).status).not.toBe(200);
+      vi.stubEnv("MCPJAM_DEMO_FIXED_ORIGIN", "https://other.example.dev");
+      expect((await request(agents, fixed)).status).not.toBe(200);
+      vi.stubEnv("MCPJAM_DEMO_FIXED_ORIGIN", fixedBase);
+      expect((await request(agents, fixed)).status).toBe(200);
+      expect((await request(agents, {
+        ...fixed, headers: { ...fixed.headers, "x-forwarded-proto": "http" },
+      })).status).not.toBe(200);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

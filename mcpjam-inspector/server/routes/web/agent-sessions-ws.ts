@@ -49,6 +49,25 @@ const CLOSE_UNAUTHORIZED = 4401;
 const CLOSE_UNAVAILABLE = 4503;
 /** Largest client frame accepted, in characters. */
 const MAX_FRAME_CHARS = 512 * 1024;
+/**
+ * How often an open socket is pinged. A proxy in front of Inspector closes a
+ * WebSocket that carries nothing for a while (Cloudflare after 100 s), which
+ * an idle agent pane otherwise does within minutes. Browsers answer pings
+ * themselves, so the client needs no code for this.
+ */
+export const AGENT_SOCKET_PING_MS = 30_000;
+
+function pingSocket(ws: WSContext): void {
+  const raw = ws.raw as { ping?: () => void } | undefined;
+  try {
+    raw?.ping?.();
+  } catch (error) {
+    // A socket closing under the ping is not an error; its close handler runs.
+    logger.debug("[agent-sessions] ping failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
 
 const liveSockets = new Set<WSContext>();
 let shuttingDown = false;
@@ -333,9 +352,13 @@ export function createAgentSessionsWsHandler(
     unknown,
     { onError: (err: unknown) => void }
   >,
-  deps: { getRuntime?: () => Promise<AgentSessionRuntime> } = {},
+  deps: {
+    getRuntime?: () => Promise<AgentSessionRuntime>;
+    pingMs?: number;
+  } = {},
 ): MiddlewareHandler {
   const getRuntime = deps.getRuntime ?? getAgentSessionRuntime;
+  const pingMs = deps.pingMs ?? AGENT_SOCKET_PING_MS;
   return upgradeWebSocket(async (c) => {
     // The nonce rides Sec-WebSocket-Protocol: a browser cannot set headers on
     // a WebSocket handshake, and a query string would land in access logs.
@@ -357,6 +380,7 @@ export function createAgentSessionsWsHandler(
       }
     }
     let socket: AgentSessionSocket | null = null;
+    let ping: ReturnType<typeof setInterval> | null = null;
 
     return {
       onOpen: (_evt, ws) => {
@@ -377,6 +401,8 @@ export function createAgentSessionsWsHandler(
           return;
         }
         liveSockets.add(ws);
+        ping = setInterval(() => pingSocket(ws), pingMs);
+        ping.unref?.();
         socket = new AgentSessionSocket(
           ws,
           handshake.projectId,
@@ -399,6 +425,8 @@ export function createAgentSessionsWsHandler(
         void socket.receive(evt.data);
       },
       onClose: (_evt, ws) => {
+        if (ping) clearInterval(ping);
+        ping = null;
         liveSockets.delete(ws);
         socket?.close();
         socket = null;

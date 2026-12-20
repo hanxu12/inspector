@@ -238,6 +238,7 @@ import {
   type FirstRunServerKind as FirstRunAnalyticsServerKind,
 } from "./lib/first-run-onboarding-analytics";
 import {
+  DEFAULT_THEME_PREFERENCE,
   getInitialThemeMode,
   updateThemeMode,
   getInitialThemePreset,
@@ -6984,7 +6985,9 @@ export default function App() {
             isLoadingRemoteProjects={isLoadingRemoteProjects}
           >
             <Toaster />
-            <DarkDefaultNudge enabled={announcementsEnabled} />
+            {DEFAULT_THEME_PREFERENCE === "dark" && (
+              <DarkDefaultNudge enabled={announcementsEnabled} />
+            )}
             <MCPJamLimitDialog />
             <PlanLimitDialog />
             <AccountCreatedToast />

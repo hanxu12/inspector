@@ -20,6 +20,7 @@ import {
   DarkDefaultNudge,
 } from "../DarkDefaultNudge";
 import {
+  getInitialThemePreset,
   getInitialThemeMode,
   getInitialThemePreference,
 } from "@/lib/theme-utils";
@@ -38,15 +39,18 @@ beforeEach(() => {
   mocks.navigate.mockClear();
 });
 
-describe("dark default", () => {
-  it("uses dark when no theme was picked", () => {
-    expect(getInitialThemePreference()).toBe("dark");
-    expect(getInitialThemeMode()).toBe("dark");
+describe("initial appearance", () => {
+  it("uses light Pixel without saved preferences", () => {
+    expect(getInitialThemePreference()).toBe("light");
+    expect(getInitialThemeMode()).toBe("light");
+    expect(getInitialThemePreset()).toBe("pixel");
   });
 
-  it("keeps a theme the user picked", () => {
-    localStorage.setItem("themeMode", "light");
-    expect(getInitialThemeMode()).toBe("light");
+  it("keeps a saved dark mode and Default skin", () => {
+    localStorage.setItem("themeMode", "dark");
+    localStorage.setItem("themePreset", "default");
+    expect(getInitialThemeMode()).toBe("dark");
+    expect(getInitialThemePreset()).toBe("default");
   });
 });
 

@@ -11,7 +11,7 @@ import {
 } from "@/types/preferences/theme";
 
 /** The theme for anyone who has not picked one in Settings. */
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = "dark";
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = "light";
 
 function readStoredThemePreference(): ThemePreference | null {
   try {
@@ -56,7 +56,7 @@ export function updateThemeMode(value: ThemeMode) {
   });
 }
 
-// Utility to get the initial theme preset from localStorage or fallback to 'default'.
+// Preserve explicit choices, including the original Default skin.
 export function getInitialThemePreset(): ThemePreset {
   try {
     const stored = localStorage.getItem(THEME_PRESET_KEY);
@@ -67,7 +67,7 @@ export function getInitialThemePreset(): ThemePreset {
   } catch (error) {
     console.warn("Cannot access localStorage for theme preset:", error);
   }
-  return "default";
+  return "pixel";
 }
 
 export function updateThemePreset(value: ThemePreset) {

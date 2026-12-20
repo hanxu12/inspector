@@ -107,6 +107,7 @@ export function PlaygroundCompareLayout({
   onReorderLanes,
   showSelection = true,
   solo = false,
+  showSoloTabs = false,
   gridTestId,
   emptyState,
   children,
@@ -122,6 +123,8 @@ export function PlaygroundCompareLayout({
   showSelection?: boolean;
   /** Shows the selected lane alone, full width; the others stay mounted. */
   solo?: boolean;
+  /** Hosted panes use tabs to switch focus in place of local agent chips. */
+  showSoloTabs?: boolean;
   gridTestId: string;
   emptyState?: ReactNode;
   children: (renderPanel: RenderPanel) => ReactNode;
@@ -149,8 +152,7 @@ export function PlaygroundCompareLayout({
     (columns > 1 &&
       width > 0 &&
       width < columns * minLaneWidth + (columns - 1) * GRID_GAP);
-  // Solo picks its lane from outside, so it draws no tab row of its own.
-  const showsTabs = tabbed && !solo;
+  const showsTabs = tabbed && (!solo || showSoloTabs);
   const activeLaneId =
     lanes.find((lane) => lane.id === selectedLaneId)?.id ?? lanes[0]?.id ?? "";
 

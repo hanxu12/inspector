@@ -6,25 +6,25 @@ interface ViewAgent {
 }
 
 /**
- * Local mode's Focus | Compare view. Compare shows every agent that is on;
+ * Playground Focus | Compare view. Compare shows every agent that is on;
  * Focus shows one, the picked lane or else the first. Call `onTurnedOn` for
  * every agent turned on, from a chip or the agent list: in Focus it is the
  * one shown.
  */
 export function usePlaygroundView({
-  localAgentsOnly,
+  enabled,
   active,
   selectedLaneId,
   setSelectedLaneId,
 }: {
-  localAgentsOnly: boolean;
+  enabled: boolean;
   /** The agents that are on, in column order. */
   active: readonly ViewAgent[];
   selectedLaneId: string | null;
   setSelectedLaneId: (laneId: string) => void;
 }) {
   const [view, setView] = useState<PlaygroundView>("compare");
-  const focusView = localAgentsOnly && view === "focus";
+  const focusView = enabled && view === "focus";
   const focusedLaneId = focusView
     ? ((active.find((local) => local.agent.laneId === selectedLaneId) ??
         active[0])?.agent.laneId ?? null)

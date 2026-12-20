@@ -29,6 +29,14 @@ vi.mock("framer-motion", async (importOriginal) => {
   return { ...actual, useReducedMotion: () => false };
 });
 
+const deployment = vi.hoisted(() => ({ hosted: false }));
+vi.mock("@/lib/config", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/config")>()),
+  get HOSTED_MODE() {
+    return deployment.hosted;
+  },
+}));
+
 const agentSessions = vi.hoisted(() => ({ available: false }));
 vi.mock("@/hooks/useAgentSessionsAvailable", () => ({
   useAgentSessionsAvailable: () => agentSessions.available,
@@ -1564,6 +1572,37 @@ describe("PlaygroundMain — multi-host render path", () => {
     expect(mockSetSelectedHostIds).not.toHaveBeenCalled();
     expect(mockSetMultiHostEnabled).not.toHaveBeenCalled();
     expect(mockRestorePanes).not.toHaveBeenCalled();
+  });
+
+  it("switches hosted recipients with the focused tab and keeps both panes mounted", async () => {
+    deployment.hosted = true;
+    try {
+      multiHostFixture.hostList = [
+        { hostId: "h-A", name: "Host A" },
+        { hostId: "h-B", name: "Host B" },
+      ];
+      multiHostFixture.hosts = {
+        "h-A": makeHost("h-A", "Host A", { hostStyle: "chatgpt" }),
+        "h-B": makeHost("h-B", "Host B", { hostStyle: "claude" }),
+      };
+      multiHostFixture.selectedHostIds = ["h-A", "h-B"];
+      multiHostFixture.multiHostEnabled = true;
+      render(<PlaygroundMain {...defaultProps} />);
+      const view = within(screen.getByRole("radiogroup", { name: "View" }));
+      const scope = () => mockChatInput.mock.calls.at(-1)![0].compareSendScope;
+      expect(scope().broadcast).toBe(true);
+      fireEvent.click(view.getByRole("radio", { name: "Focus" }));
+      expect(scope().broadcast).toBe(false);
+      const tabs = within(screen.getByRole("tablist", { name: "Clients" }));
+      await userEvent.click(tabs.getAllByRole("tab")[1]);
+      expect(scope().sendLabel).toContain("Host B");
+      expect(screen.getAllByTestId("multi-host-card")).toHaveLength(2);
+      fireEvent.click(view.getByRole("radio", { name: "Compare" }));
+      expect(scope().broadcast).toBe(true);
+      expect(mockLaneDispose).not.toHaveBeenCalled();
+    } finally {
+      deployment.hosted = false;
+    }
   });
 
   it("supports keyboard selection on a phone without unmounting either client", async () => {

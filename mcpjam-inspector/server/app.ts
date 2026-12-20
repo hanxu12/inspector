@@ -69,6 +69,7 @@ import {
   validateToken,
 } from "./services/session-token.js";
 import { mayHandOffSessionToken } from "./utils/local-session-handoff.js";
+import { mayHandOffPublicDemoToken } from "./utils/public-demo-handoff.js";
 import {
   mayServeGuestBootstrap,
   isAllowedHost,
@@ -610,7 +611,7 @@ export async function createHonoApp() {
     ) {
       return c.json({ ok: true });
     }
-    if (mayHandOffSessionToken(c)) {
+    if (mayHandOffSessionToken(c) || mayHandOffPublicDemoToken(c)) {
       return c.json({ ok: true, token: getSessionToken() });
     }
     if (!isAllowedHost(c.req.header("Host"), ALLOWED_HOSTS)) {

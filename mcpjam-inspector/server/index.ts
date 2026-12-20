@@ -54,6 +54,7 @@ import {
   validateToken,
 } from "./services/session-token";
 import { mayHandOffSessionToken } from "./utils/local-session-handoff";
+import { mayHandOffPublicDemoToken } from "./utils/public-demo-handoff";
 import { inspectorCommandBus } from "./services/inspector-command-bus";
 import { initElicitationCallback } from "./routes/mcp/elicitation.js";
 import { isAllowedHost, mayServeGuestBootstrap } from "./utils/localhost-check";
@@ -834,7 +835,7 @@ app.get("/api/session-token", (c) => {
   ) {
     return c.json({ ok: true });
   }
-  if (mayHandOffSessionToken(c)) {
+  if (mayHandOffSessionToken(c) || mayHandOffPublicDemoToken(c)) {
     return c.json({ ok: true, token: getSessionToken() });
   }
   if (!isAllowedHost(c.req.header("Host"), ALLOWED_HOSTS)) {

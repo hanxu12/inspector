@@ -42,7 +42,7 @@ export function demoEnvironment(
   sandbox,
   configData,
   agents = false,
-  { fixed = false, publicDemo = false } = {},
+  { fixed = false, publicDemo = false, browser = false } = {},
 ) {
   for (const origin of [app, sandbox]) {
     const valid = fixed
@@ -63,6 +63,8 @@ export function demoEnvironment(
     MCPJAM_DEMO_AGENTS: String(agents),
     // Hands the session token to every visitor of the app origin.
     MCPJAM_DEMO_PUBLIC: String(publicDemo),
+    // Lets demo visitors open and drive this machine's browser (needs agents).
+    MCPJAM_DEMO_BROWSER: String(browser && agents),
     // Lets the server treat this fixed domain like a Quick Tunnel origin.
     ...(fixed ? { MCPJAM_DEMO_FIXED_ORIGIN: app } : {}),
     DO_NOT_TRACK: "1",
@@ -113,6 +115,13 @@ function probe(origin, token) {
 async function main() {
   const agents = process.argv.includes("--agents");
   const publicDemo = process.argv.includes("--public");
+  const browser = process.argv.includes("--browser");
+  if (browser && !agents) throw new Error("--browser needs --agents");
+  if (browser) {
+    console.warn(
+      "Demo browser: visitors can open and drive a Chromium on this machine as your OS account.",
+    );
+  }
   if (publicDemo) {
     console.warn(
       "Public demo. Anyone who opens the address can use every configured credential" +
@@ -208,6 +217,7 @@ async function main() {
       ...demoEnvironment(app, sandbox, configData, agents, {
         fixed: Boolean(fixed),
         publicDemo,
+        browser,
       }),
     };
     start(process.execPath, ["dist/server/index.js"], {

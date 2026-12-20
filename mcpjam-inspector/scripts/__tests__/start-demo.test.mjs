@@ -67,3 +67,14 @@ test("a public demo is opt-in", () => {
     "true",
   );
 });
+test("the demo browser is opt-in and needs agents", () => {
+  assert.equal(demoEnvironment(app, sandbox, {}, true).MCPJAM_DEMO_BROWSER, "false");
+  assert.equal(
+    demoEnvironment(app, sandbox, {}, true, { browser: true }).MCPJAM_DEMO_BROWSER,
+    "true",
+  );
+  assert.equal(
+    demoEnvironment(app, sandbox, {}, false, { browser: true }).MCPJAM_DEMO_BROWSER,
+    "false",
+  );
+});

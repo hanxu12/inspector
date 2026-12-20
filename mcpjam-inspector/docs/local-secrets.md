@@ -434,6 +434,20 @@ host and `MCPJAM_DEMO_PORT` for another local port. If you add Cloudflare
 Access, protect the app hostname only: MCP App frames load the sandbox
 hostname without a sign-in page.
 
+### The demo Browser
+
+With `--agents`, a demo visitor can allow the Browser but not open it: driving
+it still needs a signed-in account. Add `--browser` to let visitors and their
+agents open and drive a Chromium on this machine:
+
+```bash
+bash mcpjam-inspector/scripts/server-setup.sh start --domain inspector.example.dev --agents --browser
+```
+
+The browser runs as the host account and keeps its profile between visits, so
+anything signed in there is open to every visitor. Profile export stays
+signed-in only. Use a host account whose browser holds no personal logins.
+
 ### A public demo
 
 `--public` removes the access link: the server hands the session token to any

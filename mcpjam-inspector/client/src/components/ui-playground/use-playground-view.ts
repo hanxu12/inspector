@@ -23,7 +23,7 @@ export function usePlaygroundView({
   selectedLaneId: string | null;
   setSelectedLaneId: (laneId: string) => void;
 }) {
-  const [view, setView] = useState<PlaygroundView>("compare");
+  const [view, setView] = useState<PlaygroundView>("focus");
   const focusView = enabled && view === "focus";
   const focusedLaneId = focusView
     ? ((active.find((local) => local.agent.laneId === selectedLaneId) ??

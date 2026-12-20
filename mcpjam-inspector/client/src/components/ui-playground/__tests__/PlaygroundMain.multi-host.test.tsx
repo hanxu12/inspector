@@ -1574,7 +1574,7 @@ describe("PlaygroundMain — multi-host render path", () => {
     expect(mockRestorePanes).not.toHaveBeenCalled();
   });
 
-  it("switches hosted recipients with the focused tab and keeps both panes mounted", async () => {
+  it("defaults to Focus in hosted mode and keeps both panes mounted when switching recipients", async () => {
     deployment.hosted = true;
     try {
       multiHostFixture.hostList = [
@@ -1590,8 +1590,8 @@ describe("PlaygroundMain — multi-host render path", () => {
       render(<PlaygroundMain {...defaultProps} />);
       const view = within(screen.getByRole("radiogroup", { name: "View" }));
       const scope = () => mockChatInput.mock.calls.at(-1)![0].compareSendScope;
-      expect(scope().broadcast).toBe(true);
-      fireEvent.click(view.getByRole("radio", { name: "Focus" }));
+      expect(view.getByRole("radio", { name: "Focus" })).toHaveAttribute("aria-checked", "true");
+      expect(scope().sendLabel).toContain("Host A");
       expect(scope().broadcast).toBe(false);
       const tabs = within(screen.getByRole("tablist", { name: "Clients" }));
       await userEvent.click(tabs.getAllByRole("tab")[1]);
@@ -2464,10 +2464,11 @@ describe("PlaygroundMain — multi-host render path", () => {
     expect(mockUseChatSession.sendMessage).not.toHaveBeenCalled();
   });
 
-  it("in local mode, lists the agents in the header and sends to every one that is on", async () => {
+  it("in local Compare mode, lists the agents in the header and sends to every one that is on", async () => {
     Object.assign(localComparison, { available: true, enabled: true });
     agentSessions.available = true;
     render(<PlaygroundMain {...defaultProps} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Compare" }));
     const bar = screen.getByRole("group", { name: "Agents in this conversation" });
     expect(within(bar).getByRole("button", { name: "Codex" })).toHaveAttribute("aria-pressed", "true");
     const add = within(bar).getByRole("button", { name: "Add agent" });
@@ -2487,17 +2488,15 @@ describe("PlaygroundMain — multi-host render path", () => {
     expect(localComparison.setEnabled).not.toHaveBeenCalled();
   });
 
-  it("in local mode, Focus shows one agent and sends only to it", async () => {
+  it("defaults to Focus in local mode and sends only to the visible agent", async () => {
     Object.assign(localComparison, { available: true, enabled: true, withCopilot: true });
     agentSessions.available = true;
     render(<PlaygroundMain {...defaultProps} />);
     const view = screen.getByRole("radiogroup", { name: "View" });
     const composer = () => mockChatInput.mock.calls.at(-1)![0];
     const slotOf = (testId: string) => screen.getByTestId(testId).closest("[data-compare-pane-slot]") as HTMLElement;
-    expect(within(view).getByRole("radio", { name: "Compare" })).toHaveAttribute("aria-checked", "true");
-    expect(composer().compareSendScope.sendLabel).toBe("Send to 2 agents");
-
-    fireEvent.click(within(view).getByRole("radio", { name: "Focus" }));
+    expect(within(view).getByRole("radio", { name: "Focus" })).toHaveAttribute("aria-checked", "true");
+    expect(composer().compareSendScope.broadcast).toBe(false);
     expect(composer().compareSendScope.sendLabel).toBe("Send to Codex");
     expect(slotOf("codex-pane").hidden).toBe(false);
     expect(slotOf("copilot-pane").hidden).toBe(true);
@@ -2526,7 +2525,6 @@ describe("PlaygroundMain — multi-host render path", () => {
     const { rerender } = render(<PlaygroundMain {...defaultProps} />);
     const composer = () => mockChatInput.mock.calls.at(-1)![0];
     const slotOf = (testId: string) => screen.getByTestId(testId).closest("[data-compare-pane-slot]") as HTMLElement;
-    fireEvent.click(within(screen.getByRole("radiogroup", { name: "View" })).getByRole("radio", { name: "Focus" }));
     expect(composer().compareSendScope.sendLabel).toBe("Send to Codex");
 
     fireEvent.click(screen.getByTestId("client-row-local-copilot"));

@@ -163,7 +163,7 @@ export const createPreferencesStore = (init?: Partial<PreferencesState>) =>
   createStore<PreferencesState>()((set) => ({
     themeMode: init?.themeMode ?? "light",
     themePreference: init?.themePreference ?? init?.themeMode ?? "light",
-    themePreset: init?.themePreset ?? "default",
+    themePreset: init?.themePreset ?? "pixel",
     hostStyle: init?.hostStyle ?? getStoredHostStyle(),
     hostCapabilitiesOverride:
       init?.hostCapabilitiesOverride !== undefined

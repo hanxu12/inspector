@@ -503,7 +503,13 @@ function ConnectedLocalAgentPane({
           role="alert"
           className="m-3 flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
         >
-          <span className="min-w-0 flex-1">{snapshot.status.message}</span>
+          <span className="min-w-0 flex-1">
+            {snapshot.status.message}
+            {/* An idle proxy can drop the socket after a few minutes; say how to get it back. */}
+            <span className="block text-destructive/80">
+              Click Retry, or refresh this page to reconnect.
+            </span>
+          </span>
           <Button
             type="button"
             size="sm"
@@ -574,7 +580,7 @@ function ConnectedLocalAgentPane({
               </p>
               <p className="max-w-xs text-xs text-muted-foreground">
                 {snapshot.status.kind === "closed"
-                  ? "Use Retry to connect again."
+                  ? "Click Retry, or refresh this page to reconnect."
                   : snapshot.status.kind === "idle" ? "Send a message to connect and start this client." : "Connecting to this machine using your saved authorization."}
               </p>
             </div>

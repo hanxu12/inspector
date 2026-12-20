@@ -141,6 +141,11 @@ describe("LocalAgentPane", () => {
     const projectId = `proj-retry-${projectSeq}`;
     const { rerender } = render(<LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />);
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "Retry" })).toBeTruthy());
+    expect(
+      screen.getAllByRole("alert").some((alert) =>
+        alert.textContent?.includes("Click Retry, or refresh this page to reconnect."),
+      ),
+    ).toBe(true);
     rerender(<LocalAgentPane agent={CODEX_AGENT} projectId={projectId} />);
     expect(mint).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));

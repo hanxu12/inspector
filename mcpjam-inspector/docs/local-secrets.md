@@ -448,6 +448,26 @@ The browser runs as the host account and keeps its profile between visits, so
 anything signed in there is open to every visitor. Profile export stays
 signed-in only. Use a host account whose browser holds no personal logins.
 
+On Ubuntu 23.10 or later, AppArmor stops Chromium from starting its sandbox
+and the pane says so. Allow user namespaces for Playwright's Chromium only,
+not for the whole machine:
+
+```bash
+sudo tee /etc/apparmor.d/playwright-chromium >/dev/null <<'PROFILE'
+abi <abi/4.0>,
+include <tunables/global>
+
+profile playwright-chromium /home/*/.cache/ms-playwright/chromium-*/chrome-linux*/chrome flags=(unconfined) {
+  userns,
+  include if exists <local/playwright-chromium>
+}
+PROFILE
+sudo apparmor_parser -r /etc/apparmor.d/playwright-chromium
+```
+
+The Browser serves Inspector's own model clients and WebMCP. ACP agents
+(Codex, Copilot, Claude Code) receive the MCP servers only, not this browser.
+
 ### A public demo
 
 `--public` removes the access link: the server hands the session token to any

@@ -19,8 +19,12 @@ function setup(selected: string | null, active = [codex, copilot]) {
 }
 
 describe("usePlaygroundView", () => {
-  it("starts in Compare, where turning an agent on does not pick it", () => {
+  it("starts focused on the first agent and clears focus in Compare", () => {
     const { hook, setSelected } = setup(null);
+    expect(hook.result.current.view).toBe("focus");
+    expect(hook.result.current.focusedLaneId).toBe("local:codex");
+
+    act(() => hook.result.current.setView("compare"));
     expect(hook.result.current.view).toBe("compare");
     expect(hook.result.current.focusedLaneId).toBeNull();
     act(() => hook.result.current.onTurnedOn("local:copilot"));
@@ -29,14 +33,12 @@ describe("usePlaygroundView", () => {
 
   it("in Focus, shows the agent just turned on", () => {
     const { hook, setSelected } = setup(null);
-    act(() => hook.result.current.setView("focus"));
     act(() => hook.result.current.onTurnedOn("local:copilot"));
     expect(setSelected).toHaveBeenCalledWith("local:copilot");
   });
 
   it("in Focus, falls back to the first agent when the picked one is off", () => {
     const { hook } = setup("local:copilot", [codex]);
-    act(() => hook.result.current.setView("focus"));
     expect(hook.result.current.focusedLaneId).toBe("local:codex");
   });
 
@@ -49,7 +51,6 @@ describe("usePlaygroundView", () => {
         setSelectedLaneId: vi.fn(),
       }),
     );
-    act(() => hook.result.current.setView("focus"));
     expect(hook.result.current.focusView).toBe(false);
   });
 });

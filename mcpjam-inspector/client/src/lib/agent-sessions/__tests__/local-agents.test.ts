@@ -25,9 +25,13 @@ describe("startConfigFor", () => {
     ]);
   });
 
-  it("starts Antigravity unattended in auto mode when nothing is chosen", () => {
-    expect(startConfigFor(ANTIGRAVITY_AGENT, {})).toEqual([
-      { id: "mode", value: "auto" },
+  it("lets Antigravity choose its mode unless the user selects one", () => {
+    expect(startConfigFor(ANTIGRAVITY_AGENT, {})).toEqual([]);
+    expect(startConfigFor(ANTIGRAVITY_AGENT, { model: "gemini-4-neon" })).toEqual([
+      { id: "model", value: "gemini-4-neon" },
+    ]);
+    expect(startConfigFor(ANTIGRAVITY_AGENT, { mode: "default" })).toEqual([
+      { id: "mode", value: "default" },
     ]);
   });
 

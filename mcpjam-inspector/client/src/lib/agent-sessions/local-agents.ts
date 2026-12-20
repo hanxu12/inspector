@@ -227,8 +227,8 @@ export const ANTIGRAVITY_AGENT: LocalAgentDescriptor = {
     { value: "gemini-pro-orchestrator", label: "Orchestrator (Carbon)" },
   ],
   modelPlaceholder: "Or enter a model id (e.g. gemini-4-neon)",
-  // Compare runs are unattended, so permissions are auto-approved by default.
-  startConfig: [{ id: "mode", value: "auto" }],
+  // Some Antigravity sessions omit auto. Let the CLI choose its supported default.
+  startConfig: [],
   startOptions: [
     {
       id: "model",

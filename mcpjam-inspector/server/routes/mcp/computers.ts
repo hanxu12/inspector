@@ -578,11 +578,14 @@ computers.post("/local-browser/ensure", async (c) => {
   // a rail watching a browser nobody is using, and a profile export saving
   // the wrong one.
   const sessionId = typeof body?.sessionId === "string" ? body.sessionId : "";
+  // A guest or a signed-out demo has no account to key a conversation's
+  // browser to in Convex, and no bearer to ask with: it drives the local one.
+  const signedIn = !c.get("guestId") && !isDemoBrowserSetup(c);
   try {
     const service = new BrowserSessionService();
     const bearer = c.req.header("authorization") ?? "";
     const logical =
-      sessionId && service.enabled && !c.get("guestId")
+      sessionId && service.enabled && signedIn
         ? await service.resolveSession({
             owner: { kind: "conversation", id: sessionId },
             projectId,
@@ -591,7 +594,7 @@ computers.post("/local-browser/ensure", async (c) => {
             profile: "blank",
           })
         : null;
-    if (sessionId && service.enabled && !c.get("guestId") && !logical) {
+    if (sessionId && service.enabled && signedIn && !logical) {
       return c.json(
         {
           error: "The Browser session could not be resolved",

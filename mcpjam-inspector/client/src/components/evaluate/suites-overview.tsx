@@ -260,9 +260,10 @@ function OverviewBody({
 
   return (
     <div
-      className="@container/suites min-w-0"
+      className="@container/suites min-w-0 overflow-x-auto"
       data-testid="evals-suites-overview"
     >
+      <div className="min-w-[760px]">
       <div className={cn(ROW_PAD, "border-b border-border/40 pb-3")} role="row">
         <div className={DATA_COLS}>
           <span
@@ -403,6 +404,7 @@ function OverviewBody({
           No suites match these filters.
         </p>
       )}
+      </div>
     </div>
   );
 }

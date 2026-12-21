@@ -41,7 +41,6 @@ export function demoEnvironment(
   app,
   sandbox,
   configData,
-  agents = false,
   { fixed = false, publicDemo = false } = {},
 ) {
   for (const origin of [app, sandbox]) {
@@ -60,7 +59,6 @@ export function demoEnvironment(
     NODE_ENV: "production",
     VITE_MCPJAM_HOSTED_MODE: "false",
     MCPJAM_LOCAL_DEMO: "true",
-    MCPJAM_DEMO_AGENTS: String(agents),
     // Hands the session token to every visitor of the app origin.
     MCPJAM_DEMO_PUBLIC: String(publicDemo),
     // Lets the server treat this fixed domain like a Quick Tunnel origin.
@@ -205,7 +203,7 @@ async function main() {
     if (existsSync(g2o)) process.loadEnvFile(g2o);
     const env = {
       ...process.env,
-      ...demoEnvironment(app, sandbox, configData, agents, {
+      ...demoEnvironment(app, sandbox, configData, {
         fixed: Boolean(fixed),
         publicDemo,
       }),

@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   devDoNotTrack,
   devDoNotTrackTags,
+  devLocalDemo,
+  devLocalDemoTags,
 } from "../../../vite-dev-do-not-track";
-import { getRuntimeDoNotTrack } from "../runtime-config";
+import { getRuntimeDoNotTrack, isLocalDemo } from "../runtime-config";
 
 afterEach(() => {
   delete window.__MCP_RUNTIME_CONFIG__;
@@ -39,5 +41,30 @@ describe("the dev server's DO_NOT_TRACK", () => {
 
   it("applies to the dev server only; a build gets the server's runtime config", () => {
     expect(devDoNotTrack("1").apply).toBe("serve");
+  });
+});
+
+describe("the dev server's localDemo", () => {
+  it("injects localDemo when MCPJAM_LOCAL_DEMO=true outside hosted mode", () => {
+    const [tag, ...rest] = devLocalDemoTags({ MCPJAM_LOCAL_DEMO: "true" });
+    expect(rest).toEqual([]);
+    expect(tag).toMatchObject({ tag: "script", injectTo: "head-prepend" });
+
+    new Function(String(tag.children))();
+    expect(isLocalDemo()).toBe(true);
+  });
+
+  it("adds nothing when hosted mode is enabled or MCPJAM_LOCAL_DEMO is unset", () => {
+    expect(devLocalDemoTags({})).toEqual([]);
+    expect(
+      devLocalDemoTags({
+        MCPJAM_LOCAL_DEMO: "true",
+        VITE_MCPJAM_HOSTED_MODE: "true",
+      }),
+    ).toEqual([]);
+  });
+
+  it("applies to the dev server only", () => {
+    expect(devLocalDemo({ MCPJAM_LOCAL_DEMO: "true" }).apply).toBe("serve");
   });
 });

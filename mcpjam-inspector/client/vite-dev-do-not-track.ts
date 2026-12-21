@@ -31,3 +31,38 @@ export function devDoNotTrack(doNotTrack: unknown): Plugin {
     transformIndexHtml: () => devDoNotTrackTags(doNotTrack),
   };
 }
+
+export interface DevLocalDemoEnv {
+  MCPJAM_LOCAL_DEMO?: string;
+  VITE_MCPJAM_HOSTED_MODE?: string;
+}
+
+/**
+ * Forwards `MCPJAM_LOCAL_DEMO=true` to a Vite dev document ahead of the bundle
+ * so `app-bootstrap.tsx` short-circuits WorkOS and Convex on boot, matching
+ * `getInspectorClientRuntimeConfig` in `server/env.ts`.
+ */
+export function devLocalDemoTags(env: DevLocalDemoEnv): HtmlTagDescriptor[] {
+  if (
+    env.MCPJAM_LOCAL_DEMO !== "true" ||
+    env.VITE_MCPJAM_HOSTED_MODE === "true"
+  ) {
+    return [];
+  }
+  return [
+    {
+      tag: "script",
+      injectTo: "head-prepend",
+      children:
+        "window.__MCP_RUNTIME_CONFIG__=Object.assign({},window.__MCP_RUNTIME_CONFIG__,{localDemo:true});",
+    },
+  ];
+}
+
+export function devLocalDemo(env: DevLocalDemoEnv): Plugin {
+  return {
+    name: "mcpjam:dev-local-demo",
+    apply: "serve",
+    transformIndexHtml: () => devLocalDemoTags(env),
+  };
+}

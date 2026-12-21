@@ -15,6 +15,7 @@ import type { useServerForm } from "./hooks/use-server-form";
 import { headerNamesWithoutBearer } from "./server-auth";
 import { describeRevealFailure } from "./hooks/use-server-auth-reveal";
 import { HOSTED_MODE } from "@/lib/config";
+import { isLocalDemo } from "@/lib/runtime-config";
 import type { McpProtocolVersion } from "@/lib/client-config-v2";
 import {
   fetchServerSecretKeys,
@@ -223,7 +224,11 @@ export function EditServerFormContent({
             </Select>
             <Input
               value={formState.commandInput}
-              onChange={(e) => formState.setCommandInput(e.target.value)}
+              onChange={(e) => {
+                if (isLocalDemo()) return;
+                formState.setCommandInput(e.target.value);
+              }}
+              readOnly={isLocalDemo()}
               placeholder="npx -y @modelcontextprotocol/server-everything"
               required
               className="flex-1 rounded-l-none text-sm border-border"
@@ -234,6 +239,7 @@ export function EditServerFormContent({
             <Select
               value={formState.type}
               onValueChange={(value: "stdio" | "http") => {
+                if (value === "stdio" && isLocalDemo()) return;
                 const currentValue = formState.url;
                 formState.setType(value);
                 if (value === "stdio" && currentValue) {
@@ -245,7 +251,7 @@ export function EditServerFormContent({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="stdio">STDIO</SelectItem>
+                {!isLocalDemo() && <SelectItem value="stdio">STDIO</SelectItem>}
                 <SelectItem value="http">HTTP</SelectItem>
               </SelectContent>
             </Select>

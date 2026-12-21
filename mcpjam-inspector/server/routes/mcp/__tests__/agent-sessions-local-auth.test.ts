@@ -174,10 +174,7 @@ describe("private demo agent access", () => {
     vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
     vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", base);
     vi.stubEnv("ALLOWED_ORIGINS", base);
-    vi.stubEnv("MCPJAM_DEMO_AGENTS", "false");
     try {
-      expect((await request(browser + "consent/grant", remote)).status).not.toBe(200);
-      vi.stubEnv("MCPJAM_DEMO_AGENTS", "true");
       expect((await request(browser + "status", status)).status).toBe(200);
       expect((await request(browser + "status", { ...status, headers: {
         ...status.headers, "sec-fetch-site": "cross-site",
@@ -196,15 +193,14 @@ describe("private demo agent access", () => {
     }
   });
 
-  it("only admits the opted-in HTTPS host with session and consent", async () => {
-    vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
+  it("only admits the configured demo HTTPS host with session and consent", async () => {
     vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", base);
     vi.stubEnv("ALLOWED_ORIGINS", base);
-    vi.stubEnv("MCPJAM_DEMO_AGENTS", "false");
     try {
       const agents = "agent-sessions/agents";
+      vi.stubEnv("MCPJAM_LOCAL_DEMO", "false");
       expect((await request(agents, remote)).status).not.toBe(200);
-      vi.stubEnv("MCPJAM_DEMO_AGENTS", "true");
+      vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
       expect((await request(agents, remote)).status).toBe(200);
       for (const options of [
         { host: "localhost" },
@@ -235,7 +231,6 @@ describe("private demo agent access", () => {
     };
     const agents = "agent-sessions/agents";
     vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
-    vi.stubEnv("MCPJAM_DEMO_AGENTS", "true");
     vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", fixedBase);
     vi.stubEnv("ALLOWED_ORIGINS", fixedBase);
     try {

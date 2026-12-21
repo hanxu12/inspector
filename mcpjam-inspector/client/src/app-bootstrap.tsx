@@ -50,7 +50,12 @@ import {
   getRuntimeConvexUrl,
   getRuntimeWorkosApiHostname,
   getRuntimeWorkosClientId,
+  isLocalDemo,
 } from "./lib/runtime-config";
+import {
+  createDemoOfflineConvexClient,
+  useOfflineConvexAuth,
+} from "./lib/coling-demo/offline-convex";
 import {
   isDebugOAuthCallbackPath,
   normalizeInitialLegacyHashBookmark,
@@ -302,9 +307,10 @@ if (isInIframe) {
     </StrictMode>,
   );
 } else {
+  const localDemo = isLocalDemo();
   const buildConvexUrl = import.meta.env.VITE_CONVEX_URL as string | undefined;
   const runtimeConvexUrl = getRuntimeConvexUrl();
-  const convexUrl = runtimeConvexUrl || buildConvexUrl || "";
+  const convexUrl = localDemo ? "" : runtimeConvexUrl || buildConvexUrl || "";
   // Runtime config wins over the build-time value for the same reason the
   // Convex URL above does: the deployed bundle is shared across environments
   // and only the serving process knows which WorkOS environment it belongs to.
@@ -314,8 +320,9 @@ if (isInIframe) {
   // Coerced to "" rather than typed as `string`: the previous `as string` cast
   // claimed a value that may not exist, and AuthKit already fails loudly on a
   // falsy client id. The warning below is the one that should fire first.
-  const workosClientId =
-    getRuntimeWorkosClientId() ?? buildWorkosClientId ?? "";
+  const workosClientId = localDemo
+    ? ""
+    : (getRuntimeWorkosClientId() ?? buildWorkosClientId ?? "");
 
   // Compute redirect URI safely across environments
   const workosRedirectUri = (() => {
@@ -334,7 +341,7 @@ if (isInIframe) {
       : buildElectronHostedAuthCallbackUrl(window.location);
 
   // Warn if critical env vars are missing
-  if (!convexUrl) {
+  if (!localDemo && !convexUrl) {
     console.warn(
       "[main] VITE_CONVEX_URL is not set; Convex features may not work.",
     );
@@ -371,7 +378,7 @@ if (isInIframe) {
       },
     );
   }
-  if (!workosClientId) {
+  if (!localDemo && !workosClientId) {
     console.warn(
       "[main] WorkOS client id is not set (runtime config or VITE_WORKOS_CLIENT_ID); authentication will not work.",
     );
@@ -399,11 +406,15 @@ if (isInIframe) {
   // socket. Raised from the 10s default so the retry ladder in
   // `useUnifiedConvexAuth` (~5s worst case) still completes while the current
   // token is valid.
-  const convex = new ConvexReactClient(convexUrl, {
-    authRefreshTokenLeewaySeconds: 60,
-  });
-  installConvexAuthRecovery(convex);
-  traceConvexQueries(convex, convexUrl);
+  const convex = localDemo
+    ? createDemoOfflineConvexClient()
+    : new ConvexReactClient(convexUrl, {
+        authRefreshTokenLeewaySeconds: 60,
+      });
+  if (!localDemo) {
+    installConvexAuthRecovery(convex);
+    traceConvexQueries(convex, convexUrl);
+  }
   normalizeInitialLegacyHashBookmark();
 
   const Providers = (
@@ -479,7 +490,10 @@ if (isInIframe) {
       {...workosClientOptions}
     >
       <HostedAuthEntry>
-        <ConvexProviderWithAuth client={convex} useAuth={useUnifiedConvexAuth}>
+        <ConvexProviderWithAuth
+          client={convex}
+          useAuth={localDemo ? useOfflineConvexAuth : useUnifiedConvexAuth}
+        >
           <GuestTabTransitionListener />
           {/* Above both startup gates: the outer one blocks first. */}
           <StartupStatusTracker />

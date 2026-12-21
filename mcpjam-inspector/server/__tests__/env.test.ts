@@ -183,17 +183,26 @@ describe("env loader", () => {
     });
   });
 
-  it("only enables the standalone demo outside hosted mode", () => {
+  it("only enables the standalone demo outside hosted mode and strips SaaS auth origins", () => {
     vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
+    vi.stubEnv("VITE_CONVEX_URL", "https://rt.mcpjam.com");
+    vi.stubEnv("CONVEX_HTTP_URL", "https://rt-http.mcpjam.com");
+    vi.stubEnv("WORKOS_CLIENT_ID", "client_runtime");
+    vi.stubEnv("WORKOS_API_HOSTNAME", "auth.example.com");
     try {
       vi.stubEnv("VITE_MCPJAM_HOSTED_MODE", "false");
-      expect(getInspectorClientRuntimeConfig().localDemo).toBe(true);
-      expect(getInspectorClientRuntimeConfig().demoAgents).toBeUndefined();
-      vi.stubEnv("MCPJAM_DEMO_AGENTS", "true");
-      expect(getInspectorClientRuntimeConfig().demoAgents).toBe(true);
+      const demoConfig = getInspectorClientRuntimeConfig();
+      expect(demoConfig.localDemo).toBe(true);
+      expect(demoConfig.convexUrl).toBeUndefined();
+      expect(demoConfig.convexSiteUrl).toBeUndefined();
+      expect(demoConfig.workosClientId).toBeUndefined();
+      expect(demoConfig.workosApiHostname).toBeUndefined();
+
       vi.stubEnv("VITE_MCPJAM_HOSTED_MODE", "true");
-      expect(getInspectorClientRuntimeConfig().localDemo).toBeUndefined();
-      expect(getInspectorClientRuntimeConfig().demoAgents).toBeUndefined();
+      const hostedConfig = getInspectorClientRuntimeConfig();
+      expect(hostedConfig.localDemo).toBeUndefined();
+      expect(hostedConfig.convexUrl).toBe("https://rt.mcpjam.com");
+      expect(hostedConfig.workosClientId).toBe("client_runtime");
     } finally {
       vi.unstubAllEnvs();
     }

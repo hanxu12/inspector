@@ -57,7 +57,9 @@ export function PlaygroundCenterHeaderBar({
 }: Props) {
   const chromeRowClass = cn(
     "flex min-w-0 items-center gap-2 text-xs text-muted-foreground",
-    showTraceTabs ? "border-b border-border/60 px-3 py-1.5" : "h-11 px-3",
+    showTraceTabs
+      ? "border-b border-border/60 px-3 py-1.5"
+      : "min-h-11 px-3 py-1.5",
   );
 
   return (
@@ -70,7 +72,9 @@ export function PlaygroundCenterHeaderBar({
     >
       <div className={chromeRowClass}>
         {leading ? (
-          <div className="flex shrink-0 items-center">{leading}</div>
+          <div className="flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {leading}
+          </div>
         ) : null}
         <div className="flex min-w-0 flex-1 justify-center overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {!hideClientSettings && <ClientContextHeader

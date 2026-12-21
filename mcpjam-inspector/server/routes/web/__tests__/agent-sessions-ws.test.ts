@@ -113,13 +113,16 @@ function makeRuntime(): AgentSessionRuntime {
   return { manager, shutdown: () => manager.shutdown() };
 }
 
-async function startServer(): Promise<{ port: number; close: () => Promise<void> }> {
+async function startServer(
+  pingMs?: number,
+): Promise<{ port: number; close: () => Promise<void> }> {
   const app = new Hono();
   const { upgradeWebSocket, injectWebSocket } = createNodeWebSocket({ app });
   app.get(
     "/api/web/agent-sessions",
     createAgentSessionsWsHandler(upgradeWebSocket, {
       getRuntime: async () => runtime,
+      ...(pingMs !== undefined ? { pingMs } : {}),
     }),
   );
   const httpServer = http.createServer();
@@ -202,6 +205,40 @@ afterEach(async () => {
   store.close();
   rmSync(dir, { recursive: true, force: true });
   vi.unstubAllEnvs();
+});
+
+describe("agent sessions WS: keepalive", () => {
+  it("pings an open socket so an idle proxy keeps it", async () => {
+    await server.close();
+    server = await startServer(20);
+    const client = connect(mint());
+    let pings = 0;
+    client.ws.on("ping", () => {
+      pings += 1;
+    });
+    await client.opened;
+    await vi.waitFor(() => expect(pings).toBeGreaterThanOrEqual(2), {
+      timeout: 2_000,
+      interval: 10,
+    });
+    client.ws.close();
+    await client.closed;
+    const after = pings;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(pings).toBe(after);
+  });
+
+  it("never pings a rejected handshake", async () => {
+    await server.close();
+    server = await startServer(20);
+    const client = connect("not-a-nonce");
+    let pings = 0;
+    client.ws.on("ping", () => {
+      pings += 1;
+    });
+    expect((await client.closed).code).toBe(4401);
+    expect(pings).toBe(0);
+  });
 });
 
 describe("agent sessions WS: handshake", () => {

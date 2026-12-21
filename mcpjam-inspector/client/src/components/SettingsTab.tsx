@@ -16,6 +16,7 @@ import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { track } from "@/lib/analytics";
 import { Info, KeyRound, Sun, Moon, Monitor } from "lucide-react";
 import { HOSTED_MODE } from "@/lib/config";
+import { isLocalDemo } from "@/lib/runtime-config";
 import { captureAppSignInReturnPath } from "@/lib/app-signin-return-path";
 import { SettingsPageShell } from "./settings/SettingsPageShell";
 import { LocalModelRates } from "./model-rates/local-model-rates";
@@ -143,7 +144,7 @@ export function SettingsTab({
             </fieldset>
           </div>
 
-          {!HOSTED_MODE && !byokAllowed && (
+          {!HOSTED_MODE && !isLocalDemo() && !byokAllowed && (
             <SettingsSection title="LLM Providers">
               <EmptyState
                 icon={KeyRound}

@@ -19,7 +19,7 @@ an action needs authorization. Continue unrelated checks while waiting.
 
 ## Default target & fix confirmation
 
-- **Target `HOSTED_MODE` by default**: Unless the user explicitly requests local-only or `localDemo` testing, aim UAT verification and proposed fixes at `HOSTED_MODE` (`VITE_MCPJAM_HOSTED_MODE=true`).
+- **Target the hosted demo mode by default**: Unless the user explicitly requests otherwise, aim UAT verification and proposed fixes at the hosted demo mode used by `https://inspector.hanxu.dev/` (`MCPJAM_LOCAL_DEMO=true`, `MCPJAM_DEMO_AGENTS=true`, `VITE_MCPJAM_HOSTED_MODE=false`) — **not** MCPJam's multi-tenant `HOSTED_MODE` (`VITE_MCPJAM_HOSTED_MODE=true`).
 - **Ask before fixing**: After completing UAT and reporting uncovered issues (with evidence/screenshots), ask the user which issues they want fixed before editing code or opening PRs.
 
 ## Run the local baseline

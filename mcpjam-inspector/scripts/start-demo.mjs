@@ -79,6 +79,21 @@ export function demoEnvironment(
   };
 }
 
+export function refreshSecretsOnce(
+  secretsPath,
+  { cwd = root, execPath = process.execPath, spawnFn = spawn } = {},
+) {
+  if (!secretsPath || !existsSync(secretsPath)) return Promise.resolve();
+  return new Promise((done) => {
+    const child = spawnFn(execPath, ["scripts/local-oauth.mjs", "refresh"], {
+      cwd,
+      stdio: "inherit",
+    });
+    child.once("error", () => done());
+    child.once("exit", () => done());
+  });
+}
+
 function probe(origin, token) {
   return new Promise((done, reject) => {
     const req = request(
@@ -201,6 +216,7 @@ async function main() {
     const token = randomBytes(32).toString("hex");
     const g2o = join(homedir(), ".mcpjam/g2o.env");
     if (existsSync(g2o)) process.loadEnvFile(g2o);
+    await refreshSecretsOnce(secrets);
     const env = {
       ...process.env,
       ...demoEnvironment(app, sandbox, configData, {

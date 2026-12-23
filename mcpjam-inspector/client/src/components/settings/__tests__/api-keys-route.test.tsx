@@ -8,6 +8,13 @@ const state = vi.hoisted(() => ({
   truncated: false,
   revoke: vi.fn(),
 }));
+vi.mock("react-router", async () => {
+  const actual = await vi.importActual<typeof import("react-router")>("react-router");
+  return {
+    ...actual,
+    Navigate: ({ to }: { to: string }) => <div data-testid="demo-redirect" data-to={to} />,
+  };
+});
 vi.mock("convex/react", () => ({
   useConvexAuth: () => ({ isAuthenticated: true }),
 }));
@@ -52,6 +59,7 @@ vi.mock("@/lib/toast", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 beforeEach(() => {
+  delete window.__MCP_RUNTIME_CONFIG__;
   policyHook.throws = null;
   state.error = null;
   state.truncated = false;
@@ -211,5 +219,23 @@ describe("key expiry", () => {
     expect(states[0][1]).toMatch(/^Expired /);
     expect(states[1]).toEqual(["expiring", "Expires in 3 days"]);
     expect(states[2]).toEqual(["none", "No expiry"]);
+  });
+});
+
+describe("COLING demo mode", () => {
+  it("redirects personal /settings/api-keys to /settings", () => {
+    window.__MCP_RUNTIME_CONFIG__ = { localDemo: true };
+    try {
+      render(<ApiKeysRoute />);
+      expect(screen.getByTestId("demo-redirect")).toHaveAttribute(
+        "data-to",
+        "/settings",
+      );
+      expect(
+        screen.queryByRole("heading", { name: /Sign in to manage API keys/i }),
+      ).not.toBeInTheDocument();
+    } finally {
+      delete window.__MCP_RUNTIME_CONFIG__;
+    }
   });
 });

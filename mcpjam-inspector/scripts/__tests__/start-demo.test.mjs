@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { demoEnvironment, fixedDemoOrigins } from "../start-demo.mjs";
+import {
+  demoEnvironment,
+  fixedDemoOrigins,
+  refreshSecretsOnce,
+} from "../start-demo.mjs";
 
 const app = "https://app-test.trycloudflare.com";
 const sandbox = "https://sandbox-test.trycloudflare.com";
@@ -65,4 +73,24 @@ test("a public demo is opt-in", () => {
     demoEnvironment(app, sandbox, {}, { publicDemo: true }).MCPJAM_DEMO_PUBLIC,
     "true",
   );
+});
+test("refreshes OAuth secrets once before server startup when present", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mcpjam-demo-secrets-"));
+  const secretsPath = join(dir, "local-secrets.json");
+  const calls = [];
+  const spawnFn = (command, args) => {
+    calls.push([command, args]);
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit("exit", 1));
+    return child;
+  };
+  try {
+    await refreshSecretsOnce(secretsPath, { execPath: "node", spawnFn });
+    assert.equal(calls.length, 0);
+    writeFileSync(secretsPath, "{}");
+    await refreshSecretsOnce(secretsPath, { execPath: "node", spawnFn });
+    assert.deepEqual(calls, [["node", ["scripts/local-oauth.mjs", "refresh"]]]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

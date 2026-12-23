@@ -4,9 +4,14 @@
  * Benchmark and judge credentials are never passed to the subprocess.
  */
 import { spawn } from "node:child_process";
+import { accessSync, constants, realpathSync, statSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
+import {
+  resolveAgentCli,
+  resolveExecutableOnPath,
+} from "../utils/agent-sessions/agent-registry.js";
 
 /** Prefix that sends a simulated-user or auxiliary model through the local Codex CLI. */
 export const CODEX_CLI_PREFIX = "codex/";
@@ -24,6 +29,7 @@ const ALLOWED_ENV_KEYS = [
   "LOGNAME",
   "SHELL",
   "TMPDIR",
+  "TEMP",
   "LANG",
   "CODEX_HOME",
   "XDG_CONFIG_HOME",
@@ -34,12 +40,67 @@ const ALLOWED_ENV_KEYS = [
   "SystemRoot",
 ] as const;
 
-function cliEnv(): NodeJS.ProcessEnv {
+export function buildCodexCliEnv(
+  base: NodeJS.ProcessEnv = process.env,
+): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const key of ALLOWED_ENV_KEYS) {
-    if (process.env[key]) env[key] = process.env[key];
+    if (base[key]) env[key] = base[key];
+  }
+  const home = base.MCPJAM_DEMO_AGENT_HOME;
+  if (base.MCPJAM_LOCAL_DEMO === "true" && home && isAbsolute(home)) {
+    env.HOME = home;
   }
   return env;
+}
+
+function isExecutableFile(filePath: string): boolean {
+  try {
+    if (!statSync(filePath).isFile()) return false;
+    accessSync(filePath, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function realpathOrNull(filePath: string): string | null {
+  try {
+    return realpathSync(filePath);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves the `codex` CLI binary: `G2O_CODEX_BIN`, then `codex` on `PATH`,
+ * then the `codex` binary bundled inside `@agentclientprotocol/codex-acp`
+ * (including `/opt/codex-acp` in `ops/local-agents`).
+ */
+export function resolveCodexCliBin(
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const override = env.G2O_CODEX_BIN?.trim();
+  if (override) return override;
+  const onPath = resolveExecutableOnPath("codex", env);
+  if (onPath) return onPath;
+  const acp = resolveAgentCli("codex", env);
+  const candidates: string[] = [];
+  const real = acp ? realpathOrNull(acp.executable) : null;
+  if (real) {
+    candidates.push(
+      join(dirname(dirname(real)), "node_modules", ".bin", "codex"),
+    );
+  }
+  candidates.push("/opt/codex-acp/node_modules/.bin/codex");
+  for (const candidate of candidates) {
+    if (isExecutableFile(candidate)) return candidate;
+  }
+  return "codex";
+}
+
+function cliEnv(): NodeJS.ProcessEnv {
+  return buildCodexCliEnv(process.env);
 }
 
 function num(value: unknown): number {
@@ -96,7 +157,7 @@ export function parseCodexExecOutput(stdout: string): CodexCliResult {
 }
 
 function codexBin(): string {
-  return process.env.G2O_CODEX_BIN?.trim() || "codex";
+  return resolveCodexCliBin(process.env);
 }
 
 function runSubprocess(args: {

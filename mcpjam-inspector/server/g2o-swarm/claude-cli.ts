@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 
 /** Prefix that sends a simulated-user model through the local Claude Code CLI. */
 export const CLAUDE_CODE_PREFIX = "claude-code/";
@@ -33,6 +33,14 @@ function cliEnv(): NodeJS.ProcessEnv {
     "SystemRoot",
   ]) {
     if (process.env[key]) env[key] = process.env[key];
+  }
+  const home = process.env.MCPJAM_DEMO_AGENT_HOME;
+  if (
+    process.env.MCPJAM_LOCAL_DEMO === "true" &&
+    home &&
+    isAbsolute(home)
+  ) {
+    env.HOME = home;
   }
   return env;
 }

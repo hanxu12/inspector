@@ -41,6 +41,7 @@ import {
 import { ServerWithName } from "@/hooks/use-app-state";
 import { exportServerApi } from "@/lib/apis/mcp-export-api";
 import { ErrorCard } from "@/components/ui/error-card";
+import { isLocalDemo } from "@/lib/runtime-config";
 import { MockMarker } from "./mock/MockMarker";
 import {
   SERVER_CARD_CLASS_NAME,
@@ -249,7 +250,7 @@ export function ServerConnectionCard({
   const isConnected = server.connectionStatus === "connected";
   const isTunnelEnabled = !HOSTED_MODE;
   const canManageTunnels = isAuthenticated;
-  const showTunnelActions = isConnected && isTunnelEnabled;
+  const showTunnelActions = isConnected && isTunnelEnabled && !isLocalDemo();
   const hasTunnel = Boolean(tunnelUrl);
   const hasError =
     server.connectionStatus === "failed" && Boolean(server.lastError);

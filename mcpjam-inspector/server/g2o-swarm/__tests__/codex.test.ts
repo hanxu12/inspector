@@ -1,4 +1,8 @@
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { buildCodexCliEnv, resolveCodexCliBin } from "../codex-cli.js";
 import { checkCodex } from "../codex.js";
 
 const client = vi.hoisted(() => ({
@@ -74,5 +78,61 @@ describe("G2O Codex preflight", () => {
     controller.abort(new Error("Stopped"));
     await expect(pending).rejects.toThrow("Stopped");
     expect(client.kill).toHaveBeenCalledOnce();
+  });
+});
+
+describe("G2O Codex CLI resolution and demo home", () => {
+  it("falls back to the codex binary bundled inside codex-acp when codex is not on PATH", () => {
+    const root = mkdtempSync(join(tmpdir(), "mcpjam-g2o-codex-"));
+    try {
+      const binDir = join(root, "bin");
+      const pkgDir = join(
+        root,
+        "lib",
+        "node_modules",
+        "@agentclientprotocol",
+        "codex-acp",
+      );
+      mkdirSync(binDir, { recursive: true });
+      mkdirSync(join(pkgDir, "dist"), { recursive: true });
+      mkdirSync(join(pkgDir, "node_modules", ".bin"), { recursive: true });
+      const acpEntry = join(pkgDir, "dist", "index.js");
+      const bundledCodex = join(pkgDir, "node_modules", ".bin", "codex");
+      writeFileSync(acpEntry, "#!/usr/bin/env node\n");
+      chmodSync(acpEntry, 0o755);
+      writeFileSync(bundledCodex, "#!/bin/sh\n");
+      chmodSync(bundledCodex, 0o755);
+      symlinkSync(acpEntry, join(binDir, "codex-acp"));
+
+      expect(resolveCodexCliBin({ PATH: binDir })).toBe(
+        realpathSync(bundledCodex),
+      );
+      expect(
+        resolveCodexCliBin({ PATH: binDir, G2O_CODEX_BIN: "/custom/codex" }),
+      ).toBe("/custom/codex");
+
+      const directCodex = join(binDir, "codex");
+      writeFileSync(directCodex, "#!/bin/sh\n");
+      chmodSync(directCodex, 0o755);
+      expect(resolveCodexCliBin({ PATH: binDir })).toBe(directCodex);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("applies MCPJAM_DEMO_AGENT_HOME in demo mode", () => {
+    expect(
+      buildCodexCliEnv({
+        HOME: "/home/operator",
+        MCPJAM_LOCAL_DEMO: "true",
+        MCPJAM_DEMO_AGENT_HOME: "/srv/demo-agent-home",
+      }).HOME,
+    ).toBe("/srv/demo-agent-home");
+    expect(
+      buildCodexCliEnv({
+        HOME: "/home/operator",
+        MCPJAM_DEMO_AGENT_HOME: "/srv/demo-agent-home",
+      }).HOME,
+    ).toBe("/home/operator");
   });
 });

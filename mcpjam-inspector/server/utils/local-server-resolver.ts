@@ -1833,6 +1833,19 @@ export function parseLocalConnectRequestBody(
 ):
   | { ok: true; params: LocalConnectRequestParams }
   | { ok: false; error: WebRouteError } {
+  if (
+    process.env.MCPJAM_LOCAL_DEMO === "true" &&
+    process.env.VITE_MCPJAM_HOSTED_MODE !== "true"
+  ) {
+    return {
+      ok: false,
+      error: new WebRouteError(
+        403,
+        ErrorCode.FORBIDDEN,
+        "Only preloaded STDIO servers and HTTP servers are allowed in demo mode"
+      ),
+    };
+  }
   const raw = (body ?? {}) as Record<string, unknown>;
 
   const serverId = typeof raw.serverId === "string" ? raw.serverId.trim() : "";

@@ -41,7 +41,6 @@ export function demoEnvironment(
   app,
   sandbox,
   configData,
-  agents = false,
   { fixed = false, publicDemo = false, browser = false } = {},
 ) {
   for (const origin of [app, sandbox]) {
@@ -60,11 +59,10 @@ export function demoEnvironment(
     NODE_ENV: "production",
     VITE_MCPJAM_HOSTED_MODE: "false",
     MCPJAM_LOCAL_DEMO: "true",
-    MCPJAM_DEMO_AGENTS: String(agents),
     // Hands the session token to every visitor of the app origin.
     MCPJAM_DEMO_PUBLIC: String(publicDemo),
-    // Lets demo visitors open and drive this machine's browser (needs agents).
-    MCPJAM_DEMO_BROWSER: String(browser && agents),
+    // Lets demo visitors open and drive this machine's browser.
+    MCPJAM_DEMO_BROWSER: String(Boolean(browser)),
     // Lets the server treat this fixed domain like a Quick Tunnel origin.
     ...(fixed ? { MCPJAM_DEMO_FIXED_ORIGIN: app } : {}),
     DO_NOT_TRACK: "1",
@@ -81,6 +79,21 @@ export function demoEnvironment(
     MCPJAM_LOCAL_SECRETS: "1",
     MCP_CONFIG_DATA: JSON.stringify(configData),
   };
+}
+
+export function refreshSecretsOnce(
+  secretsPath,
+  { cwd = root, execPath = process.execPath, spawnFn = spawn } = {},
+) {
+  if (!secretsPath || !existsSync(secretsPath)) return Promise.resolve();
+  return new Promise((done) => {
+    const child = spawnFn(execPath, ["scripts/local-oauth.mjs", "refresh"], {
+      cwd,
+      stdio: "inherit",
+    });
+    child.once("error", () => done());
+    child.once("exit", () => done());
+  });
 }
 
 function probe(origin, token) {
@@ -212,9 +225,10 @@ async function main() {
     const token = randomBytes(32).toString("hex");
     const g2o = join(homedir(), ".mcpjam/g2o.env");
     if (existsSync(g2o)) process.loadEnvFile(g2o);
+    await refreshSecretsOnce(secrets);
     const env = {
       ...process.env,
-      ...demoEnvironment(app, sandbox, configData, agents, {
+      ...demoEnvironment(app, sandbox, configData, {
         fixed: Boolean(fixed),
         publicDemo,
         browser,

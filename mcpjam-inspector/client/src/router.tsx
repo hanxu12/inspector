@@ -8,6 +8,7 @@ import { createBrowserRouter, redirect } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { RouteErrorScreen } from "./components/RouteErrorScreen";
 import { CaniuseComparePage } from "./components/hosts/comparison/CaniuseComparePage";
+import { isLocalDemo } from "./lib/runtime-config";
 import { isCaniuseLandingHost } from "./lib/vanity-landing-hosts";
 import App, {
   ApiKeysSettingsRoute,
@@ -261,7 +262,10 @@ const ROUTE_ELEMENTS: Record<
   settings: { element: <SettingsRoute /> },
   "settings/appearance": { element: <SettingsRoute /> },
   "settings/about": { element: <SettingsRoute /> },
-  "settings/api-keys": { element: <ApiKeysSettingsRoute /> },
+  "settings/api-keys": {
+    loader: () => (isLocalDemo() ? redirect("/settings") : null),
+    element: <ApiKeysSettingsRoute />,
+  },
   "settings/integrations": { element: <IntegrationsSettingsRoute /> },
   "settings/integrations/github": { element: <GithubChecksSettingsRoute /> },
   // Where GitHub sends the browser back — BOTH the App's setup URL and its

@@ -1,5 +1,6 @@
 import { SettingsPageDescription } from "@/components/settings/SettingsPageDescription";
 import { useCallback, useEffect, useState } from "react";
+import { Navigate } from "react-router";
 import { useConvexAuth } from "convex/react";
 import { useInspectorAuth } from "@/hooks/use-inspector-auth";
 import { AlertTriangle, Clock, Key, Plus, Trash2 } from "lucide-react";
@@ -18,6 +19,7 @@ import { useApiKeys } from "@/hooks/useApiKeys";
 import { type ApiKey } from "@/lib/apis/web/api-keys";
 import { describeApiKeyExpiry } from "@/lib/api-key-expiry";
 import { writeApiKeysSignInReturnPath } from "@/lib/api-keys-signin-return-path";
+import { isLocalDemo } from "@/lib/runtime-config";
 import { SettingsPageShell } from "./SettingsPageShell";
 import { SettingsStatePanel } from "./SettingsStatePanel";
 
@@ -89,6 +91,7 @@ export function ApiKeysRoute({
   organizationId,
   isAdmin = false,
 }: ApiKeysRouteProps = {}) {
+  const hideInDemo = !organizationId && isLocalDemo();
   const [createOpen, setCreateOpen] = useState(false);
   const [revealValue, setRevealValue] = useState<string | null>(null);
   const [revokeTarget, setRevokeTarget] = useState<ApiKey | null>(null);
@@ -110,7 +113,7 @@ export function ApiKeysRoute({
     isCreating,
     revoke,
     isRevoking,
-  } = useApiKeys({ enabled: isSignedIn, organizationId });
+  } = useApiKeys({ enabled: isSignedIn && !hideInDemo, organizationId });
 
   // The hook RETURNS list errors so its other caller (the eval quickstart)
   // can render them inline; this page's behavior is unchanged — surface them
@@ -155,6 +158,8 @@ export function ApiKeysRoute({
       throw error;
     }
   };
+
+  if (hideInDemo) return <Navigate to="/settings" replace />;
 
   // Both gates keep the shell so the other Settings sections stay one click
   // away — replacing the page with a bare sign-in button strands the user.

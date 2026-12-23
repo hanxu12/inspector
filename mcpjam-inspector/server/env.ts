@@ -26,12 +26,6 @@ export interface InspectorClientRuntimeConfig {
   /** `MCPJAM_SANDBOX_ORIGIN`; the browser prefers it to its build-time sandbox origin. */
   sandboxOrigin?: string;
   localDemo?: boolean;
-  /**
-   * Private demo started with `--agents`. The operator already opted in, so
-   * the browser may mint local-computer consent without a second prompt.
-   * Agent processes still require that server-verified token.
-   */
-  demoAgents?: boolean;
   /** Present only under `MCPJAM_PLATFORM_AGENT=off`: the browser then hides the agent. */
   platformAgentDisabled?: boolean;
 }
@@ -220,25 +214,28 @@ export function getInspectorClientRuntimeConfig(): InspectorClientRuntimeConfig 
     getNonEmptyEnv("WORKOS_API_HOSTNAME") ??
     getNonEmptyEnv("VITE_WORKOS_API_HOSTNAME");
 
+  const localDemo =
+    process.env.MCPJAM_LOCAL_DEMO === "true" &&
+    process.env.VITE_MCPJAM_HOSTED_MODE !== "true";
+
+  // Standalone COLING demo runs never talk to MCPJam's SaaS Convex deployment
+  // or WorkOS application, even if build-time `VITE_*` variables exist in the
+  // image environment.
   return {
-    convexUrl,
-    convexSiteUrl,
-    workosClientId,
-    workosApiHostname,
+    ...(localDemo
+      ? {}
+      : {
+          convexUrl,
+          convexSiteUrl,
+          workosClientId,
+          workosApiHostname,
+        }),
     // The server's opt-out reaches the browser here rather than as a build
     // argument, so one image serves installs that opt out and ones that do not.
     ...(telemetryOptedOut(process.env.DO_NOT_TRACK)
       ? { doNotTrack: true }
       : {}),
-    ...(process.env.MCPJAM_LOCAL_DEMO === "true" &&
-      process.env.VITE_MCPJAM_HOSTED_MODE !== "true"
-      ? { localDemo: true }
-      : {}),
-    ...(process.env.MCPJAM_LOCAL_DEMO === "true" &&
-      process.env.MCPJAM_DEMO_AGENTS === "true" &&
-      process.env.VITE_MCPJAM_HOSTED_MODE !== "true"
-      ? { demoAgents: true }
-      : {}),
+    ...(localDemo ? { localDemo: true } : {}),
     sandboxOrigin: getRuntimeSandboxOrigin(),
     ...(isPlatformAgentEnabled() ? {} : { platformAgentDisabled: true }),
   };

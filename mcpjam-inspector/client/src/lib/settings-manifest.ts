@@ -5,6 +5,7 @@ import {
   isAppRelativeTarget,
   stripProjectFromPath,
 } from "./project-route";
+import { isLocalDemo } from "./runtime-config";
 
 export interface SettingsContext {
   organizationId?: string | null;
@@ -89,12 +90,15 @@ export const SETTINGS_DESTINATIONS: readonly SettingsDestination[] = [
       path === "/settings/appearance" ||
       path === "/profile",
   },
-  personal("api-keys", "API Keys", "/api-keys", [
-    "create key",
-    "revoke key",
-    "SDK",
-    "MCPJAM_API_KEY",
-  ]),
+  {
+    ...personal("api-keys", "API Keys", "/api-keys", [
+      "create key",
+      "revoke key",
+      "SDK",
+      "MCPJAM_API_KEY",
+    ]),
+    visible: () => !isLocalDemo(),
+  },
   {
     ...personal("support", "Support", "/support", [
       "help",

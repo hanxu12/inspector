@@ -133,14 +133,13 @@ describe.skipIf(process.platform === "win32")("resolveExecutableOnPath", () => {
 });
 
 describe("buildAgentCliEnv", () => {
-  it("selects the login home only for an opted-in ACP demo", () => {
+  it("selects the login home only for a standalone demo", () => {
     const base = {
       HOME: "/demo",
-      MCPJAM_LOCAL_DEMO: "true",
       MCPJAM_DEMO_AGENT_HOME: "/operator",
     };
     expect(buildAgentCliEnv(base)).toEqual({ HOME: "/demo" });
-    expect(buildAgentCliEnv({ ...base, MCPJAM_DEMO_AGENTS: "true" }))
+    expect(buildAgentCliEnv({ ...base, MCPJAM_LOCAL_DEMO: "true" }))
       .toEqual({ HOME: "/operator" });
   });
 

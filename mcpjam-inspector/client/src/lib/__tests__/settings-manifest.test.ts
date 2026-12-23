@@ -4,6 +4,7 @@ import {
   searchSettings,
   settingsPath,
   settingsBackTarget,
+  visibleSettings,
 } from "../settings-manifest";
 
 const context = {
@@ -225,6 +226,25 @@ describe("settings destinations", () => {
           (r) => r.destination.group === "Project",
         ),
       ).toBe(true);
+    });
+
+    it("hides the Personal API Keys destination in localDemo mode", () => {
+      expect(
+        visibleSettings(context).some((d) => d.id === "personal-api-keys"),
+      ).toBe(true);
+      window.__MCP_RUNTIME_CONFIG__ = { localDemo: true };
+      try {
+        expect(
+          visibleSettings(context).some((d) => d.id === "personal-api-keys"),
+        ).toBe(false);
+        expect(
+          searchSettings("MCPJAM_API_KEY", context).some(
+            (r) => r.destination.id === "personal-api-keys",
+          ),
+        ).toBe(false);
+      } finally {
+        delete window.__MCP_RUNTIME_CONFIG__;
+      }
     });
   });
 });

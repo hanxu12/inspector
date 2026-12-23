@@ -1,4 +1,5 @@
 import { useAppNavigate } from "@/lib/app-navigation";
+import { isLocalDemo } from "@/lib/runtime-config";
 type AccountApiKeySectionProps = {
   projectId: string | null;
   projectName: string | null;
@@ -16,6 +17,7 @@ export function AccountApiKeySection({
   projectName,
 }: AccountApiKeySectionProps) {
   const navigate = useAppNavigate();
+  if (isLocalDemo()) return null;
   return (
     <div className="flex flex-col gap-1 px-4 py-3 rounded-md border border-border/40">
       <span className="text-sm text-muted-foreground">

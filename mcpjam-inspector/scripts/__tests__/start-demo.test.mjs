@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { demoEnvironment, fixedDemoOrigins } from "../start-demo.mjs";
+import {
+  demoEnvironment,
+  fixedDemoOrigins,
+  refreshSecretsOnce,
+} from "../start-demo.mjs";
 
 const app = "https://app-test.trycloudflare.com";
 const sandbox = "https://sandbox-test.trycloudflare.com";
@@ -13,8 +21,7 @@ test("only the app origin can call Inspector", () => {
   assert.equal(env.MCPJAM_LOCAL_SANDBOX_ORIGIN, sandbox);
   assert.equal(env.VITE_MCPJAM_HOSTED_MODE, "false");
   assert.equal(env.MCPJAM_LOCAL_DEMO, "true");
-  assert.equal(env.MCPJAM_DEMO_AGENTS, "false");
-  assert.equal(demoEnvironment(app, sandbox, config, true).MCPJAM_DEMO_AGENTS, "true");
+  assert.equal(env.MCPJAM_DEMO_AGENTS, undefined);
   assert.equal(env.DOCKER_CONTAINER, "false");
   assert.equal(env.LOCAL_EVALS_DIR, undefined);
   assert.deepEqual(JSON.parse(env.MCP_CONFIG_DATA), config);
@@ -48,7 +55,7 @@ test("a fixed domain gets a sibling sandbox host", () => {
     fixedDemoOrigins("inspector.hanxu.dev", "apps.hanxu.dev").sandbox,
     "https://apps.hanxu.dev",
   );
-  const env = demoEnvironment(fixedApp, fixedSandbox, {}, true, { fixed: true });
+  const env = demoEnvironment(fixedApp, fixedSandbox, {}, { fixed: true });
   assert.equal(env.MCPJAM_PUBLIC_ORIGIN, fixedApp);
   assert.equal(env.MCPJAM_DEMO_FIXED_ORIGIN, fixedApp);
   assert.equal(env.MCPJAM_ALLOWED_HOSTS, "inspector.hanxu.dev");
@@ -56,25 +63,41 @@ test("a fixed domain gets a sibling sandbox host", () => {
   assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_FIXED_ORIGIN, undefined);
   for (const bad of ["", "hanxu", "*.hanxu.dev", "inspector.hanxu.dev/x", "http://x.dev"])
     assert.throws(() => fixedDemoOrigins(bad));
-  assert.throws(() => demoEnvironment(fixedApp, fixedApp, {}, false, { fixed: true }));
+  assert.throws(() => demoEnvironment(fixedApp, fixedApp, {}, { fixed: true }));
   // Without the fixed flag, only Quick Tunnel origins are accepted.
   assert.throws(() => demoEnvironment(fixedApp, fixedSandbox, {}));
 });
 test("a public demo is opt-in", () => {
   assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_PUBLIC, "false");
   assert.equal(
-    demoEnvironment(app, sandbox, {}, true, { publicDemo: true }).MCPJAM_DEMO_PUBLIC,
+    demoEnvironment(app, sandbox, {}, { publicDemo: true }).MCPJAM_DEMO_PUBLIC,
     "true",
   );
 });
-test("the demo browser is opt-in and needs agents", () => {
-  assert.equal(demoEnvironment(app, sandbox, {}, true).MCPJAM_DEMO_BROWSER, "false");
+test("refreshes OAuth secrets once before server startup when present", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "mcpjam-demo-secrets-"));
+  const secretsPath = join(dir, "local-secrets.json");
+  const calls = [];
+  const spawnFn = (command, args) => {
+    calls.push([command, args]);
+    const child = new EventEmitter();
+    queueMicrotask(() => child.emit("exit", 1));
+    return child;
+  };
+  try {
+    await refreshSecretsOnce(secretsPath, { execPath: "node", spawnFn });
+    assert.equal(calls.length, 0);
+    writeFileSync(secretsPath, "{}");
+    await refreshSecretsOnce(secretsPath, { execPath: "node", spawnFn });
+    assert.deepEqual(calls, [["node", ["scripts/local-oauth.mjs", "refresh"]]]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+test("the demo browser is opt-in", () => {
+  assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_BROWSER, "false");
   assert.equal(
-    demoEnvironment(app, sandbox, {}, true, { browser: true }).MCPJAM_DEMO_BROWSER,
+    demoEnvironment(app, sandbox, {}, { browser: true }).MCPJAM_DEMO_BROWSER,
     "true",
-  );
-  assert.equal(
-    demoEnvironment(app, sandbox, {}, false, { browser: true }).MCPJAM_DEMO_BROWSER,
-    "false",
   );
 });

@@ -14,7 +14,7 @@ import {
 } from "./vite-telemetry-catalog";
 import { lexerSafeMinify } from "./vite-lexer-safe-minify";
 import { warnOnPosthogFailure } from "./vite-posthog-warn-only";
-import { devDoNotTrack } from "./vite-dev-do-not-track";
+import { devDoNotTrack, devLocalDemo } from "./vite-dev-do-not-track";
 
 const clientDir = fileURLToPath(new URL(".", import.meta.url));
 const rootDir = path.resolve(clientDir, "..");
@@ -175,6 +175,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       // `loadEnv` with no prefix reads the shell's variables as well as `.env*`.
       devDoNotTrack(env.DO_NOT_TRACK),
+      devLocalDemo(env),
       lexerSafeMinify(),
       // PostHog has no other way to get maps: Sentry deletes them from
       // `dist/client` before deploy, so PostHog followed `sourceMappingURL` and
@@ -217,6 +218,14 @@ export default defineConfig(({ mode }) => {
         "@/shared": path.resolve(clientDir, "../shared"),
         "@": path.resolve(clientDir, "./src"),
         // More specific subpaths must precede the bare alias (first match wins).
+        "@workos-inc/authkit-react/dist/index": path.resolve(
+          workspaceNodeModulesDir,
+          "@workos-inc/authkit-react/dist/index.mjs",
+        ),
+        "@workos-inc/authkit-react": path.resolve(
+          clientDir,
+          "./src/lib/auth/authkit-react-entry.tsx",
+        ),
         "@mcpjam/chat-ui/json-tokens": chatUiJsonTokensEntry,
         "@mcpjam/chat-ui/thread-helpers": chatUiThreadHelpersEntry,
         "@mcpjam/chat-ui/trace": chatUiTraceEntry,
@@ -257,6 +266,7 @@ export default defineConfig(({ mode }) => {
         "@modelcontextprotocol/sdk/client/auth.js",
         "@modelcontextprotocol/sdk/shared/auth.js",
         "@mcpjam/sdk/host-compat",
+        "@workos-inc/authkit-react",
       ],
       // Force re-optimization to clear any cached conflicts
       force: env.FORCE_OPTIMIZE === "true",

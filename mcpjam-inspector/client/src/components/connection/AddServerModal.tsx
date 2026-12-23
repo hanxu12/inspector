@@ -18,6 +18,7 @@ import {
 } from "@/shared/types.js";
 import { track } from "@/lib/analytics";
 import { HOSTED_MODE } from "@/lib/config";
+import { isLocalDemo } from "@/lib/runtime-config";
 import { useAppReady, useAppReadyMessage } from "@/hooks/use-app-ready";
 import { useServerForm } from "./hooks/use-server-form";
 import { AdvancedConnectionSettingsSection } from "./shared/AdvancedConnectionSettingsSection";
@@ -149,6 +150,7 @@ export function AddServerModal({
     ServerFormData["mcpProtocolVersionOverride"]
   >(undefined);
   const hostedUrlPlaceholder = "https://example.com/mcp";
+  const stdioCreationBlocked = HOSTED_MODE || isLocalDemo();
   const appReady = useAppReady();
   const appReadyMessage = useAppReadyMessage();
   const isAppBootstrapping = appReady.status !== "ready";
@@ -163,8 +165,11 @@ export function AddServerModal({
       if (initialData.name) {
         formState.setName(initialData.name);
       }
-      // Only set type if it's allowed (STDIO is disabled in web app)
-      if (initialData.type && !(HOSTED_MODE && initialData.type === "stdio")) {
+      // Only set type if it's allowed (STDIO is disabled in web app and demo mode)
+      if (
+        initialData.type &&
+        !(stdioCreationBlocked && initialData.type === "stdio")
+      ) {
         formState.setType(initialData.type);
       }
       if (initialData.command) {
@@ -444,8 +449,8 @@ export function AddServerModal({
                 <Select
                   value={formState.type}
                   onValueChange={(value: "stdio" | "http") => {
-                    // STDIO is disabled in web app
-                    if (value === "stdio" && HOSTED_MODE) return;
+                    // STDIO creation is disabled in web app and demo mode
+                    if (value === "stdio" && stdioCreationBlocked) return;
                     const currentValue = formState.url;
                     formState.setType(value);
                     if (value === "stdio" && currentValue) {
@@ -457,7 +462,7 @@ export function AddServerModal({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {!HOSTED_MODE && (
+                    {!stdioCreationBlocked && (
                       <SelectItem value="stdio">STDIO</SelectItem>
                     )}
                     <SelectItem value="http">HTTP</SelectItem>

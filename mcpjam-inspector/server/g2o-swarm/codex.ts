@@ -15,6 +15,7 @@ import { createStreamTranslator } from "../utils/harness/codex-appserver/bridge/
 import { openConfiguredThread } from "../utils/harness/codex-appserver/bridge/thread-configuration.js";
 import { RELAY_MCP_SERVER_NAME } from "../utils/harness/codex-appserver/shared/tool-names.js";
 import { codexTools, type CodexTools } from "./codex-tools.js";
+import { buildCodexCliEnv, resolveCodexCliBin } from "./codex-cli.js";
 import type { AgentTurn } from "./agent.js";
 
 const configSchema = z.object({
@@ -43,21 +44,9 @@ export type CodexSession = {
 
 function launch(cwd: string) {
   // Let the CLI use its own sign-in. Never inherit the benchmark or judge credentials.
-  const env: NodeJS.ProcessEnv = {};
-  for (const key of [
-    "PATH",
-    "HOME",
-    "CODEX_HOME",
-    "USERPROFILE",
-    "SystemRoot",
-    "TMPDIR",
-    "TEMP",
-    "LANG",
-  ]) {
-    if (process.env[key]) env[key] = process.env[key];
-  }
+  const env = buildCodexCliEnv(process.env);
   return spawnAppServerClient({
-    command: process.env.G2O_CODEX_BIN?.trim() || "codex",
+    command: resolveCodexCliBin(process.env),
     args: [
       "app-server",
       "-c",

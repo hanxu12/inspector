@@ -21,7 +21,6 @@ function isDemoTunnelOrigin(origin: string): boolean {
 function isDemoAgentOrigin(c: Context, origin: string): boolean {
   if (
     process.env.MCPJAM_LOCAL_DEMO !== "true" ||
-    process.env.MCPJAM_DEMO_AGENTS !== "true" ||
     origin !== process.env.MCPJAM_PUBLIC_ORIGIN ||
     !isDemoTunnelOrigin(origin) ||
     origin === process.env.MCPJAM_LOCAL_SANDBOX_ORIGIN
@@ -47,7 +46,6 @@ const setupActions = new Set([
 function isDemoBrowserAction(action: string): boolean {
   return (
     process.env.MCPJAM_DEMO_BROWSER === "true" &&
-    process.env.MCPJAM_DEMO_AGENTS === "true" &&
     !action.startsWith("profile/")
   );
 }

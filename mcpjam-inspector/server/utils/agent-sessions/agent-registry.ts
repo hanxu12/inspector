@@ -131,7 +131,6 @@ export function buildAgentCliEnv(
   const home = base.MCPJAM_DEMO_AGENT_HOME;
   if (
     base.MCPJAM_LOCAL_DEMO === "true" &&
-    base.MCPJAM_DEMO_AGENTS === "true" &&
     home && isAbsolute(home)
   ) {
     env.HOME = home;

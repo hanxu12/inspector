@@ -1,4 +1,5 @@
 import { isLoopbackOAuthUrl } from "@mcpjam/sdk/browser";
+import { isLocalDemo } from "@/lib/runtime-config";
 import { detectInAppBrowser } from "@/shared/in-app-browser";
 import { useInAppBrowserSignInStore } from "@/stores/in-app-browser-sign-in-store";
 import { useWorkosAuthUnavailableStore } from "@/stores/workos-auth-unavailable-store";
@@ -18,6 +19,9 @@ export async function startWorkosAuth(
   origin = globalThis.location.origin,
   userAgent = globalThis.navigator?.userAgent ?? "",
 ): Promise<WorkosAuthStartResult> {
+  if (isLocalDemo()) {
+    return "blocked";
+  }
   // WorkOS production callbacks require HTTPS outside loopback, even if a
   // browser exposes Web Crypto on an explicitly trusted HTTP origin.
   if (isUnsupportedWorkosAuthOrigin(origin)) {

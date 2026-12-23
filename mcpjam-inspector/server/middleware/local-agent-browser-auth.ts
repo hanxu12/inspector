@@ -40,12 +40,27 @@ const setupActions = new Set([
   "consent/grant", "consent/verify", "consent/revoke", "enable-clients", "install",
 ]);
 
+// With `start-demo --agents --browser` (MCPJAM_DEMO_BROWSER) a demo visitor
+// may also open and drive the browser, not only set it up. Profile export
+// stays signed-in only: it hands out the browser's cookies and logins.
+function isDemoBrowserAction(action: string): boolean {
+  return (
+    process.env.MCPJAM_DEMO_BROWSER === "true" &&
+    !action.startsWith("profile/")
+  );
+}
+
 export function isDemoBrowserSetup(c: Context): boolean {
   if (HOSTED_MODE || !LOCAL_AGENT_SESSIONS_ENABLED || !c.req.path.startsWith(setupPrefix))
     return false;
   const action = c.req.path.slice(setupPrefix.length);
   const status = c.req.method === "GET" && action === "status";
-  if (!status && (c.req.method !== "POST" || !setupActions.has(action))) return false;
+  if (
+    !status &&
+    (c.req.method !== "POST" ||
+      !(setupActions.has(action) || isDemoBrowserAction(action)))
+  )
+    return false;
   // Browsers omit Origin on same-origin GET. Only the read-only status
   // endpoint may use Fetch Metadata alongside the exact host and token.
   const origin = c.req.header("origin") ??

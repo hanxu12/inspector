@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { UIMessage } from "ai";
 /** Saved-client comparison wiring and mode transitions. */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { PLAYGROUND_VIEW_STORAGE_KEY } from "../use-playground-view";
 import {
   act,
   fireEvent,
@@ -852,6 +853,10 @@ async function sendToAllClients() {
     mockChatInput.mock.calls.at(-1)![0].compareSendScope.onBroadcastChange(true);
   });
 }
+
+// Each test opens a fresh Playground; a Compare chosen by an earlier test is
+// remembered in localStorage and must not leak into the next.
+beforeEach(() => localStorage.removeItem(PLAYGROUND_VIEW_STORAGE_KEY));
 
 describe("PlaygroundMain — multi-host render path", () => {
   const defaultProps = {

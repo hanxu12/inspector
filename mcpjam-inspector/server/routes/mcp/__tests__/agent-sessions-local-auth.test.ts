@@ -193,6 +193,30 @@ describe("private demo agent access", () => {
     }
   });
 
+  it("lets the demo drive the Browser only when the launcher opted in", async () => {
+    const browser = "computers/local-browser/";
+    vi.stubEnv("MCPJAM_LOCAL_DEMO", "true");
+    vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", base);
+    vi.stubEnv("ALLOWED_ORIGINS", base);
+    try {
+      // Without the flag, driving the browser still needs a signed-in member.
+      expect((await request(browser + "lookup", remote)).status).toBe(401);
+      vi.stubEnv("MCPJAM_DEMO_BROWSER", "true");
+      // Past auth: the consent gate answers next.
+      const lookup = await request(browser + "lookup", remote);
+      expect(lookup.status).toBe(403);
+      expect(await lookup.json()).toMatchObject({ error: "Browser consent is required" });
+      expect((await request(browser + "profile/export", remote)).status).toBe(401);
+      expect((await request(browser + "lookup", {
+        ...remote, headers: { ...headers, "X-MCP-Session-Auth": "Bearer invalid" },
+      })).status).toBe(401);
+      vi.stubEnv("MCPJAM_LOCAL_DEMO", "false");
+      expect((await request(browser + "lookup", remote)).status).toBe(401);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("only admits the configured demo HTTPS host with session and consent", async () => {
     vi.stubEnv("MCPJAM_PUBLIC_ORIGIN", base);
     vi.stubEnv("ALLOWED_ORIGINS", base);

@@ -94,3 +94,10 @@ test("refreshes OAuth secrets once before server startup when present", async ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+test("the demo browser is opt-in", () => {
+  assert.equal(demoEnvironment(app, sandbox, {}).MCPJAM_DEMO_BROWSER, "false");
+  assert.equal(
+    demoEnvironment(app, sandbox, {}, { browser: true }).MCPJAM_DEMO_BROWSER,
+    "true",
+  );
+});

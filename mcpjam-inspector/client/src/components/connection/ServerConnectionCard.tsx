@@ -632,7 +632,10 @@ export function ServerConnectionCard({
                   {server.name}
                 </h3>
                 {version && (
-                  <span className="text-xs text-muted-foreground">
+                  <span
+                    className="min-w-0 truncate text-xs text-muted-foreground"
+                    title={`v${version}`}
+                  >
                     v{version}
                   </span>
                 )}
@@ -646,7 +649,7 @@ export function ServerConnectionCard({
                   the affordance; this row stays for future status chips. */}
             </div>
 
-            <div className="flex flex-col items-end gap-1.5">
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
               <div
                 className="flex items-center gap-1.5"
                 onClick={(e) => e.stopPropagation()}

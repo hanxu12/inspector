@@ -40,8 +40,8 @@ case "$*" in
     ;;
   "start --quick"|"start --quick "*)
     for flag in "${@:3}"; do
-      [[ $flag == --agents || $flag == --public ]] || {
-        echo "Usage: bash $app/scripts/server-setup.sh start --quick [--agents] [--public]" >&2
+      [[ $flag == --agents || $flag == --public || $flag == --browser ]] || {
+        echo "Usage: bash $app/scripts/server-setup.sh start --quick [--agents [--browser]] [--public]" >&2
         exit 2
       }
     done
@@ -61,8 +61,8 @@ case "$*" in
     # A named Cloudflare tunnel, run as its own service, must send the domain
     # and its sandbox host to http://127.0.0.1:${MCPJAM_DEMO_PORT:-6280}.
     for flag in "${@:4}"; do
-      [[ $flag == --agents || $flag == --public ]] || {
-        echo "Usage: bash $app/scripts/server-setup.sh start --domain <host> [--agents] [--public]" >&2
+      [[ $flag == --agents || $flag == --public || $flag == --browser ]] || {
+        echo "Usage: bash $app/scripts/server-setup.sh start --domain <host> [--agents [--browser]] [--public]" >&2
         exit 2
       }
     done
@@ -76,5 +76,5 @@ case "$*" in
     shift 3
     exec node "$app/scripts/start-demo.mjs" "$@"
     ;;
-  *) echo "Usage: bash $app/scripts/server-setup.sh install | start --quick [--agents] [--public] | start --domain <host> [--agents] [--public]" >&2; exit 2 ;;
+  *) echo "Usage: bash $app/scripts/server-setup.sh install | start --quick [--agents [--browser]] [--public] | start --domain <host> [--agents [--browser]] [--public]" >&2; exit 2 ;;
 esac

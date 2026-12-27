@@ -162,7 +162,7 @@ function setRows(results: ProjectRunRow[], status = "Exhausted") {
  * matches the control as readily as the row it is meant to be checking.
  */
 function inTable() {
-  return within(screen.getByRole("table"));
+  return within(screen.getByRole("table", { name: "Project runs" }));
 }
 
 beforeEach(() => {
@@ -910,14 +910,18 @@ describe("project run history metrics", () => {
     expect(runRows).toHaveLength(2);
     expect(runRows[0]).toHaveTextContent("UI suite");
     const user = userEvent.setup();
-    const bars = await screen.findAllByTestId("suite-health-bar");
-    const newestBar = bars[bars.length - 1];
-    await user.hover(newestBar);
+    // The newest run's cell starts out picked.
+    const cell = await screen.findByRole("button", {
+      name: /iterations? passed/,
+      pressed: true,
+    });
+    await user.hover(cell);
     expect(runRows[0]).toHaveAttribute("data-highlighted", "true");
     expect(runRows[1]).not.toHaveAttribute("data-highlighted");
-    await user.unhover(newestBar);
+    await user.unhover(cell);
     expect(runRows[0]).not.toHaveAttribute("data-highlighted");
-    await user.click(newestBar);
+    await user.click(cell);
+    await user.click(screen.getByRole("button", { name: "Open run" }));
     expect(onSelectRun).toHaveBeenLastCalledWith({
       suiteId: "suite_1",
       runId: "new",
@@ -932,7 +936,13 @@ describe("project run history metrics", () => {
 
   it("keeps Suite Health drawn while the next page's history is read", async () => {
     const first = makeRow({ _id: "first", runNumber: 2, createdAt: 2000 });
-    const older = makeRow({ _id: "older", runNumber: 1, createdAt: 1000 });
+    const older = makeRow({
+      _id: "older",
+      suiteId: "suite_2",
+      suiteName: "Older suite",
+      runNumber: 1,
+      createdAt: 1000,
+    });
     setRows([first], "CanLoadMore");
     let releaseOlder!: (value: unknown) => void;
     const olderRun = new Promise((resolve) => {
@@ -979,7 +989,7 @@ describe("project run history metrics", () => {
 
     await act(async () => releaseOlder(older));
     await waitFor(() =>
-      expect(screen.getByText(/average across 2 runs/)).toBeVisible(),
+      expect(screen.getAllByTestId("suite-health-cell")).toHaveLength(2),
     );
   });
 

@@ -178,6 +178,7 @@ export function projectLocalRun(
 
   const projectRow: ProjectRunRow = {
     _id: run.id,
+    erroredIterations: run.erroredCases,
     suiteId: run.suiteId,
     suiteName,
     suiteSource: "ui",

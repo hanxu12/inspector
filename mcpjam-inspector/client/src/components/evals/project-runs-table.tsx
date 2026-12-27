@@ -129,6 +129,8 @@ export const PROJECT_RUNS_PAGE_SIZE = 20;
 export interface ProjectRunRow {
   runSummary?: EvalSuiteRunListItem;
   runGroupId?: string | null;
+  /** Local runs only; cloud runs count theirs in the run's metrics. */
+  erroredIterations?: number;
   serverNames?: string[];
   client?: EvalSuiteRun["client"] | null;
   namedHostId?: string | null;
@@ -956,13 +958,12 @@ export function ProjectRunsTable({
             );
           })}
           partial={
-            status !== "Exhausted" ||
+            (shouldQueryConvex && status !== "Exhausted") ||
             rows.some((row) => !history.details.has(row._id))
           }
           failed={history.errorCount > 0}
           onRetry={history.retry}
           hostNamesById={hostNamesById}
-          suiteOverview={suiteOverview}
           onHoverRun={setHoveredHealthRun}
           onSelectRun={onSelectRun}
         />

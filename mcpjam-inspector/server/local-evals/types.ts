@@ -92,6 +92,9 @@ export type LocalEvalCaseResult = {
     totalTokens?: number;
   };
   latencyMs: number;
+  /** Epoch ms when the agent run started and when it ended (absent while queued). */
+  startedAt?: number;
+  finishedAt?: number;
   error?: string;
 };
 
@@ -129,6 +132,8 @@ export type LocalEvalRun = {
   updatedAt: number;
   status: "running" | "done" | "errored" | "stopped";
   phase: string;
+  /** Epoch ms of the first stop request; iterations already running still finish. */
+  stopRequestedAt?: number;
   error?: string;
   suiteId: string;
   suiteName: string;

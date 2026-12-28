@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithProviders, screen } from "@/test";
+import { fireEvent, renderWithProviders, screen, within } from "@/test";
 import { SuiteDetailOverview } from "../suite-detail-overview";
 import { useSuiteLocalRuns } from "../local-evals/use-local-eval-hooks";
 import { useLatestLocalRuns } from "../local-evals/use-latest-local-runs";
@@ -19,8 +19,11 @@ vi.mock("@/stores/preferences/preferences-provider", async (original) => ({
   usePreferencesStore: (select: (s: { themeMode: string }) => unknown) =>
     select({ themeMode: "light" }),
 }));
+const flags = vi.hoisted(() => ({
+  resultsPage: undefined as boolean | undefined,
+}));
 vi.mock("@/hooks/use-suite-results-page-enabled", () => ({
-  useSuiteResultsPageEnabled: () => undefined,
+  useSuiteResultsPageEnabled: () => flags.resultsPage,
 }));
 vi.mock("../suite-runs-as", async (original) => ({
   ...(await original<object>()),
@@ -29,6 +32,9 @@ vi.mock("../suite-runs-as", async (original) => ({
 vi.mock("../local-evals/use-local-eval-hooks", async (original) => ({
   ...(await original<object>()),
   useSuiteLocalRuns: vi.fn(),
+}));
+vi.mock("../local-evals/LocalLivePanel", () => ({
+  LocalLivePanel: () => null,
 }));
 vi.mock("../local-evals/use-latest-local-runs", () => ({
   useLatestLocalRuns: vi.fn(),
@@ -98,6 +104,7 @@ function render(suiteId: string) {
 
 describe("SuiteDetailOverview — local results", () => {
   beforeEach(() => {
+    flags.resultsPage = undefined;
     vi.mocked(useSuiteLocalRuns).mockReturnValue({
       localRuns,
       projectedLocalRuns: projectLocalRuns(localRuns),
@@ -118,14 +125,139 @@ describe("SuiteDetailOverview — local results", () => {
     expect(
       screen.getByRole("region", { name: "Results by client" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Compare selected" })).toBeTruthy();
+    const runs = screen.getByTestId("suite-detail-run-history");
+    expect(
+      within(runs).getByText("Tick two finished runs to compare"),
+    ).toBeVisible();
+    for (const box of within(runs).getAllByRole("checkbox", { name: /to compare/ }).slice(0, 2)) {
+      fireEvent.click(box);
+    }
+    expect(within(runs).getByRole("button", { name: "Compare" })).toBeVisible();
+    fireEvent.click(within(runs).getByRole("button", { name: "Clear" }));
+    expect(
+      within(runs).getByText("Tick two finished runs to compare"),
+    ).toBeVisible();
   });
 
   it("leaves a cloud suite with local runs unchanged", () => {
     render("suite-1");
     expect(screen.queryByRole("region", { name: "Results by client" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Compare selected" })).toBeNull();
+    expect(screen.queryByText(/^Tick two finished runs/)).toBeNull();
     expect(screen.queryByRole("checkbox", { name: /to compare/ })).toBeNull();
+  });
+
+  it("leaves out the run health strip, which never scores local runs", () => {
+    flags.resultsPage = true;
+    render("lsuite_math");
+    expect(screen.queryByText("No scored runs")).toBeNull();
+  });
+
+  it("keeps the run health strip on a cloud suite", () => {
+    flags.resultsPage = true;
+    render("suite-1");
+    expect(screen.getByText("No scored runs")).toBeTruthy();
+  });
+
+  function withLocalRuns(runs: LocalEvalRunSummary[]) {
+    vi.mocked(useSuiteLocalRuns).mockReturnValue({
+      localRuns: runs,
+      projectedLocalRuns: projectLocalRuns(runs),
+      hasSavedLocalHarnesses: false,
+      mergeHeaderPills: (base) => base,
+      refreshLocalRuns: vi.fn(),
+      deleteLocalRun: vi.fn(async () => undefined),
+    });
+  }
+  const running = (id: string, createdAt: number): LocalEvalRunSummary => ({
+    ...summary(id, createdAt),
+    status: "running",
+    launchGroupId: "launch-live",
+  });
+
+  it("keeps a running launch out of the Runs table until it finishes", () => {
+    withLocalRuns([
+      running("leval_live_b", 4),
+      running("leval_live_a", 3),
+      summary("leval_a", 1),
+    ]);
+    render("lsuite_math");
+    const table = screen.getByTestId("suite-detail-run-history");
+    expect(table.textContent).not.toContain("Running");
+    expect(table.textContent).toContain("L1");
+  });
+
+  it("leaves out the Runs section while its only launch is running", () => {
+    withLocalRuns([running("leval_live_a", 3)]);
+    render("lsuite_math");
+    expect(screen.queryByTestId("suite-detail-run-history")).toBeNull();
+  });
+
+  it("does not offer a first run while the first launch is running", () => {
+    flags.resultsPage = true;
+    withLocalRuns([running("leval_live_a", 3)]);
+    render("lsuite_math");
+    expect(screen.queryByText("No runs yet")).toBeNull();
+  });
+
+  it.each([undefined, true])(
+    "holds Run while a local launch runs (new suite page: %s)",
+    (resultsPage) => {
+      flags.resultsPage = resultsPage;
+      const running = { ...summary("leval_c", 3), status: "running" as const };
+      vi.mocked(useSuiteLocalRuns).mockReturnValue({
+        ...vi.mocked(useSuiteLocalRuns)("lsuite_math", "Math"),
+        localRuns: [running, ...localRuns],
+      });
+      render("lsuite_math");
+      expect(
+        screen.getByRole("button", { name: /^Run( in progress)?$/ }),
+      ).toBeDisabled();
+    },
+  );
+
+  it("shows a local suite's clients as logos and leaves out the models", () => {
+    flags.resultsPage = true;
+    vi.mocked(useSuiteLocalRuns).mockReturnValue({
+      ...vi.mocked(useSuiteLocalRuns)("lsuite_math", "Math"),
+      mergeHeaderPills: () => ({
+        models: ["model-a"],
+        clients: ["Codex", "Copilot"],
+      }),
+    });
+    render("lsuite_math");
+    const header = screen.getByTestId("suite-page-header");
+    const clients = within(header).getByRole("list", { name: "Clients" });
+    expect(
+      within(clients)
+        .getAllByRole("img")
+        .map((logo) => logo.getAttribute("alt")),
+    ).toEqual(["Codex", "Copilot"]);
+    expect(header).not.toHaveTextContent("model-a");
+  });
+
+  it("keeps the model and client pills on a cloud suite", () => {
+    flags.resultsPage = true;
+    vi.mocked(useSuiteLocalRuns).mockReturnValue({
+      ...vi.mocked(useSuiteLocalRuns)("suite-1", "Math"),
+      mergeHeaderPills: () => ({
+        models: ["model-a"],
+        clients: ["Codex", "Copilot"],
+      }),
+    });
+    render("suite-1");
+    const header = screen.getByTestId("suite-page-header");
+    expect(header).toHaveTextContent("model-a");
+    expect(header).toHaveTextContent("Codex +1");
+  });
+
+  it("leaves the Commit column out of a local suite's Runs table", () => {
+    render("lsuite_math");
+    expect(screen.queryByRole("columnheader", { name: "Commit" })).toBeNull();
+  });
+
+  it("keeps the Commit column on a cloud suite", () => {
+    render("suite-1");
+    expect(screen.getByRole("columnheader", { name: "Commit" })).toBeTruthy();
   });
 
   it("says when the latest results could not load", () => {

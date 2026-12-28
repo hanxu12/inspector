@@ -108,7 +108,7 @@ import { SuiteNoRunsEmpty } from "./nav-suite/suite-runs-health";
 import { SuitePageTabs, type SuitePageTab } from "./nav-suite/suite-page-tabs";
 import { useSuitePageViewed } from "./nav-suite/use-suite-page-viewed";
 import { newestLaunchPills } from "./nav-suite/newest-launch-pills";
-import { SuitePills } from "./landing/suite-pills";
+import { SuiteClientIcons, SuitePills } from "./landing/suite-pills";
 import { resolveSuitePassThreshold } from "./run-compare-lanes-model";
 import { useSuiteResultsPageEnabled } from "@/hooks/use-suite-results-page-enabled";
 import { CI_OWNED_REASON_COPY } from "@/lib/evals/is-ci-owned-suite";
@@ -119,7 +119,10 @@ import { useSuiteLocalRuns } from "./local-evals/use-local-eval-hooks";
 import { useLatestLocalRuns } from "./local-evals/use-latest-local-runs";
 import { LocalCaseClientTable } from "./local-evals/LocalCaseClientTable";
 import { useRunPicks } from "./local-evals/use-run-picks";
+import { LocalLivePanel } from "./local-evals/LocalLivePanel";
+import { liveLaunchGroup } from "./local-evals/local-live-model";
 import { LocalRunPickBar } from "./local-evals/LocalRunPickBar";
+import { pickedRuns } from "./local-evals/run-pick-rules";
 
 export const SUITE_EMPTY_CASES_TITLE = "No cases yet";
 export const SUITE_EMPTY_CASES_DESCRIPTION =
@@ -303,6 +306,15 @@ export function SuiteDetailOverview({
     refreshLocalRuns,
     deleteLocalRun,
   } = useSuiteLocalRuns(suite._id, suite.name);
+  // A launch still running shows in the live panel; its runs join the table
+  // once every client has finished.
+  const tableLocalRuns = useMemo(() => {
+    if (!isLocalEvalSuiteId(suite._id)) return projectedLocalRuns;
+    const live = new Set(liveLaunchGroup(localRuns).map((run) => run.id));
+    return projectedLocalRuns.filter(
+      (entry) => !live.has(entry.projectRow._id),
+    );
+  }, [suite._id, localRuns, projectedLocalRuns]);
   // Recent runs gain "Account" once the listed runs used more than one.
   const showAccounts =
     useEvalAccountSelectionEnabled() && runsUsedSeveralAccounts(runs);
@@ -380,16 +392,15 @@ export function SuiteDetailOverview({
     );
     return [
       ...cloudRows,
-      ...projectedLocalRuns.map((entry) => entry.historyRow),
+      ...tableLocalRuns.map((entry) => entry.historyRow),
     ].sort((a, b) => b.date - a.date);
   }, [
     runs,
-    projectedLocalRuns,
+    tableLocalRuns,
     metricsByRun,
     suite,
     hostNamesById,
     projectEnvironmentsEnabled,
-    projectedLocalRuns,
   ]);
   const filterOptions = useMemo(() => {
     const options = dependentFilterOptions(historyRows, {
@@ -438,7 +449,7 @@ export function SuiteDetailOverview({
         },
       ]),
     );
-    for (const entry of projectedLocalRuns) {
+    for (const entry of tableLocalRuns) {
       details.set(entry.projectRow._id, entry.detail);
     }
     const projectRows: ProjectRunRow[] = [
@@ -460,7 +471,7 @@ export function SuiteDetailOverview({
         completedAt: run.completedAt ?? null,
         durationMs: null,
       })),
-      ...projectedLocalRuns.map((entry) => entry.projectRow),
+      ...tableLocalRuns.map((entry) => entry.projectRow),
     ];
     const launches = groupProjectRuns(projectRows, details).flatMap(
       (group) => group.launches,
@@ -504,7 +515,7 @@ export function SuiteDetailOverview({
     };
   }, [
     runs,
-    projectedLocalRuns,
+    tableLocalRuns,
     metricsByRun,
     suite,
     historyRows,
@@ -534,6 +545,7 @@ export function SuiteDetailOverview({
     [rowMap, effectiveClient, effectiveModel],
   );
 
+  const headerPills = mergeHeaderPills(newestLaunchPills(runs, hostNamesById));
   const testCaseRows = useMemo(() => buildSuiteTestCaseRows(cases), [cases]);
   // Cloud suites can hold local runs too; they keep their own page.
   const isLocalSuite = isLocalEvalSuiteId(suite._id);
@@ -568,7 +580,14 @@ export function SuiteDetailOverview({
     runningTestCase: runningTestCaseId != null,
     evalRunsDisabledReason,
   });
-  const runDisabled = Boolean(runBlockedReason);
+  // The server takes one local launch at a time and refuses a second.
+  const localRunInProgress =
+    isLocalSuite && localRuns.some((run) => run.status === "running");
+  const launchBlockedReason =
+    runBlockedReason ??
+    (localRunInProgress
+      ? "A run is in progress. Stop it or wait for it to finish."
+      : null);
   const hasCases = cases.length > 0;
   const canDeleteCases = Boolean(
     onDeleteTestCasesBatch && !readOnlyConfig && !configLocked,
@@ -585,11 +604,13 @@ export function SuiteDetailOverview({
    */
   const showRunHistory =
     runs.length > 0 ||
-    localRuns.length > 0 ||
+    tableLocalRuns.length > 0 ||
     runsLoading ||
     runHistoryStatus === "CanLoadMore" ||
     runHistoryStatus === "LoadingMore";
   const hasRuns = runs.length > 0 || localRuns.length > 0;
+  // The live panel stands in for the Runs section while a launch runs.
+  const launchRunning = tableLocalRuns.length < projectedLocalRuns.length;
   // Waiting drafts are not cases: until one is added the suite is still empty,
   // and the way out of empty is the same three choices either way.
 
@@ -767,7 +788,8 @@ export function SuiteDetailOverview({
   // Today's page has no tabs: both sections show, as before.
   const tab = resultsPageEnabled ? view : null;
   const emptyTab =
-    (tab === "runs" && !showRunHistory) || (tab === "test-cases" && !hasCases);
+    (tab === "runs" && !showRunHistory && !launchRunning) ||
+    (tab === "test-cases" && !hasCases);
   // Adding the first cases ends on Test cases: Generate and Import finish on
   // this page, and Back from Describe's editor returns to this address.
   const fromEmpty = (start?: () => void) =>
@@ -783,7 +805,7 @@ export function SuiteDetailOverview({
       type="button"
       size="sm"
       className="h-8 gap-1.5"
-      disabled={runDisabled}
+      disabled={Boolean(launchBlockedReason)}
       aria-label="Run"
       aria-busy={isRerunning}
       onClick={() => setReviewRun(true)}
@@ -872,13 +894,19 @@ export function SuiteDetailOverview({
             if (tab === "test-cases") onViewChange?.("runs");
           }}
           onEditSettings={readOnlyConfig ? undefined : onEditSuite}
-          disabledReason={runBlockedReason}
+          disabledReason={launchBlockedReason}
         />
       )}
       {resultsPageEnabled ? (
         <SuitePageHeader
           name={suite.name}
-          pills={<SuitePills {...mergeHeaderPills(newestLaunchPills(runs, hostNamesById))} />}
+          pills={
+            isLocalSuite ? (
+              <SuiteClientIcons clients={headerPills.clients} />
+            ) : (
+              <SuitePills {...headerPills} />
+            )
+          }
           review={resumeImportButton}
           onOpenSettings={openSettings}
           runInCi={
@@ -890,8 +918,9 @@ export function SuiteDetailOverview({
           onDuplicate={onDuplicateSuite}
           cancel={cancelButton}
           share={share}
-          runBlockedReason={runBlockedReason}
+          runBlockedReason={launchBlockedReason}
           runBusy={isRerunning}
+          runInProgress={localRunInProgress}
           onRun={() => setReviewRun(true)}
           runsAs={
             <SuiteRunsAsLine
@@ -956,7 +985,7 @@ export function SuiteDetailOverview({
             {projectId && !runBlockedReason ? (
               <EvalsRunInCi projectId={projectId} suiteId={suite._id} />
             ) : null}
-            {runDisabled && runBlockedReason ? (
+            {launchBlockedReason ? (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span className="inline-flex">{runButton}</span>
@@ -966,7 +995,7 @@ export function SuiteDetailOverview({
                   side="bottom"
                   className="max-w-[16rem]"
                 >
-                  {runBlockedReason}
+                  {launchBlockedReason}
                 </TooltipContent>
               </Tooltip>
             ) : (
@@ -980,13 +1009,33 @@ export function SuiteDetailOverview({
         <SuitePageTabs value={tab} onChange={(next) => onViewChange?.(next)} />
       ) : null}
 
+      {isLocalSuite && tab !== "test-cases" ? (
+        <LocalLivePanel
+          summaries={localRuns}
+          onOpenRun={onRunClick}
+          onStopped={refreshLocalRuns}
+        />
+      ) : null}
+
       {showRunHistory && tab !== "test-cases" ? (
         <section
           className={runHistorySurfaceClass}
           data-testid="suite-detail-run-history"
         >
           <div className={runHistoryToolbarClass}>
-            <h3 className="text-xs font-semibold text-foreground">Runs</h3>
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <h3 className="text-xs font-semibold text-foreground">Runs</h3>
+              {canPickRuns && onCompareRuns ? (
+                <LocalRunPickBar
+                  picked={pickedRuns(
+                    runPicks.picked,
+                    projectedLocalRuns.map((entry) => entry.projectRow),
+                  )}
+                  onCompare={onCompareRuns}
+                  onClear={runPicks.clear}
+                />
+              ) : null}
+            </div>
             {historyRows.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
                 {filterOptions.clients.length > 0 && (
@@ -1010,11 +1059,15 @@ export function SuiteDetailOverview({
             ) : null}
           </div>
 
-          <SuiteRunHistorySnapshot
-            runs={snapshotRuns}
-            metricsByRun={metricsByRun}
-            nav={runsHealth && { ...runsHealth, countsRun }}
-          />
+          {/* Local runs are never scored, so the health strip would only
+              ever say "No scored runs". */}
+          {isLocalSuite ? null : (
+            <SuiteRunHistorySnapshot
+              runs={snapshotRuns}
+              metricsByRun={metricsByRun}
+              nav={runsHealth && { ...runsHealth, countsRun }}
+            />
+          )}
 
           {filteredRows.length === 0 ? (
             <div
@@ -1029,17 +1082,12 @@ export function SuiteDetailOverview({
             </div>
           ) : (
             <div className="@container/run-history overflow-x-auto bg-card">
-              {canPickRuns && onCompareRuns ? (
-                <LocalRunPickBar
-                  picked={runPicks.picked}
-                  onCompare={onCompareRuns}
-                />
-              ) : null}
               <RunHistoryTable aria-label="Suite run history">
                 <EvaluateHistoryHeader
                   pickable={canPickRuns}
                   showActions={showActions}
                   showAccounts={showAccounts}
+                  showCommit={!isLocalSuite}
                   hints={runsHealth && SUITE_COLUMN_HINTS}
                 />
                 <TableBody>
@@ -1059,6 +1107,7 @@ export function SuiteDetailOverview({
                         hostNamesById={hostNamesById}
                         showActions={showActions}
                         showAccounts={showAccounts}
+                        showCommit={!isLocalSuite}
                         onDelete={
                           isLocalEvalRunId(representative._id)
                             ? () => void deleteLocalRun(representative._id)
@@ -1159,7 +1208,7 @@ export function SuiteDetailOverview({
           fillRemaining
         />
       ) : tab === "runs" ? (
-        showRunHistory ? null : (
+        showRunHistory || launchRunning ? null : (
           <SuiteNoRunsEmpty
             caseCount={cases.length}
             runBlockedReason={runBlockedReason}

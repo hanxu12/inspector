@@ -14,7 +14,7 @@ import {
 } from "../environments/comm-backend.js";
 import type { Suite, SuiteSession } from "../suite.js";
 import type { CommStateDiffTruth, G2OTask, Verification } from "../types.js";
-import { benchDir } from "./workbench.js";
+import { benchDir, loadArchivedGoal } from "./workbench.js";
 
 export type CommFixture = {
   emails: Map<string, CommEmailRow>;
@@ -148,14 +148,14 @@ export function makeCommSuite(): Suite {
       id: commBackend.suiteId,
       label: `WorkBench Communication on ${commBackend.label}`,
       split: "main",
-      dataset: { id: "workbench_comm", label: "WorkBench Communication (75 tasks)" },
+      dataset: { id: "workbench_comm", label: "WorkBench Communication (9 tasks)" },
       environment: { id: commBackend.id, label: commBackend.label },
       product: commBackend.product,
       userRole: "an employee named Sam at Atlas",
     },
     readiness: () => commBackend.readiness(),
     tasks: loadCommTasks,
-    task: (goalId) => byId().get(goalId),
+    task: (goalId) => byId().get(goalId) ?? loadArchivedGoal(goalId, "communication"),
     group: (task) => {
       const id = task.source.template_id ?? task.goal_id;
       const split = String(task.source.split ?? "comm");
